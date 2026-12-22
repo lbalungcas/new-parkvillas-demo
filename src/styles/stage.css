@@ -1,0 +1,91 @@
+.app, .stage { position: fixed; inset: 0; overflow: hidden; }
+.shade-top, .shade-bottom { position: absolute; left: 0; right: 0; pointer-events: none; transition: opacity 0.5s; }
+.shade-top { top: 0; height: 170px; background: linear-gradient(rgba(12, 9, 10, 0.62), rgba(12, 9, 10, 0.24) 52%, transparent); }
+.shade-bottom { bottom: 0; height: 190px; background: linear-gradient(transparent, rgba(12, 9, 10, 0.5)); }
+.at-arrival .shade-bottom { opacity: 0; }
+.shade-arrival { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; background: radial-gradient(ellipse 48% 88% at 0% 100%, rgba(10, 8, 9, 0.84), rgba(10, 8, 9, 0.56) 50%, transparent); }
+.at-arrival .shade-arrival { opacity: 1; }
+.plan-shift { position: absolute; inset: 0; transition: transform 0.5s var(--ease); }
+
+/* the tower */
+.tower-scene { position: absolute; inset: 0; pointer-events: none; }
+.tower-scene.live { pointer-events: auto; }
+.tower-scene.choosing { cursor: pointer; }
+.tower-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; opacity: 0; }
+.tower-layer img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tower-layer img.late { opacity: 0; }
+.tower-layer img.in { opacity: 1; transition: opacity 0.6s; }
+.tower-dusk { position: absolute; inset: 0; will-change: opacity; }
+.moving .tower-dusk { transition: opacity 0.7s linear; }
+.tower-living { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tower-bands { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tower-bands .shade { fill: #0d0a10; opacity: 0; transition: opacity 0.35s; }
+.choosing .tower-bands .shade { opacity: 0.42; }
+.moving .tower-bands .shade { opacity: 0; }
+.lit { animation: lit 0.32s var(--ease); }
+.lit .fill { fill: rgba(255, 214, 128, 0.3); stroke: rgba(255, 246, 222, 0.75); stroke-width: calc(1px * var(--layer)); vector-effect: non-scaling-stroke; }
+.lit .spill { fill: rgba(255, 190, 96, 0.42); }
+.lit .corners { fill: none; stroke: #fffaf0; stroke-width: calc(2.4px * var(--layer)); vector-effect: non-scaling-stroke; stroke-linecap: square; }
+.moving .lit { opacity: 0; transition: opacity 0.35s 0.15s; }
+@keyframes lit { from { opacity: 0; } }
+.zones { position: absolute; inset: 0; pointer-events: none; animation: fade 0.9s 0.1s both; }
+/* while a storey is lit only its own name stays, if the pointer is on it */
+.zones.dim .reach { opacity: 0.3; }
+.zones.dim button:not(:hover):not(:focus-visible) { opacity: 0; }
+.zones.wait { visibility: hidden; }
+.zones .reach { position: absolute; width: 7px; border: 1px solid rgba(255, 246, 232, 0.4); border-right: 0; transition: opacity 0.35s; }
+.zones button { position: absolute; pointer-events: auto; transform: translate(calc(-100% - 13px), -50%); display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 15px; border-radius: 99px; white-space: nowrap; background: rgba(22, 18, 16, 0.72); border: 1px solid var(--line); transition: background 0.2s, opacity 0.35s; }
+.zones button:hover { background: rgba(22, 18, 16, 0.94); }
+.zones b { font-size: 12.5px; font-weight: 660; }
+.zones small { font-size: 12px; font-weight: 560; color: var(--gold); }
+.zones .tick { transform: translate(calc(-100% - 34px), -50%); }
+.zones .tick::after { content: ''; position: absolute; left: 100%; top: 50%; width: 32px; height: 1px; background: rgba(255, 246, 232, 0.5); }
+.leader { position: absolute; inset: 0; pointer-events: none; animation: fade 0.3s; }
+.leader path { fill: none; stroke: rgba(255, 246, 232, 0.72); stroke-width: 1.2; }
+.leader circle { fill: #fffaf0; }
+.floor-card { display: flex; flex-direction: column; justify-content: flex-start; position: absolute; z-index: 2; pointer-events: auto; padding: 9px; border-radius: 17px; background: rgba(24, 19, 17, 0.94); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); animation: card 0.42s var(--ease); transition: top 0.28s var(--ease); }
+.floor-card img { width: 100%; height: 141px; object-fit: cover; border-radius: 10px; }
+.floor-card-text { position: absolute; left: 18px; right: 66px; bottom: 15px; }
+.floor-card-text small { display: block; font-size: 11px; font-weight: 600; color: var(--gold); }
+.floor-card-text b { display: block; margin-top: 4px; font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.floor-card-text em { display: block; margin-top: 3px; font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+.round { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--cream); color: #1b1613; flex: none; transition: background 0.2s, transform 0.2s; }
+.floor-card .round { position: absolute; right: 16px; bottom: 21px; }
+.floor-card:hover .round { transform: translateX(3px); }
+.round.dark { background: rgba(20, 16, 14, 0.82); color: var(--text); border: 1px solid var(--line); }
+.round.dark:hover { background: rgba(48, 40, 35, 0.95); }
+.round.line { background: none; border: 1px solid rgba(255, 246, 232, 0.2); color: var(--text); }
+.round.line:hover { background: rgba(255, 246, 232, 0.1); }
+/* drawn once ahead of time, under the page's cover (Rehearsal.tsx) */
+.rehearsal, .rehearsal * { animation: none !important; pointer-events: none !important; }
+.rehearsal > * { z-index: 80 !important; }
+@keyframes card { from { opacity: 0; transform: translateX(-10px) scale(0.97); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* the open floor */
+/* (it lies over the tower, which stays where it is: taken away, its pictures would have to be unpacked again) */
+.plan-layer { position: absolute; inset: 0; overflow: hidden; background: var(--ink); pointer-events: none; }
+.plan-layer canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* soft edges, which run over into the surroundings below: 4 % on every side (a picture of them: two gradients laid over
+   each other hold a browser up for a third of a second, the first time it meets them) */
+.loose { -webkit-mask: url(./soft-edge.png) 0 0 / 100% 100% no-repeat; mask: url(./soft-edge.png) 0 0 / 100% 100% no-repeat; }
+.film-layer { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.film-layer .film { position: absolute; left: 0; top: 0; transform-origin: 0 0; object-fit: fill; }
+
+/* the numbered dots */
+.dots { position: absolute; inset: 0; pointer-events: none; }
+.dot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: auto; animation: dot 0.5s var(--ease) both; z-index: 1; }
+.dot::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
+.dot span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(22, 18, 16, 0.9); border: 1.5px solid rgba(255, 250, 240, 0.82); box-shadow: 0 0 0 3px rgba(22, 18, 16, 0.34), 0 6px 18px rgba(0, 0, 0, 0.45); font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; transition: transform 0.24s var(--ease), background 0.2s, color 0.2s, box-shadow 0.24s; }
+.dot:hover span, .dot.on span { transform: scale(1.32); background: var(--cream-2); color: #1b1613; border-color: #fff; box-shadow: 0 0 0 5px rgba(255, 246, 224, 0.22), 0 10px 26px rgba(0, 0, 0, 0.5); }
+.dot:hover, .dot.on { z-index: 3; }
+@keyframes dot { from { opacity: 0; transform: scale(0.4); } }
+.room-name { position: absolute; transform: translate(-50%, -50%); font-size: 11px; font-weight: 600; white-space: nowrap; color: rgba(255, 250, 240, 0.86); padding: 4px 8px; border-radius: 6px; background: rgba(22, 18, 16, 0.5); animation: fade 0.8s 0.4s both; }
+.dot-card { position: absolute; z-index: 4; padding: 8px; border-radius: 15px; background: rgba(24, 19, 17, 0.95); border: 1px solid var(--line); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5); pointer-events: none; animation: card 0.3s var(--ease); }
+.dot-card.flip { animation-name: card-left; }
+@keyframes card-left { from { opacity: 0; transform: translateX(10px) scale(0.97); } }
+.dot-card img { width: 100%; height: 133px; object-fit: cover; border-radius: 9px; }
+.dot-card b { display: flex; gap: 8px; align-items: baseline; margin: 11px 6px 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.dot-card b i { font-size: 11.5px; font-weight: 700; color: var(--gold); }
+.dot-card > span { display: block; margin: 4px 6px 0; font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot-card small { display: flex; align-items: center; gap: 6px; margin: 11px 6px 0; font-size: 11px; font-weight: 600; color: rgba(244, 239, 231, 0.84); }

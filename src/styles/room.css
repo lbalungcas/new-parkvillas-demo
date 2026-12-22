@@ -1,0 +1,45 @@
+.room { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding-top: 40px; animation: fade 0.3s; transition: opacity 0.24s; }
+.room-behind { position: absolute; pointer-events: none; }
+.room.out { opacity: 0; pointer-events: none; }
+.room.out .room-box { transform: scale(0.97); }
+.room-box { position: relative; display: flex; flex-direction: column; border-radius: 24px; background: #17120f; border: 1px solid var(--line); box-shadow: 0 50px 130px rgba(0, 0, 0, 0.62); overflow: hidden; animation: open 0.46s var(--ease); transition: transform 0.24s; padding: 9px 9px 0; }
+.room-box:focus-visible { outline: none; }
+@keyframes open { from { opacity: 0; transform: scale(0.9); } }
+.room-view { position: relative; border-radius: 16px; overflow: hidden; background: #0d0b0a; flex: none; }
+.room-view .view { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; cursor: grab; touch-action: none; }
+.room-view .view.in { opacity: 1; }
+.room-view .view canvas { display: block; width: 100%; height: 100%; }
+.room-view .view:active { cursor: grabbing; }
+.room-first { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; transition: opacity 0.6s; }
+.room-first.gone { opacity: 0; }
+/* (on a dark ground of its own: its figures have to be read over a bright sky too) */
+.compass { position: absolute; left: 18px; top: 18px; display: flex; align-items: center; gap: 11px; padding-right: 20px; border-radius: 99px; pointer-events: none; background: rgba(20, 16, 14, 0.66); }
+.compass svg { flex: none; }
+.compass div { min-width: 94px; }
+.compass circle { fill: rgba(22, 18, 16, 0.8); stroke: rgba(255, 250, 240, 0.28); stroke-width: 1; }
+.compass .n { stroke: #fff; stroke-width: 1.8; }
+.compass .w { fill: rgba(255, 250, 240, 0.88); }
+.compass circle.c { fill: #1b1613; stroke: #fff; stroke-width: 1.2; }
+.compass b { display: block; font-size: 17.5px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.compass small { display: flex; align-items: center; gap: 7px; margin-top: 2px; font-size: 11px; font-weight: 620; color: rgba(255, 250, 240, 0.82); }
+.compass small i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.room-tools { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
+.room-foot { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; }
+.views { display: flex; padding: 3px; border-radius: 99px; background: rgba(20, 16, 14, 0.8); border: 1px solid var(--line); pointer-events: auto; }
+.views button { min-width: 32px; height: 32px; border-radius: 99px; text-align: center; font-size: 12.5px; font-weight: 660; color: rgba(255, 250, 240, 0.84); transition: background 0.2s, color 0.2s; }
+.views.text button { padding: 0 14px; }
+.views.text { margin-left: auto; }
+.views button:hover { color: #fff; }
+.views button.on { background: var(--cream); color: #1b1613; }
+.room-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 9px 17px; border-radius: 99px; background: rgba(20, 16, 14, 0.76); font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: fade 0.6s 0.5s both; }
+.spin { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.2); border-top-color: #fff; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.room footer { display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 0 15px 0 19px; }
+.room footer > div { margin-right: auto; min-width: 0; }
+.room footer small { font-size: 12px; font-weight: 600; color: var(--gold); }
+.room footer h2 { margin-top: 4px; font-size: 21px; font-weight: 640; letter-spacing: -0.02em; white-space: nowrap; }
+.room footer h2 em { margin-left: 14px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+.steps { display: flex; gap: 7px; }
+.room.full { padding: 0; }
+.room.full .room-box { position: absolute; inset: 0; border-radius: 0; border: 0; padding: 0; animation-name: fade; }
+.room.full .room-view { flex: 1; border-radius: 0; }

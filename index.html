@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0d0c" />
+    <title>Park Villas | Inside every floor</title>
+    <meta name="description" content="Park Villas, Makati: choose a floor on the tower, see it opened from above by day and by night, and step into every room in 360." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Park Villas | Inside every floor" />
+    <meta property="og:description" content="Choose a floor on the tower, see it opened from above by day and by night, and step into every room in 360." />
+    <!-- share -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315120f'/%3E%3Cpath d='M9 24V8c5-2 9 2 14 0v16' fill='none' stroke='%23efe3cc' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9 13c5-2 9 2 14 0M9 18c5-2 9 2 14 0' fill='none' stroke='%23efe3cc' stroke-width='1.4'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://lbalungcas.github.io" crossorigin />
+    <link rel="preload" as="image" href="./media/tower/dusk-s.webp" fetchpriority="high" />
+    <!-- what shows until the tower's picture has come -->
+    <style>
+      html, body { margin: 0; background: #0f0d0c; }
+      /* (a trace of what lies under it goes through, one part in 250: else the browser would leave that out, see Rehearsal.tsx) */
+      .boot { position: fixed; inset: 0; z-index: 90; background: #0f0d0c; opacity: 0.996; will-change: opacity; transition: opacity 0.6s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        color: #efe9df; font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; }
+      .boot i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.18); border-top-color: #efe9df; animation: boot 0.9s linear infinite; }
+      .boot.off { opacity: 0; pointer-events: none; }
+      @keyframes boot { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="boot">Park Villas<i></i></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

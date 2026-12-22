@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.netlify/
+*.log
+# a recorded visit, to look at
+preview/
+# the working files of the renders (several GB; every one is made again by studio/tools)
+studio/work/
+__pycache__/
+# notes for the people working on this
+NOTES.md

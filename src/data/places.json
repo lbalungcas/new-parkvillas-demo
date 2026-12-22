@@ -1,0 +1,1833 @@
+{
+ "north": 24.46,
+ "views": {
+  "ground": {
+   "height": 62,
+   "ppm": 30,
+   "cx": -6.4,
+   "cy": 0.2
+  },
+  "deck": {
+   "height": 62,
+   "ppm": 25.43046357615894,
+   "cx": 8,
+   "cy": 0.45
+  },
+  "villa": {
+   "height": 62,
+   "ppm": 35,
+   "cx": 0,
+   "cy": 0
+  }
+ },
+ "ground": [
+  {
+   "no": "01",
+   "id": "porte",
+   "name": "The porte cochere",
+   "sub": "Covered arrival court",
+   "at": [
+    787.7,
+    147.1
+   ],
+   "thumb": "gf1.jpg",
+   "views": [
+    {
+     "cam": 1,
+     "pano": "gf1-d",
+     "at": [
+      787.7,
+      147.1
+     ],
+     "up": 359.6,
+     "look": [
+      250,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "water",
+   "name": "The water garden",
+   "sub": "Rocks in still water",
+   "at": [
+    460.9,
+    208.6
+   ],
+   "thumb": "gf2.jpg",
+   "views": [
+    {
+     "cam": 2,
+     "pano": "gf2-d",
+     "at": [
+      460.9,
+      208.6
+     ],
+     "up": 358.7,
+     "look": [
+      90,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "court",
+   "name": "The drive-in court",
+   "sub": "Stone paving, tropical beds",
+   "at": [
+    446.6,
+    659.4
+   ],
+   "thumb": "gf3.jpg",
+   "views": [
+    {
+     "cam": 3,
+     "pano": "gf3-d",
+     "at": [
+      446.6,
+      659.4
+     ],
+     "up": 289.9,
+     "look": [
+      172,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "04",
+   "id": "entrance",
+   "name": "The entrance",
+   "sub": "Bronze doors to the lobby",
+   "at": [
+    964.6,
+    780.7
+   ],
+   "thumb": "gf5.jpg",
+   "views": [
+    {
+     "cam": 5,
+     "pano": "gf5-d",
+     "at": [
+      964.6,
+      780.7
+     ],
+     "up": 269.1,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 4,
+     "pano": "gf4-d",
+     "at": [
+      772.8,
+      780.1
+     ],
+     "up": 287.5,
+     "look": [
+      170,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "05",
+   "id": "arrival",
+   "name": "The arrival lobby",
+   "sub": "Straight in from the drive",
+   "at": [
+    1113.4,
+    781.2
+   ],
+   "thumb": "gf6.jpg",
+   "views": [
+    {
+     "cam": 6,
+     "pano": "gf6-d",
+     "at": [
+      1113.4,
+      781.2
+     ],
+     "up": 268.5,
+     "look": [
+      175,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "06",
+   "id": "lounge",
+   "name": "The arrival lounge",
+   "sub": "Curved sofa, raised floor",
+   "at": [
+    1153.9,
+    935.5
+   ],
+   "thumb": "gf7.jpg",
+   "views": [
+    {
+     "cam": 7,
+     "pano": "gf7-d",
+     "at": [
+      1153.9,
+      935.5
+     ],
+     "up": 358.3,
+     "look": [
+      160,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 8,
+     "pano": "gf8-d",
+     "at": [
+      1251.8,
+      943.9
+     ],
+     "up": 211.1,
+     "look": [
+      300,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "07",
+   "id": "reception",
+   "name": "The reception desk",
+   "sub": "Dark stone, lit shelves",
+   "at": [
+    1240.7,
+    826
+   ],
+   "thumb": "gf9.jpg",
+   "views": [
+    {
+     "cam": 9,
+     "pano": "gf9-d",
+     "at": [
+      1240.7,
+      826
+     ],
+     "up": 268.4,
+     "look": [
+      95,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "08",
+   "id": "lifts",
+   "name": "The lift corridor",
+   "sub": "Curved oak walls",
+   "at": [
+    1169.8,
+    530.3
+   ],
+   "thumb": "gf11.jpg",
+   "views": [
+    {
+     "cam": 11,
+     "pano": "gf11-d",
+     "at": [
+      1169.8,
+      530.3
+     ],
+     "up": 271.8,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 10,
+     "pano": "gf10-d",
+     "at": [
+      1158.7,
+      677.5
+     ],
+     "up": 177.6,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "09",
+   "id": "lift-lobby",
+   "name": "The lift lobby",
+   "sub": "Lifts to the residences",
+   "at": [
+    1350.8,
+    533.6
+   ],
+   "thumb": "gf12.jpg",
+   "views": [
+    {
+     "cam": 12,
+     "pano": "gf12-d",
+     "at": [
+      1350.8,
+      533.6
+     ],
+     "up": 2.4,
+     "look": [
+      268,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "deck": [
+  {
+   "no": "01",
+   "id": "terrace",
+   "name": "The pool terrace",
+   "sub": "Green stone, low sofas",
+   "at": [
+    1303.9,
+    543.6
+   ],
+   "thumb": "dk1.jpg",
+   "views": [
+    {
+     "cam": 1,
+     "pano": "dk1-d",
+     "at": [
+      1303.9,
+      543.6
+     ],
+     "up": 270,
+     "look": [
+      244,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "lounge",
+   "name": "The terrace lounge",
+   "sub": "Sofas by the planters",
+   "at": [
+    1329.6,
+    702.2
+   ],
+   "thumb": "dk2.jpg",
+   "views": [
+    {
+     "cam": 2,
+     "pano": "dk2-d",
+     "at": [
+      1329.6,
+      702.2
+     ],
+     "up": 270,
+     "look": [
+      196,
+      -10
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "cabana",
+   "name": "The cabana",
+   "sub": "Daybed under a curved roof",
+   "at": [
+    1442,
+    863.7
+   ],
+   "thumb": "dk4.jpg",
+   "views": [
+    {
+     "cam": 4,
+     "pano": "dk4-d",
+     "at": [
+      1442,
+      863.7
+     ],
+     "up": 270,
+     "look": [
+      164,
+      -10
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 3,
+     "pano": "dk3-d",
+     "at": [
+      1368.6,
+      832.1
+     ],
+     "up": 270,
+     "look": [
+      150,
+      -10
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "04",
+   "id": "ramp",
+   "name": "The poolside ramp",
+   "sub": "Down to the lower deck",
+   "at": [
+    1561,
+    877.7
+   ],
+   "thumb": "dk5.jpg",
+   "views": [
+    {
+     "cam": 5,
+     "pano": "dk5-d",
+     "at": [
+      1561,
+      877.7
+     ],
+     "up": 270,
+     "look": [
+      126,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "05",
+   "id": "sun-deck",
+   "name": "The lower sun deck",
+   "sub": "Below the infinity edge",
+   "at": [
+    1771.7,
+    544.3
+   ],
+   "thumb": "dk7.jpg",
+   "views": [
+    {
+     "cam": 7,
+     "pano": "dk7-d",
+     "at": [
+      1771.7,
+      544.3
+     ],
+     "up": 90,
+     "look": [
+      180,
+      -2
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 6,
+     "pano": "dk6-d",
+     "at": [
+      1780.5,
+      867.4
+     ],
+     "up": 180.1,
+     "look": [
+      165,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 8,
+     "pano": "dk8-d",
+     "at": [
+      1779.8,
+      165.4
+     ],
+     "up": 0.3,
+     "look": [
+      222,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "06",
+   "id": "pool-head",
+   "name": "The head of the pool",
+   "sub": "The whole length of water",
+   "at": [
+    1602.1,
+    151.4
+   ],
+   "thumb": "dk9.jpg",
+   "views": [
+    {
+     "cam": 9,
+     "pano": "dk9-d",
+     "at": [
+      1602.1,
+      151.4
+     ],
+     "up": 270,
+     "look": [
+      262,
+      -10
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "07",
+   "id": "pavilion",
+   "name": "The garden pavilion",
+   "sub": "Four chairs in the shade",
+   "at": [
+    1480.2,
+    159.5
+   ],
+   "thumb": "dk10.jpg",
+   "views": [
+    {
+     "cam": 10,
+     "pano": "dk10-d",
+     "at": [
+      1480.2,
+      159.5
+     ],
+     "up": 270,
+     "look": [
+      238,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "08",
+   "id": "north-terrace",
+   "name": "The north terrace",
+   "sub": "Between garden and pool",
+   "at": [
+    1326,
+    185.9
+   ],
+   "thumb": "dk11.jpg",
+   "views": [
+    {
+     "cam": 11,
+     "pano": "dk11-d",
+     "at": [
+      1326,
+      185.9
+     ],
+     "up": 270,
+     "look": [
+      212,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "09",
+   "id": "ledge",
+   "name": "The pool ledge",
+   "sub": "Loungers in the water",
+   "at": [
+    1515.4,
+    542.1
+   ],
+   "thumb": "dk12.jpg",
+   "views": [
+    {
+     "cam": 12,
+     "pano": "dk12-d",
+     "at": [
+      1515.4,
+      542.1
+     ],
+     "up": 270,
+     "look": [
+      136,
+      -9
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "10",
+   "id": "north-walk",
+   "name": "The north garden walk",
+   "sub": "Along the green wall",
+   "at": [
+    751,
+    194
+   ],
+   "thumb": "dk14.jpg",
+   "views": [
+    {
+     "cam": 14,
+     "pano": "dk14-d",
+     "at": [
+      751,
+      194
+     ],
+     "up": 270,
+     "look": [
+      18,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 13,
+     "pano": "dk13-d",
+     "at": [
+      1121.1,
+      191.1
+     ],
+     "up": 270,
+     "look": [
+      8,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 15,
+     "pano": "dk15-d",
+     "at": [
+      339.8,
+      149.2
+     ],
+     "up": 270,
+     "look": [
+      282,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "11",
+   "id": "pet-park",
+   "name": "The pet park",
+   "sub": "Lawn, play ramp, lookout",
+   "at": [
+    159.9,
+    516.4
+   ],
+   "thumb": "dk18.jpg",
+   "views": [
+    {
+     "cam": 18,
+     "pano": "dk18-d",
+     "at": [
+      159.9,
+      516.4
+     ],
+     "up": 268.9,
+     "look": [
+      232,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 16,
+     "pano": "dk16-d",
+     "at": [
+      264.2,
+      252
+     ],
+     "up": 78,
+     "look": [
+      160,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 17,
+     "pano": "dk17-d",
+     "at": [
+      123.2,
+      314.5
+     ],
+     "up": 336.6,
+     "look": [
+      182,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 19,
+     "pano": "dk19-d",
+     "at": [
+      257.6,
+      390.8
+     ],
+     "up": 78,
+     "look": [
+      150,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "12",
+   "id": "steps",
+   "name": "The lawn steps",
+   "sub": "Curved stone seats",
+   "at": [
+    265.6,
+    550.2
+   ],
+   "thumb": "dk20.jpg",
+   "views": [
+    {
+     "cam": 20,
+     "pano": "dk20-d",
+     "at": [
+      265.6,
+      550.2
+     ],
+     "up": 78,
+     "look": [
+      165,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "13",
+   "id": "seating",
+   "name": "The garden seating",
+   "sub": "Under the trees",
+   "at": [
+    246.6,
+    697.8
+   ],
+   "thumb": "dk21.jpg",
+   "views": [
+    {
+     "cam": 21,
+     "pano": "dk21-d",
+     "at": [
+      246.6,
+      697.8
+     ],
+     "up": 78,
+     "look": [
+      185,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 22,
+     "pano": "dk22-d",
+     "at": [
+      265.6,
+      806.4
+     ],
+     "up": 78,
+     "look": [
+      218,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "14",
+   "id": "south-walk",
+   "name": "The south garden walk",
+   "sub": "Past the south entrance",
+   "at": [
+    753.2,
+    910.7
+   ],
+   "thumb": "dk24.jpg",
+   "views": [
+    {
+     "cam": 24,
+     "pano": "dk24-d",
+     "at": [
+      753.2,
+      910.7
+     ],
+     "up": 269,
+     "look": [
+      172,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 23,
+     "pano": "dk23-d",
+     "at": [
+      339.1,
+      906.3
+     ],
+     "up": 270,
+     "look": [
+      190,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "15",
+   "id": "flowers",
+   "name": "The flower garden",
+   "sub": "Hanging blooms",
+   "at": [
+    930.9,
+    908.5
+   ],
+   "thumb": "dk25.jpg",
+   "views": [
+    {
+     "cam": 25,
+     "pano": "dk25-d",
+     "at": [
+      930.9,
+      908.5
+     ],
+     "up": 270,
+     "look": [
+      196,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 26,
+     "pano": "dk26-d",
+     "at": [
+      1270.9,
+      905.6
+     ],
+     "up": 270,
+     "look": [
+      100,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "villa": [
+  {
+   "no": "01",
+   "id": "lobby",
+   "name": "Private lift lobby",
+   "sub": "34 m² · Two private lifts",
+   "at": [
+    1183.7,
+    528.3
+   ],
+   "thumb": "lobby.jpg",
+   "views": [
+    {
+     "cam": 2,
+     "pano": "c2-d",
+     "bare": "c2-b",
+     "at": [
+      1183.7,
+      528.3
+     ],
+     "up": 270.3,
+     "look": [
+      180,
+      -3
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 1,
+     "pano": "c1-d",
+     "at": [
+      1185.5,
+      421.1
+     ],
+     "up": 0,
+     "look": [
+      172,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "living",
+   "name": "Grand Living",
+   "sub": "60 m² · 3.4 m ceiling",
+   "at": [
+    1388,
+    528.2
+   ],
+   "thumb": "living.jpg",
+   "views": [
+    {
+     "cam": 4,
+     "pano": "c4-d",
+     "bare": "c4-b",
+     "at": [
+      1388,
+      528.2
+     ],
+     "up": 270.5,
+     "look": [
+      178,
+      -9
+     ],
+     "fov": 88
+    },
+    {
+     "cam": 3,
+     "pano": "c3-d",
+     "bare": "c3-b",
+     "at": [
+      1319.5,
+      528
+     ],
+     "up": 270.5,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 12,
+     "pano": "c12-d",
+     "bare": "c12-b",
+     "at": [
+      1494.8,
+      545.7
+     ],
+     "up": 270.5,
+     "look": [
+      177,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "living-terrace",
+   "name": "Living terrace",
+   "sub": "23 m² · Frameless glass rail",
+   "at": [
+    1566.4,
+    546.3
+   ],
+   "thumb": "living-terrace.jpg",
+   "views": [
+    {
+     "cam": 13,
+     "pano": "c13-d",
+     "bare": "c13-b",
+     "at": [
+      1566.4,
+      546.3
+     ],
+     "up": 270.5,
+     "look": [
+      232,
+      -9
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "04",
+   "id": "dining",
+   "name": "Formal dining",
+   "sub": "29 m² · Seats twelve",
+   "at": [
+    1389,
+    381
+   ],
+   "thumb": "dining.jpg",
+   "views": [
+    {
+     "cam": 5,
+     "pano": "c5-d",
+     "bare": "c5-b",
+     "at": [
+      1389,
+      381
+     ],
+     "up": 179.9,
+     "look": [
+      196,
+      -12
+     ],
+     "fov": 88
+    },
+    {
+     "cam": 11,
+     "pano": "c11-d",
+     "bare": "c11-b",
+     "at": [
+      1488.9,
+      381.1
+     ],
+     "up": 228.8,
+     "look": [
+      177,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 8,
+     "pano": "c8-d",
+     "bare": "c8-b",
+     "at": [
+      1537.3,
+      302.6
+     ],
+     "up": 270.5,
+     "look": [
+      183,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "05",
+   "id": "kitchen",
+   "name": "Show kitchen",
+   "sub": "21 m² · Quartzite island",
+   "at": [
+    1407.1,
+    175.7
+   ],
+   "thumb": "kitchen.jpg",
+   "views": [
+    {
+     "cam": 7,
+     "pano": "c7-d",
+     "bare": "c7-b",
+     "at": [
+      1407.1,
+      175.7
+     ],
+     "up": 0.2,
+     "look": [
+      180,
+      -10
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 6,
+     "pano": "c6-d",
+     "bare": "c6-b",
+     "at": [
+      1320.2,
+      266.1
+     ],
+     "up": 90.3,
+     "look": [
+      14,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "06",
+   "id": "dining-terrace",
+   "name": "Dining terrace",
+   "sub": "17 m² · Table for six",
+   "at": [
+    1628.8,
+    236.2
+   ],
+   "thumb": "dining-terrace.jpg",
+   "views": [
+    {
+     "cam": 9,
+     "pano": "c9-d",
+     "bare": "c9-b",
+     "at": [
+      1628.8,
+      236.2
+     ],
+     "up": 270.5,
+     "look": [
+      252,
+      -12
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "07",
+   "id": "service-kitchen",
+   "name": "Service kitchen",
+   "sub": "19 m² · Own service lift",
+   "at": [
+    1182.4,
+    263.4
+   ],
+   "thumb": "service-kitchen.jpg",
+   "views": [
+    {
+     "cam": 10,
+     "pano": "c10-d",
+     "bare": "c10-b",
+     "at": [
+      1182.4,
+      263.4
+     ],
+     "up": 172.7,
+     "look": [
+      172,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "08",
+   "id": "salon",
+   "name": "Salon",
+   "sub": "46 m² · Curved sofa, bar console",
+   "at": [
+    1336,
+    895.6
+   ],
+   "thumb": "salon.jpg",
+   "views": [
+    {
+     "cam": 16,
+     "pano": "c16-d",
+     "bare": "c16-b",
+     "at": [
+      1336,
+      895.6
+     ],
+     "up": 217.3,
+     "look": [
+      200,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 17,
+     "pano": "c17-d",
+     "bare": "c17-b",
+     "at": [
+      1360.9,
+      725.2
+     ],
+     "up": 270.5,
+     "look": [
+      182,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 14,
+     "pano": "c14-d",
+     "bare": "c14-b",
+     "at": [
+      1514.5,
+      785.9
+     ],
+     "up": 269.8,
+     "look": [
+      175,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "09",
+   "id": "salon-terrace",
+   "name": "Salon terrace",
+   "sub": "15 m² · Outdoor lounge for six",
+   "at": [
+    1625.8,
+    786.3
+   ],
+   "thumb": "salon-terrace.jpg",
+   "views": [
+    {
+     "cam": 15,
+     "pano": "c15-d",
+     "bare": "c15-b",
+     "at": [
+      1625.8,
+      786.3
+     ],
+     "up": 269.8,
+     "look": [
+      262,
+      -12
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "10",
+   "id": "flex",
+   "name": "Flex lounge",
+   "sub": "20 m² · Reading corner",
+   "at": [
+    964.2,
+    725.9
+   ],
+   "thumb": "flex.jpg",
+   "views": [
+    {
+     "cam": 18,
+     "pano": "c18-d",
+     "bare": "c18-b",
+     "at": [
+      964.2,
+      725.9
+     ],
+     "up": 90.5,
+     "look": [
+      122,
+      -9
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 19,
+     "pano": "c19-d",
+     "bare": "c19-b",
+     "at": [
+      963.1,
+      854.6
+     ],
+     "up": 0,
+     "look": [
+      285,
+      -16
+     ],
+     "fov": 92
+    }
+   ]
+  },
+  {
+   "no": "11",
+   "id": "gallery",
+   "name": "Gallery",
+   "sub": "30 m² · To the bedroom wing",
+   "at": [
+    625.7,
+    692.7
+   ],
+   "thumb": "gallery.jpg",
+   "views": [
+    {
+     "cam": 22,
+     "pano": "c22-d",
+     "bare": "c22-b",
+     "at": [
+      625.7,
+      692.7
+     ],
+     "up": 91.6,
+     "look": [
+      182,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 20,
+     "pano": "c20-d",
+     "bare": "c20-b",
+     "at": [
+      721.1,
+      729.5
+     ],
+     "up": 1.8,
+     "look": [
+      165,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "12",
+   "id": "bed4",
+   "name": "Bedroom four",
+   "sub": "15 m² · Shower room ensuite",
+   "at": [
+    721.1,
+    799.4
+   ],
+   "thumb": "bed4.jpg",
+   "views": [
+    {
+     "cam": 21,
+     "pano": "c21-d",
+     "bare": "c21-b",
+     "at": [
+      721.1,
+      799.4
+     ],
+     "up": 318.6,
+     "look": [
+      193,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "13",
+   "id": "primary",
+   "name": "Primary bedroom",
+   "sub": "32 m² · King bed and lounge",
+   "at": [
+    458.9,
+    694.6
+   ],
+   "thumb": "primary.jpg",
+   "views": [
+    {
+     "cam": 25,
+     "pano": "c25-d",
+     "bare": "c25-b",
+     "at": [
+      458.9,
+      694.6
+     ],
+     "up": 69.4,
+     "look": [
+      150,
+      -10
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 26,
+     "pano": "c26-d",
+     "bare": "c26-b",
+     "at": [
+      353.5,
+      766.9
+     ],
+     "up": 91.9,
+     "look": [
+      199,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 28,
+     "pano": "c28-d",
+     "bare": "c28-b",
+     "at": [
+      418.2,
+      848.4
+     ],
+     "up": 295.4,
+     "look": [
+      17,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 23,
+     "pano": "c23-d",
+     "bare": "c23-b",
+     "at": [
+      545.2,
+      699.1
+     ],
+     "up": 91.3,
+     "look": [
+      175,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "14",
+   "id": "primary-bath",
+   "name": "Primary ensuite",
+   "sub": "17 m² · Freestanding bath",
+   "at": [
+    549.7,
+    884.1
+   ],
+   "thumb": "primary-bath.jpg",
+   "views": [
+    {
+     "cam": 29,
+     "pano": "c29-d",
+     "bare": "c29-b",
+     "at": [
+      549.7,
+      884.1
+     ],
+     "up": 271.2,
+     "look": [
+      236,
+      -12
+     ],
+     "fov": 88
+    },
+    {
+     "cam": 30,
+     "pano": "c30-d",
+     "bare": "c30-b",
+     "at": [
+      550.9,
+      778.6
+     ],
+     "up": 1.8,
+     "look": [
+      163,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "15",
+   "id": "primary-closet",
+   "name": "Dressing room",
+   "sub": "12 m² · Glass wardrobes",
+   "at": [
+    547.3,
+    596.8
+   ],
+   "thumb": "primary-closet.jpg",
+   "views": [
+    {
+     "cam": 24,
+     "pano": "c24-d",
+     "bare": "c24-b",
+     "at": [
+      547.3,
+      596.8
+     ],
+     "up": 181.1,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "16",
+   "id": "primary-terrace",
+   "name": "Primary terrace",
+   "sub": "22 m² · Daybed and lounge",
+   "at": [
+    274.3,
+    765.2
+   ],
+   "thumb": "primary-terrace.jpg",
+   "views": [
+    {
+     "cam": 27,
+     "pano": "c27-d",
+     "bare": "c27-b",
+     "at": [
+      274.3,
+      765.2
+     ],
+     "up": 91.9,
+     "look": [
+      260,
+      -11
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "17",
+   "id": "bed2",
+   "name": "Bedroom two",
+   "sub": "27 m² · Desk and chaise",
+   "at": [
+    468.7,
+    364
+   ],
+   "thumb": "bed2.jpg",
+   "views": [
+    {
+     "cam": 34,
+     "pano": "c34-d",
+     "bare": "c34-b",
+     "at": [
+      468.7,
+      364
+     ],
+     "up": 144.6,
+     "look": [
+      172,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 35,
+     "pano": "c35-d",
+     "bare": "c35-b",
+     "at": [
+      487.5,
+      195.8
+     ],
+     "up": 271.7,
+     "look": [
+      310,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 36,
+     "pano": "c36-d",
+     "bare": "c36-b",
+     "at": [
+      362,
+      272.2
+     ],
+     "up": 91,
+     "look": [
+      160,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 33,
+     "pano": "c33-d",
+     "bare": "c33-b",
+     "at": [
+      549.7,
+      358.5
+     ],
+     "up": 91.3,
+     "look": [
+      165,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 32,
+     "pano": "c32-d",
+     "bare": "c32-b",
+     "at": [
+      633.5,
+      361.4
+     ],
+     "up": 91.2,
+     "look": [
+      158,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "18",
+   "id": "bed2-bath",
+   "name": "Bedroom two ensuite",
+   "sub": "8 m² · Walk-in shower",
+   "at": [
+    539.9,
+    194.1
+   ],
+   "thumb": "bed2-bath.jpg",
+   "views": [
+    {
+     "cam": 37,
+     "pano": "c37-d",
+     "bare": "c37-b",
+     "at": [
+      539.9,
+      194.1
+     ],
+     "up": 271.7,
+     "look": [
+      108,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "19",
+   "id": "bed2-terrace",
+   "name": "Bedroom two terrace",
+   "sub": "22 m² · Outdoor seating",
+   "at": [
+    285.4,
+    304.9
+   ],
+   "thumb": "bed2-terrace.jpg",
+   "views": [
+    {
+     "cam": 38,
+     "pano": "c38-d",
+     "bare": "c38-b",
+     "at": [
+      285.4,
+      304.9
+     ],
+     "up": 91.2,
+     "look": [
+      85,
+      -11
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "20",
+   "id": "bed3",
+   "name": "Bedroom three",
+   "sub": "16 m² · Own terrace",
+   "at": [
+    465.6,
+    487.6
+   ],
+   "thumb": "bed3.jpg",
+   "views": [
+    {
+     "cam": 40,
+     "pano": "c40-d",
+     "bare": "c40-b",
+     "at": [
+      465.6,
+      487.6
+     ],
+     "up": 63.1,
+     "look": [
+      178,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 42,
+     "pano": "c42-d",
+     "bare": "c42-b",
+     "at": [
+      445.3,
+      600.8
+     ],
+     "up": 181.8,
+     "look": [
+      110,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 39,
+     "pano": "c39-d",
+     "bare": "c39-b",
+     "at": [
+      545.3,
+      488.8
+     ],
+     "up": 91.3,
+     "look": [
+      172,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 31,
+     "pano": "c31-d",
+     "bare": "c31-b",
+     "at": [
+      630.9,
+      483.7
+     ],
+     "up": 91.2,
+     "look": [
+      180,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "21",
+   "id": "bed3-terrace",
+   "name": "Bedroom three terrace",
+   "sub": "5 m² · Planted, city view",
+   "at": [
+    365.3,
+    539.8
+   ],
+   "thumb": "bed3-terrace.jpg",
+   "views": [
+    {
+     "cam": 41,
+     "pano": "c41-d",
+     "bare": "c41-b",
+     "at": [
+      365.3,
+      539.8
+     ],
+     "up": 91.7,
+     "look": [
+      214,
+      -9
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "deckRooms": [
+  {
+   "name": "Yoga",
+   "at": [
+    422.8,
+    306.1
+   ]
+  },
+  {
+   "name": "Pilates",
+   "at": [
+    628.2,
+    339
+   ]
+  },
+  {
+   "name": "Changing rooms",
+   "at": [
+    881.6,
+    326.3
+   ]
+  },
+  {
+   "name": "Fitness gym",
+   "at": [
+    420.3,
+    716.7
+   ]
+  },
+  {
+   "name": "Lifts",
+   "at": [
+    874,
+    543.3
+   ]
+  },
+  {
+   "name": "Administration",
+   "at": [
+    881.6,
+    731.9
+   ]
+  },
+  {
+   "name": "Juice bar",
+   "at": [
+    1084.4,
+    737
+   ]
+  },
+  {
+   "name": "Feature stair",
+   "at": [
+    448.2,
+    445.5
+   ]
+  }
+ ]
+}
