@@ -63,5 +63,5 @@ else: shine('g-led', 1.3); shine('g-shine', 1.1)
 if F == 'ground':          # no light bulbs mirrored on the car roofs
     for o in L.objects:
         if o.type == 'LIGHT' and o.data.get('kind') in ('court', 'court fill'): o.visible_glossy = False
-bpy.data.materials['w-cap']['dusk'] = srgb('#5b544b')
+bpy.data.materials['w-cap']['dusk'] = srgb('#5b544b' if F == 'villa' else '#857c70')          # the two lower floors have large closed blocks: these must not turn into black holes
 bpy.ops.wm.save_as_mainfile(filepath=S); print('EVENING', F, KIND, len(L.objects), 'lamps')

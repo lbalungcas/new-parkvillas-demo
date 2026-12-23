@@ -1,5 +1,5 @@
 // node smooth.mjs [address] : goes through a visit in a real Chrome window and tells, step by step, how many of the
-// screen's pictures (60 a second on most) came in time, and the longest wait for one. About a minute; leave the window alone.
+// screen's pictures (60 a second on most) came in time, and the longest wait for one. About a minute and a half; leave the window alone.
 //   SHOW=no       without a window (less like the real thing)      SIZE=1920x1080   the window's size
 //   PHONE=yes     a phone held upright, by touch, without a window (844x390 instead of yes: held sideways)
 //   PROFILE=dir   the browser's folder: kept, so that a second run is a second visit
@@ -37,22 +37,30 @@ const glide = async (pts, ms) => { const n = Math.round(ms / 12), t0 = Date.now(
 await p.goto(url + `?device=${phone ? 'small' : 'large'}`, { waitUntil: 'domcontentloaded' }); const vw = await p.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
 await mark('cover'); await p.waitForFunction(() => performance.getEntriesByName('STEP opening').length > 0, { timeout: 30000 }); await wait(4300);
 await mark('tower at rest'); await wait(2500);
-const nav = (i) => click('nav button', i), X = vw[0], Y = vw[1], tx = X * 0.508;
+const nav = (f) => click(`.nav [data-to=${f}]`), X = vw[0], Y = vw[1], tx = X * 0.508;
 await mark('along the storeys'); if (phone) for (let i = 0; i < 6; i++) { await click('.stepper button', 1); await wait(450); } else await glide([[tx, Y * 0.2], [tx, Y * 0.62], [tx, Y * 0.3]], 3000);
 await mark('into the villa'); if (phone) await click('.phone-open .cream'); else await hand.tap(tx, Y * 0.3); await still();
 await mark('villa at rest'); await wait(2200);
 const th = await at('.thumb'), tr = await at('.track');
 await mark('time of day'); await hand.down(th[0], th[1]); await glide([[th[0], th[1]], [tr[0] - tr[2] * 0.45, th[1]], [tr[0] + tr[2] * 0.2, th[1]], [tr[0] - tr[2] * 0.3, th[1]], [th[0], th[1]]], 4200); await hand.up(); await wait(500);
 await mark('list of floors'); await click('.picker-head'); await wait(700); await click('.picker-head'); await wait(500);
-await mark('villa to deck'); await nav(2); await still();
-await mark('deck to ground'); await wait(900); await nav(1); await still();
+await mark('villa to deck'); await nav('deck'); await still();
+await mark('deck to spa'); await wait(900); await nav('spa'); await still();
+await mark('spa to rooms'); await wait(900); await nav('rooms'); await still();
+await mark('rooms to lounge'); await wait(900); await nav('lounge'); await still();
+await mark('lounge to ground'); await wait(900); await nav('ground'); await still();
 await mark('into a 360'); await click('.dot', 0); await p.waitForSelector('.room-view .in', { timeout: 20000 }); await wait(1400);
 await mark('360 panning'); await wait(2200);
 const v = await at('.room-view'), D = Math.min(420, v[2] * 0.36); await mark('360 dragged'); await hand.down(v[0], v[1]); await glide([[v[0], v[1]], [v[0] + D, v[1] + 40], [v[0] - D, v[1] - 40], [v[0] + D / 2, v[1]]], 3000); await hand.up(); await wait(700);
 await mark('next 360'); await click('.steps button', 1); await wait(2600);
+await mark('its plan made large'); await click('.map-plan'); await wait(1100);
+await mark('elsewhere from it'); await click('.map .spot:not(.part)', -1); await wait(2600);
 await mark('360 closed'); await click('.room-tools button', -1); await wait(700);
-await mark('ground to villa'); await nav(3); await still();
-await mark('back to the tower'); await nav(0); await still(500);
+await mark('ground to villa'); await nav('villa'); await still();
+await mark('back to the tower'); await nav('tower'); await still(1500);
+await mark('in again'); if (phone) await click('.phone-open .cream'); else await hand.tap(tx, Y * 0.45); await still(700);
+await mark('to midday'); await click('.daynight .end', 0); await wait(3400);
+await mark('back, dusk falls'); await nav('tower'); await still(1900);
 await mark('END'); await p.tracing.stop();
 const raf = await p.evaluate(() => window.__raf), films = await p.evaluate(() => window.__films), marks = await p.evaluate(() => performance.getEntriesByType('mark').filter((m) => m.name.startsWith('STEP ')).map((m) => [m.name.slice(5), m.startTime])), hidden = await p.evaluate(() => document.hidden);
 await b.close(); if (own) await wait(400), fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

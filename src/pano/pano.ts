@@ -16,6 +16,7 @@
 //
 // Angles: yaw in degrees across the picture from its left edge (0-360), pitch up from the horizon.
 // Lengths: camera heights (the lens is 1 above the floor).
+import { fileOf } from '../config';
 import { grab, net } from './net';
 import { SMALL_DEVICE } from './device';
 import { perf } from './perf';
@@ -253,7 +254,7 @@ function jpeg(url: string, low = false): Promise<Blob> {
   return p;
 }
 // a view somebody is about to open, it seems: fetched before its window is asked for (over a slow line its small copy only)
-export function ahead(base: string) { for (const s of net() === 'fast' ? ['1k', '4k'] : ['1k']) jpeg(`${base}-${s}.jpg`).catch(() => {}); }
+export function ahead(base: string) { for (const s of net() === 'fast' ? ['1k', '4k'] : ['1k']) jpeg(fileOf(base, s)).catch(() => {}); }
 
 export class PanoEngine {
   gl: WebGL2RenderingContext;
@@ -413,7 +414,7 @@ export class PanoEngine {
 
   // a stop's picture on the card, at one of its sizes
   load(base: string, size: Size = '4k'): Promise<Tex> {
-    const url = `${base}-${size}.jpg`;
+    const url = fileOf(base, size);
     let p = this.texs.get(url);
     if (!p) {
       p = jpeg(url).then(async (b) => {
@@ -429,20 +430,20 @@ export class PanoEngine {
   // the best copy that can be had now: one already on the card; else the 4096 one, or the small copy if that
   // comes well before it (the view then sharpens by itself)
   private first(base: string): Promise<Tex> {
-    for (const s of ['8k', '4k'] as Size[]) { const t = this.live.get(`${base}-${s}.jpg`); if (t) return Promise.resolve(t); }
+    for (const s of ['8k', '4k'] as Size[]) { const t = this.live.get(fileOf(base, s)); if (t) return Promise.resolve(t); }
     const p4 = this.load(base, '4k');
     const p1 = this.load(base, '1k').then((t) => wait(350).then(() => t));
     p1.catch(() => {}); p4.catch(() => {});
     return Promise.race([p4, p1.catch(() => p4)]);
   }
-  isReady(base: string) { return this.live.has(`${base}-4k.jpg`) || this.live.has(`${base}-8k.jpg`) || this.live.has(`${base}-1k.jpg`); }
+  isReady(base: string) { return this.live.has(fileOf(base, '4k')) || this.live.has(fileOf(base, '8k')) || this.live.has(fileOf(base, '1k')); }
   // fetched ahead (kept as a JPEG only): the 4096 copy, or over a slow connection the small one (the 4096 one would
   // hold up the view on screen; the next view then comes up small and sharpens)
-  preload(base: string, low = false) { jpeg(`${base}-${net() === 'fast' ? '4k' : '1k'}.jpg`, low).catch(() => {}); }
+  preload(base: string, low = false) { jpeg(fileOf(base, net() === 'fast' ? '4k' : '1k'), low).catch(() => {}); }
   // put on the card ahead: the one most likely next (the doorway under the pointer)
   prepare(base: string) {
     const size: Size = net() === 'fast' ? '4k' : '1k';
-    this.warm = `${base}-${size}.jpg`;
+    this.warm = fileOf(base, size);
     this.load(base, size).then(() => {}, () => {});
   }
 
@@ -479,14 +480,14 @@ export class PanoEngine {
   // a sharper copy of the picture coming up may have arrived since it was asked for: it takes its place, as long as
   // that cannot be seen yet
   private better(base: string) {
-    const t = this.nxt?.tex?.size === '1k' && this.mixv < 0.25 ? this.live.get(`${base}-4k.jpg`) : undefined; if (t) this.nxt!.tex = t;
+    const t = this.nxt?.tex?.size === '1k' && this.mixv < 0.25 ? this.live.get(fileOf(base, '4k')) : undefined; if (t) this.nxt!.tex = t;
   }
 
   // let go of every picture that is not on screen or prepared (or a sharper copy of the one on screen, about to be put up)
   private collect() {
     const keep = new Set<Tex | null>([this.cur.tex, this.nxt?.tex ?? null]), now = this.cur.tex;
     for (const [url, t] of this.live) {
-      if (keep.has(t) || url === this.warm || (now && url === `${this.cur.url}-${t.size}.jpg` && RANK[t.size] > RANK[now.size])) continue;
+      if (keep.has(t) || url === this.warm || (now && url === fileOf(this.cur.url, t.size) && RANK[t.size] > RANK[now.size])) continue;
       this.gl.deleteTexture(t.tex);
       this.live.delete(url); this.texs.delete(url);
     }

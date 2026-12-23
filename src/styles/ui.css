@@ -4,7 +4,7 @@
 .top > * { pointer-events: auto; }
 .brand { justify-self: start; padding: 6px 0; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55); }
 .brand b { display: block; font-size: 15.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
-.brand small { display: block; margin-top: 4px; font-size: 12px; font-weight: 550; color: rgba(244, 239, 231, 0.76); }
+.brand small { display: block; margin-top: 4px; font-size: 12px; font-weight: 550; color: rgba(244, 239, 231, 0.76); white-space: nowrap; }
 .cream { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 99px; background: var(--cream); color: #1b1613; font-size: 13px; font-weight: 700; white-space: nowrap; transition: background 0.2s, transform 0.2s; }
 .cream:hover { background: #fff; }
 .cream:active { transform: scale(0.97); }
@@ -13,6 +13,10 @@
 .ask { padding: 0 34px; font-size: 13px; font-weight: 650; }
 .nav { padding: 4px; gap: 2px; }
 .nav button { height: 34px; padding: 0 17px; border-radius: 99px; font-size: 13px; font-weight: 620; color: rgba(244, 239, 231, 0.82); transition: background 0.25s, color 0.25s; white-space: nowrap; }
+/* (six floors by their whole names: a little closer) */
+.nav.whole button { padding: 0 13px; font-size: 12.5px; }
+@media (max-width: 960px) { .nav button { padding: 0 12px; font-size: 12.5px; } .top { padding: 0 24px; } }
+@media (max-width: 810px) { .nav button { padding: 0 9px; font-size: 12px; } }
 .nav button:hover { color: #fff; background: rgba(255, 246, 232, 0.08); }
 .nav button.on { background: var(--cream); color: #1b1613; }
 
@@ -30,10 +34,14 @@
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 .floor-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; transition: background 0.2s; }
 .floor-row i { min-width: 38px; font-size: 11.5px; font-weight: 700; color: var(--gold); }
-.floor-row b { font-weight: 640; margin-right: auto; }
-.floor-row:hover { background: rgba(217, 180, 131, 0.26); }
+.floor-row b { font-weight: 640; margin-right: auto; white-space: nowrap; }
+.floor-row small { font-size: 11px; font-weight: 560; color: rgba(244, 239, 231, 0.5); white-space: nowrap; }
+.floor-row.quiet { height: 28px; font-size: 12.5px; color: rgba(244, 239, 231, 0.5); }
+.floor-row.quiet b { font-weight: 540; }
+.floor-row:not(.quiet):hover { background: rgba(217, 180, 131, 0.26); }
 .picker section.on .floor-row { background: var(--cream); color: #1b1613; cursor: default; }
 .picker section.on .floor-row i { color: #8a5f2c; }
+.picker section.on .floor-row small { color: rgba(27, 22, 19, 0.62); }
 .rooms { padding: 7px 0 9px; }
 .rooms > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 27px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 520; color: rgba(244, 239, 231, 0.86); }
 .rooms > button i { width: 20px; font-size: 11.5px; font-weight: 650; color: rgba(244, 239, 231, 0.5); font-variant-numeric: tabular-nums; }
@@ -60,22 +68,6 @@
 .thumb { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2), 0 3px 12px rgba(0, 0, 0, 0.5); transition: box-shadow 0.2s; }
 .thumb:hover, .held .thumb { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.2), 0 3px 12px rgba(0, 0, 0, 0.5); }
 .thumb span { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); padding: 0 13px; height: 30px; display: flex; align-items: center; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; font-weight: 680; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-/* the arrival: its heading and cards beside the tower, so all of it stays in sight */
-.arrival { position: absolute; left: 30px; bottom: 34px; width: min(348px, calc(50vw - 110px)); animation: rise 0.7s var(--ease); }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-.arrival > small, .arrival h1 em { text-shadow: 0 0 14px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.55); }
-.arrival > small { font-size: 12.5px; font-weight: 650; color: var(--gold); }
-.arrival h1 { margin: 7px 0 18px; font-size: clamp(24px, 2.3vw, 36px); font-weight: 620; letter-spacing: -0.025em; line-height: 1.12; text-shadow: 0 1px 24px rgba(0, 0, 0, 0.5); }
-.arrival h1 em { display: block; margin-top: 9px; font-size: 14.5px; font-weight: 540; letter-spacing: 0; color: rgba(244, 239, 231, 0.88); }
-.arrival-cards { display: grid; gap: 9px; }
-.arrival-cards button { display: flex; align-items: center; gap: 14px; padding: 8px; border-radius: 15px; background: rgba(22, 18, 16, 0.84); border: 1.5px solid var(--line); transition: border-color 0.2s, background 0.2s; }
-.arrival-cards button:hover, .arrival-cards button.on { border-color: var(--cream-2); background: rgba(34, 28, 25, 0.94); }
-.arrival-cards img { width: 104px; height: 60px; object-fit: cover; border-radius: 9px; flex: none; }
-.arrival-cards span { position: relative; flex: 1; min-width: 0; padding-right: 30px; }
-.arrival-cards i { position: absolute; right: 8px; top: 50%; margin-top: -8px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--gold); }
-.arrival-cards b { display: block; font-size: 15px; font-weight: 640; letter-spacing: -0.01em; white-space: nowrap; }
-.arrival-cards small { display: block; margin-top: 4px; font-size: 12px; color: var(--soft); white-space: nowrap; }
 
 /* booking */
 .booking { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10, 8, 8, 0.6); animation: fade 0.25s; }

@@ -1,6 +1,6 @@
 // The plan pictures of a day: 24 steps from early afternoon to after dark, each in a small copy (used while the
 // slider moves) and a large one (put up when it rests). Fetched once and kept as files; only a few are unpacked at a time.
-import { HOURS, MEDIA } from '../config';
+import { HOURS, media } from '../config';
 import type { FloorId } from '../data/floors';
 import { SMALL_DEVICE } from '../pano/device';
 import { grab, net } from '../pano/net';
@@ -12,7 +12,7 @@ import { paintAround, renew } from './soft';
 export type Size = 's' | 'l';
 export const stepOf = (hour: number) => Math.max(0, Math.min(HOURS.steps - 1, (hour - HOURS.from) / (HOURS.to - HOURS.from) * (HOURS.steps - 1)));
 export const hourOf = (step: number) => HOURS.from + (HOURS.to - HOURS.from) * step / (HOURS.steps - 1);
-const url = (f: FloorId, k: number, z: Size) => `${MEDIA}plan/${f}/${z}-${String(k).padStart(2, '0')}.webp`;
+const url = (f: FloorId, k: number, z: Size) => media(`plan/${f}/${z}-${String(k).padStart(2, '0')}.webp`);
 
 const files = new Map<string, Promise<Blob>>();
 const pictures = new Map<string, Promise<ImageBitmap>>();   // most recently used last

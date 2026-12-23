@@ -13,8 +13,8 @@ const move = async (f) => { await p.evaluate(() => { window.__f = { n: 0, t: 0, 
 const click = (s, k = 0) => p.evaluate(([s, k]) => { const e = document.querySelectorAll(s)[k]; if (!e) throw new Error('no ' + s); e.click(); }, [s, k]);
 await wait(9000); await say('opened');
 if (phone) { await move(() => click('.phone-open .cream')); } else { await p.mouse.move(815, 300); await wait(700); await say('floor lit'); await move(() => p.mouse.click(815, 300)); }
-await wait(900); await say('villa open'); await click('.dot', 1); await wait(7000); await say('360'); await click('.room-tools button:last-child'); await wait(700);
-await click('.daynight .end', 0); await wait(3200); await say('by day'); await click('.picker-head'); await wait(700); await say('list'); await move(() => click('.floor-row', 1)); await wait(900); await say('deck'); await click('.daynight .end', 1); await wait(3200); await say('deck evening');
-const nav = async (k) => { const s = phone ? '.nav button' : 'nav button'; await move(() => click(s, k)); await wait(900); };
-await nav(4); await say('arrival'); await nav(1); await say('ground'); await nav(0); await say('tower again');
+await wait(900); await say('villa open'); await click('.dot', 1); await wait(7000); await say('360'); await click('.map-plan'); await wait(1400); await say('large plan'); await click('.map .spot:not(.part)', 3); await wait(5000); await say('another place'); await click('.room-tools button:last-child'); await wait(700);
+await click('.daynight .end', 0); await wait(3200); await say('by day'); await click('.picker-head'); await wait(700); await say('list'); await move(() => click('.floor-row[data-to=deck]')); await wait(900); await say('deck'); await click('.daynight .end', 1); await wait(3200); await say('deck evening');
+const nav = async (f) => { await move(() => click(`.nav [data-to=${f}]`)); await wait(900); };
+await nav('ground'); await say('ground'); await click('.daynight .end', 0); await wait(1500); await nav('spa'); await say('spa by day'); await click('.dot', 3); await wait(5000); await say('thermal pool'); await click('.room-tools button:last-child'); await wait(700); await nav('lounge'); await say('lounge'); await nav('tower'); await say('tower again'); await wait(1600); await say('tower at rest');
 console.log(log.length ? [...new Set(log)].slice(0, 12).join('\n') : 'no errors'); await b.close();

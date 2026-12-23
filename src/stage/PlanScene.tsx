@@ -1,13 +1,13 @@
 // A floor seen from straight above with its storeys lifted away: the picture for the hour on the slider, and a
 // numbered dot where each 360 was taken.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { MEDIA } from '../config';
-import { DECK_ROOMS, floorById, PLAN_H, PLAN_W, type Floor, type Place } from '../data/floors';
+import { media } from '../config';
+import { floorById, PLAN_H, PLAN_W, type Floor, type Place } from '../data/floors';
 import { TOUCH } from '../pano/device';
 import { app, isDark, useApp, usePick } from '../store';
 import { Icon } from '../ui/icons';
 import { parts, settleIn } from './director';
-import { asideOf, clear, floats, onScreen, planBox, type Box, type Viewport } from './fit';
+import { apart, asideOf, clear, floats, labels, onScreen, planBox, type Box, type Viewport } from './fit';
 import { PlanPainter } from './frames';
 import { AROUND } from './soft';
 
@@ -47,12 +47,13 @@ function Beyond({ width: w, css }: { width: number; css: string }) {
 
 const DOT = 34;
 const Dots = memo(function Dots({ floor, box, v }: { floor: Floor; box: Box; v: Viewport }) {
-  const dot = useApp((s) => s.dot), at = useMemo(() => floor.places.map((p) => clear(onScreen(box, p.at), v)), [floor, box, v]);
+  const dot = useApp((s) => s.dot), at = useMemo(() => apart(floor.places.map((p) => clear(onScreen(box, p.at), v)), v.phone ? 31 : 38), [floor, box, v]);
+  const names = useMemo(() => (v.phone ? [] : labels(floor.named.map((r) => r.name), floor.named.map((r) => onScreen(box, r.at)), at)), [floor, box, v, at]);
   const open = (p: Place) => useApp.setState({ room: { floor: floor.id, id: p.id, view: 0 }, dot: null });
   const over = floor.places.findIndex((p) => p.id === dot);
   return (
     <div className="dots">
-      {floor.id === 'deck' && !v.phone && DECK_ROOMS.map((r) => { const [x, y] = onScreen(box, r.at); return <span key={r.name} className="room-name" style={{ left: x, top: y }}>{r.name}</span>; })}
+      {names.map((r) => <span key={r.name} className="room-name" style={{ left: r.at[0], top: r.at[1] }}>{r.name}</span>)}
       {floor.places.map((p, i) => (
         <button key={p.id} className={'dot' + (dot === p.id ? ' on' : '')} style={{ left: at[i][0], top: at[i][1], animationDelay: `${60 + i * 22}ms` }} aria-label={`${p.no} ${p.name}: open the 360 view`}
           onPointerEnter={(e) => { if (e.pointerType !== 'touch') useApp.setState({ dot: p.id }); }} onPointerLeave={() => { if (app().dot === p.id) useApp.setState({ dot: null }); }}
@@ -68,7 +69,7 @@ function DotCard({ p, at, v }: { p: Place; at: [number, number]; v: Viewport }) 
   const W = 250, H = 232, right = at[0] + DOT / 2 + 14 + W < v.w - 16, left = right ? at[0] + DOT / 2 + 14 : at[0] - DOT / 2 - 14 - W, top = Math.max(78, Math.min(v.h - H - 20, at[1] - H / 2));
   return (
     <div className={'dot-card' + (right ? '' : ' flip')} style={{ left, top, width: W, height: H }}>
-      <img src={`${MEDIA}thumbs/${p.thumb}`} alt="" />
+      <img src={media(`thumbs/${p.thumb}`)} alt="" />
       <b><i>{p.no}</i>{p.name}</b><span>{p.sub}</span>
       <small><Icon name="full" size={11} strokeWidth={2} />360° · Click to step inside</small>
     </div>

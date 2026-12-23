@@ -1,14 +1,15 @@
 """The plan pictures of the app: 24 steps from 12:20 PM to 6:45 PM, each large (2880 wide) and small (1440), mixed from the
 light layers of 10-passes.py with the picture curve of 11-grade.py.
-   python -I 21-plan-pictures.py <project> <villa|deck|ground> [workers]      about 1 minute a floor with 4 workers
+   python -I 21-plan-pictures.py <project> <villa|deck|ground|lounge|rooms|spa> [workers]      about 1 minute a floor with 4 workers
    python -I 21-plan-pictures.py <project> films      what the films need of it: the light of their two hours, and the deck as it lies far below a villa"""
 import sys, os, importlib.util, time, json
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); spec = importlib.util.spec_from_file_location('grade', HERE + '/11-grade.py'); G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
 import numpy as np, cv2
 from PIL import Image
+MINI = {'lounge': (330, 72, 1912, 962), 'rooms': (330, 72, 1912, 962), 'spa': (199, 72, 1920, 1040)}      # the part on the card beside the tower: the levels 1 to 3 closer up
 STEPS = 24; HOUR = lambda k: 12 + 20 / 60 + k * (6 + 25 / 60) / (STEPS - 1)
-CITY = dict(villa='final-villa', deck='final-deck')
+CITY = dict(villa='final-villa', deck='final-deck', lounge='final-podium', rooms='final-podium', spa='final-podium')
 def layers(d, hour, town=False):
     """linear light at this hour from only the layers it needs; town: the streets below, whose walls are not cut"""
     L = G.light(hour); L = L['town'] if town else L; k = L.get('dusk', 0)
@@ -24,7 +25,7 @@ def picture(a):
     else: b = G.backdrop(L, H, W)
     im = Image.fromarray(G.finish(np.maximum(x + b * (1 - al), 0), L)); o = f'{root}/public/media/plan/{floor}/'
     im.save(f'{o}l-{k:02d}.webp', quality=84, method=4); s = im.resize((1440, 810), Image.LANCZOS); s.save(f'{o}s-{k:02d}.webp', quality=78, method=4)
-    if k == STEPS - 1: im.resize((640, 360), Image.LANCZOS).save(f'{o}mini.webp', quality=82, method=5)
+    if k == STEPS - 1: z = im.width / 1920; im.resize((640, 360), Image.LANCZOS, box=[v * z for v in MINI.get(floor, (0, 0, 1920, 1080))]).save(f'{o}mini.webp', quality=82, method=5)
     return k
 def films(root):
     w, o = f'{root}/studio/work/', {}; plain = lambda v: {k: plain(q) for k, q in v.items()} if isinstance(v, dict) else [float(q) for q in v] if hasattr(v, '__len__') else float(v); os.makedirs(w + 'film', exist_ok=True)

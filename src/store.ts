@@ -5,28 +5,29 @@ import { useShallow } from 'zustand/react/shallow';
 import { HOURS } from './config';
 import type { FloorId } from './data/floors';
 
-export type Scene = 'tower' | 'plan' | 'arrival';
+export type Scene = 'tower' | 'plan';
 export interface App {
   scene: Scene;
   floor: FloorId;
   level: number;              // the villa's storey, 6 to 50
-  hour: number;               // the time on the slider
+  hour: number;               // the time on the slider (at the tower it is always evening)
   hover: number | null;       // the storey under the pointer on the tower
   dot: string | null;         // the place under the pointer (its dot, or its line in the list)
   room: { floor: FloorId; id: string; view: number } | null;
   menu: boolean;              // "Choose a floor" is open
   booking: boolean;
   moving: null | 'enter' | 'leave' | 'change';
-  going: null | FloorId | 'tower' | 'arrival';   // where a move is heading
+  going: null | FloorId | 'tower';   // where a move is heading
+  next: null | FloorId | 'tower';    // what was asked for while it runs: that comes right after it
   shift: number;              // how far the open floor has stepped aside for the list (pixels to the left)
-  light: number | null;       // the tower's light while it meets a film: 0 by day, 1 in the evening (null: as the slider says)
   seen: boolean;              // the tower's picture has come
   intro: boolean;             // the opening glide is still running
+  back: boolean;              // the tower still draws back after a floor was left (a floor can be picked on it all the while)
   set: (p: Partial<App>) => void;
 }
 export const useApp = create<App>((set) => ({
   scene: 'tower', floor: 'villa', level: 38, hour: HOURS.to, hover: null, dot: null, room: null,
-  menu: false, booking: false, moving: null, going: null, shift: 0, light: null, seen: false, intro: true,
+  menu: false, booking: false, moving: null, going: null, next: null, shift: 0, seen: false, intro: true, back: false,
   set: (p) => set(p)
 }));
 export const app = () => useApp.getState();
@@ -39,5 +40,3 @@ export function clock(hour: number) {
   return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 export const isDark = (hour: number) => hour > 17.6;
-// how far the tower's evening picture has come up over the one by day (0 to 1)
-export const eveningOf = (hour: number) => { const t = Math.max(0, Math.min(1, (hour - 16.4) / 1.9)); return t * t * (3 - 2 * t); };

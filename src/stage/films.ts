@@ -4,11 +4,11 @@
 //                  storey 38) also from a few other storeys, enter-villa20.., where the tower is seen from another angle
 //   leave-<floor>  the same, the other way
 //   <a>-<b>        one floor lowered onto (or lifted off) the other
-// each by day and at dusk, wide and tall. films.json says which there are, and where the enter films start on the
-// tower picture (x, y: the point of it at the film's middle, k: film pixels to one of the picture's; grow, n: the
-// zoom from there, see zoomOf).
+// each by day and at dusk, wide and tall (but no enter-<floor> by day: at the tower it is always evening). films.json says
+// which there are, and where on the tower picture the enter films start and the leave films end (x, y: the point of it at the
+// film's middle, k: film pixels to one of the picture's; grow, n: the zoom from there, see zoomOf).
 import list from '../data/films.json';
-import { MEDIA } from '../config';
+import { media } from '../config';
 import { SMALL_DEVICE } from '../pano/device';
 import { grab, net } from '../pano/net';
 import type { FloorId } from '../data/floors';
@@ -34,31 +34,34 @@ export type Move = `enter-${string}` | `leave-${string}` | `${FloorId}-${FloorId
 const key = (m: Move, hour: number, turned: boolean) => `${m}-${isDark(hour) ? 'dusk' : 'day'}-${turned ? 'tall' : 'wide'}`;
 export const filmInfo = (m: Move, hour: number, turned: boolean): FilmInfo | null => LIST[key(m, hour, turned)] ?? null;
 
-// the film that starts nearest to a storey: its name in the list, and the storey it starts from
+// the film that starts (or, leaving, ends) nearest to a storey: its name in the list, and the storey it starts from
 export function filmStart(floor: FloorId, level: number, hour: number, turned: boolean): { name: string; level: number } {
   if (floor !== 'villa') return { name: floor, level };
-  const all = Object.keys(LIST).map((k) => /^enter-villa(\d*)-(dusk|day)-(wide|tall)$/.exec(k)).filter((m) => m && m[2] === (isDark(hour) ? 'dusk' : 'day') && m[3] === (turned ? 'tall' : 'wide')).map((m) => m![1]);
+  const all = Object.keys(LIST).map((k) => /^leave-villa(\d*)-(dusk|day)-(wide|tall)$/.exec(k)).filter((m) => m && m[2] === (isDark(hour) ? 'dusk' : 'day') && m[3] === (turned ? 'tall' : 'wide')).map((m) => m![1]);
   const best = all.sort((a, b) => Math.abs((+a || 38) - level) - Math.abs((+b || 38) - level))[0] ?? '';
   return { name: 'villa' + best, level: +best || 38 };
 }
 
-const files = new Map<string, Promise<string>>();
+// (kept as they came; each element that shows one has an address of its own for it, good until the element is let go. So a film that is
+// forgotten here, as the one not used for longest, can still be shown by an element that was got ready for it long before)
+const files = new Map<string, Promise<Blob>>();
 // over a slow line, or on a phone with little memory, the small copy (720 lines instead of 1080)
 const WEAK = SMALL_DEVICE && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4;
-const address = (k: string) => `${MEDIA}film/${k}${WEAK || net() !== 'fast' ? '-s' : ''}.mp4`;
+const address = (k: string) => media(`film/${k}${WEAK || net() !== 'fast' ? '-s' : ''}.mp4`);
 function file(k: string, low = false) {
   let p = files.get(k);
   if (p) { files.delete(k); files.set(k, p); }   // most recently used last
   else {
-    p = grab(address(k), 'video', low).then((b) => URL.createObjectURL(b));
+    p = grab(address(k), 'video', low);
     files.set(k, p); p.catch(() => files.delete(k));
-    while (files.size > 12) { const [o, q] = files.entries().next().value!; files.delete(o); q.then((u) => URL.revokeObjectURL(u), () => {}); }
+    while (files.size > (SMALL_DEVICE ? 12 : 20)) files.delete(files.keys().next().value!);
   }
   return p;
 }
 // elements loaded up to their first picture before they are asked for (two at most: phones have few video decoders)
 const ready = new Map<string, Promise<HTMLVideoElement>>();
-export function letGo(v: HTMLVideoElement) { v.pause(); v.removeAttribute('src'); v.load(); }
+const forget = (src: string) => { if (src.startsWith('blob:')) URL.revokeObjectURL(src); };
+export function letGo(v: HTMLVideoElement) { const src = v.src; v.pause(); v.removeAttribute('src'); v.load(); forget(src); }
 const first = (v: HTMLVideoElement, src: string) => new Promise<void>((res, rej) => {
   // some browsers (iPhones) load nothing until asked to play: a silent play, stopped at once, starts the loading.
   // The film is handed over only after that stop: it must not come once the film is really playing.
@@ -73,8 +76,8 @@ async function make(k: string): Promise<HTMLVideoElement> {
   const v = blank();
   try {
     if (!direct) {
-      const src = await file(k);
-      try { await first(v, src); return v; } catch (e) { if (!v.error) throw e; direct = true; }
+      const src = URL.createObjectURL(await file(k));
+      try { await first(v, src); return v; } catch (e) { if (!v.error) throw e; direct = true; forget(src); }
     }
     await first(v, address(k)); return v;
   } catch (e) { letGo(v); throw e; }

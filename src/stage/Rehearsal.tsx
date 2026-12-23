@@ -7,7 +7,7 @@ import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { floorById } from '../data/floors';
 import { glass } from '../pano/pano';
 import { Icon } from '../ui/icons';
-import { arrivalFoot, planBox, type Viewport } from './fit';
+import { planBox, type Viewport } from './fit';
 import { tryOut } from './films';
 import { AROUND, paintAround, paintBehind, paintFirst } from './soft';
 
@@ -33,7 +33,11 @@ function Room({ going }: { going?: 'in' | 'out' }) {
         <div className="room-view" style={{ height: 320 }}>
           <canvas className="room-first" width={160} height={90} />
           <div className="view in" style={going === 'in' ? half : undefined}><canvas width={320} height={180} style={{ willChange: 'transform' }} /></div>
-          <div className="compass"><svg viewBox="-24 -24 48 48" width="52" height="52"><circle r="23" /><path className="n" d="M0 -22.500v4" /><g transform="rotate(20)"><path className="w" d="M0 0L-13 -14A19 19 0 0 1 13 -14Z" /></g><circle className="c" r="2.600" /></svg><div><b>0°</b><small>360° <i /><span>North</span></small></div></div>
+          <div className="map" style={{ width: 200, height: 110 }}>
+            <button className="map-plan"><img src={PICTURE} style={{ width: 200, height: 110 }} alt="" /></button>
+            <span className="map-over"><svg className="beam" viewBox="-50 -50 100 100" style={{ left: 90, top: 50 }}><defs><radialGradient id="beam-0" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="49"><stop offset="0" stopColor="#ff9628" /><stop offset="1" stopColor="#ff9628" stopOpacity="0" /></radialGradient></defs><g transform="rotate(20)"><path fill="url(#beam-0)" d="M0 0L-32 -37A49 49 0 0 1 32 -37Z" /></g></svg></span>
+            <button className="spot" style={{ left: 30, top: 30 }}><span /></button><i className="here" style={{ left: 90, top: 50 }} /><span className="map-name">Room</span><span className="map-size"><Icon name="full" size={13} strokeWidth={2.1} /></span>
+          </div>
           <div className="room-tools"><button className="round dark"><Icon name="close" size={17} strokeWidth={2} /></button></div>
           <div className="room-foot"><div className="views"><button className="on">1</button><button>2</button></div></div>
           <div className="room-hint">Drag to look around</div><i className="spin" />
@@ -81,13 +85,11 @@ export const Rehearsal = memo(function Rehearsal({ v }: { v: Viewport }) {
         <canvas className="loose" width={960} height={540} style={{ width: '90%', height: '90%', transform: 'translate3d(20px, 20px, 0)' }} />
       </div></div>
       <Room /><Room going="in" /><Room going="out" />
-      <div className="shade-arrival" style={{ opacity: 1, '--foot': arrivalFoot(v) + 'px' } as CSSProperties} />
       <div className="dots"><button className="dot on" style={{ left: 300, top: 300 }}><span>01</span></button><button className="dot" style={{ left: 360, top: 300 }}><span>02</span></button><span className="room-name" style={{ left: 460, top: 300 }}>Lifts</span></div>
       <div className="dot-card" style={{ left: 40, top: 100, width: 250, height: 232 }}><img src={PICTURE} alt="" /><img src={DOT} alt="" /><b><i>01</i>Room</b><span>What it is</span><small><Icon name="full" size={11} strokeWidth={2} />360°</small></div>
       <div className="floor-card" style={{ left: 320, top: 100, width: 268, height: 236 }}><img src={PICTURE} alt="" /><img src={DOT} alt="" /><span className="floor-card-text"><small>Floor</small><b>Villa</b><em>Four bedrooms</em></span><span className="round"><Icon name="arrow" size={16} /></span></div>
       <Picker /><Picker at={at(1, 150)} open={0} /><Picker at={at(2, 340)} open={3} /><Picker at={at(3, 560)} open={3.6} plain />
       <Slider held /><Slider />
-      <section className="arrival"><small>Arrival</small><h1>Explore <em>Makati</em></h1><div className="arrival-cards"><button className="on"><img src={PICTURE} alt="" /><span><i>01</i><b>Name</b><small>What it is</small></span></button></div></section>
       <div className="tower-layer" style={{ opacity: 1, width: 640, height: 360, transform: 'translate3d(3.3px, 4.7px, 0) scale(0.13)', '--layer': 1 } as CSSProperties}><img src={PICTURE} alt="" /><img src={PICTURE} alt="" /><img src={PICTURE} style={{ opacity: 0.5, willChange: 'opacity' }} alt="" /></div>
       <i style={{ position: 'absolute', left: 20, top: 520, width: 60, height: 60, background: '#120e0d', willChange: 'transform', transform: 'translate3d(0.5px, 0.5px, 0)' }} />
       <canvas className="film" width={64} height={36} style={{ position: 'absolute', width: '100%', height: '100%', opacity: 0.5, willChange: 'opacity' }} />

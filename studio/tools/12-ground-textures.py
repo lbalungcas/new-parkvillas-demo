@@ -65,7 +65,7 @@ b[cad] = np.clip(im[cad] * .9, 0, 255); b = np.clip(b, 0, 255).astype(np.uint8);
 Image.fromarray(np.clip(128 + det.mean(2) * 160, 0, 255).astype(np.uint8)).save(W + '/detail.png'); Image.fromarray(np.clip(soft_, 0, 255).astype(np.uint8)).save(W + '/objects.jpg', quality=95, subsampling=0)
 # a clean strip of the paving that repeats, and the drawing of the rest of the floor, very faint
 c = pave[640 // 2 + 10:640 // 2 + 10 + 189, 1500 // 2:1500 // 2 + 1230]; Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).save(W + '/pave.jpg', quality=95, subsampling=0)
-ln = np.clip((im.mean(2) - 70) / 150, 0, 1) * (np.arange(w)[None] > 3960 // 2); lid = np.array([46, 45, 46.])[None, None] + ln[..., None] * np.array([40, 38, 36.]); Image.fromarray(np.clip(lid, 0, 255).astype(np.uint8)).save(W + '/lid.jpg', quality=95, subsampling=0)
+ln = np.clip((im.mean(2) - 70) / 150, 0, 1) * (np.arange(w)[None] > 3960 // 2); lid = np.array([132, 126, 117.])[None, None] - ln[..., None] * np.array([30, 30, 30.]); Image.fromarray(np.clip(lid, 0, 255).astype(np.uint8)).save(W + '/lid.jpg', quality=95, subsampling=0)
 if len(sys.argv) > 3:
     v = b.copy()
     for o in out: cv2.polylines(v, [np.int32(np.array(o['o']) / 2)], True, (255, 0, 60), 2); [cv2.polylines(v, [np.int32(np.array(q) / 2)], True, (0, 120, 255), 2) for q in o['h']]

@@ -6,7 +6,7 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# the code's files carry their version in their names; pictures and films keep theirs, so they are asked for again now and then
+# the code's files carry their version in their names, pictures and films in their address (?v=..., see vite.config.ts): a browser may keep both for good
 [[headers]]
   for = "/assets/*"
   [headers.values]
@@ -14,7 +14,7 @@
 [[headers]]
   for = "/media/*"
   [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+    Cache-Control = "public, max-age=31536000, immutable"
 [[headers]]
   for = "/index.html"
   [headers.values]

@@ -2,8 +2,8 @@
 the tower picture itself lies on the building at the start (so the film begins on exactly that picture) and gives way to the rendered floors as
 the storeys lift; behind them the picture's own surroundings, which fall out of focus and give way to the streets below; at the end the
 plan picture's own mix (11-grade.py), so the still that follows does not jump. Motion blur from the maps.
-   python -I 42-film-mix.py <villa|villa12..|deck|ground> <dusk|day> <wide|tall> <frames folder> <out folder> [--sheet out.jpg i,i,i] [--workers n]
-writes <out>/enter-..., leave-... (the same backwards), each also small for phones."""
+   python -I 42-film-mix.py <villa|villa12..|deck|ground|lounge|rooms|spa> <dusk|day> <wide|tall> <frames folder> <out folder> [--sheet out.jpg i,i,i] [--workers n]
+writes <out>/enter-... (in the evening: the tower is never entered by day) and leave-... (the same backwards), each also small for phones."""
 import os; os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
 import sys, json, math, time, subprocess, importlib.util
 import numpy as np, cv2
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 _s = importlib.util.spec_from_file_location('grade', HERE + '/11-grade.py'); G = importlib.util.module_from_spec(_s); _s.loader.exec_module(G)
 ROOT = HERE + '/../../'; HOUR = dict(dusk=18.75, day=15.75); FPS = 60; smooth = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 #            the picture on the building until..   the streets below from..to..   focus lost behind (pixels)
-LOOK = dict(villa=dict(pic=.40, rest=.40, city=(.36, .62), soft=9), deck=dict(pic=.34, rest=.22, city=(.12, .40), soft=7), ground=dict(pic=.30, rest=.15, city=(.08, .32), soft=6))
+LOOK = dict(villa=dict(pic=.40, rest=.40, city=(.36, .62), soft=9), deck=dict(pic=.34, rest=.22, city=(.12, .40), soft=7), ground=dict(pic=.30, rest=.15, city=(.08, .32), soft=6), **{f: dict(pic=.34, rest=.22, city=(.12, .40), soft=7) for f in FP.HEIGHT})
 # what stands in front of the podium in the picture (2731 x 1536): the apartment blocks next door and the trees along the street
 FRONT = [[(1436.2, 1536), (1436.2, 1262), (1437.5, 1258), (1441, 1250.5), (1443, 1247), (1449, 1243), (1449.5, 1239.5), (1459, 1233.2), (1465.5, 1236), (1480, 1225.5), (1482, 1218.5), (1482.2, 1209.5), (1486, 1205.5), (1494.5, 1206.2), (1499.3, 1213), (1509, 1214.2), (1509, 1191.5), (1513.6, 1180.8), (1518, 1177.8), (1524.5, 1179), (1525.5, 1182.5), (1541.5, 1167.5), (1544.3, 1163), (1545.5, 1151), (1549.3, 1148), (1556, 1150), (1565, 1148), (1800, 1148), (1800, 1536)],
     [(1100, 1330), (1200, 1349), (1210, 1350.5), (1219, 1360), (1221, 1370), (1226, 1375), (1231, 1374.5), (1240, 1378), (1248, 1375.5), (1252, 1381), (1256, 1386.5), (1267, 1388), (1278, 1385.5), (1283, 1390), (1293, 1398), (1303, 1405), (1310, 1408), (1317, 1403.5), (1324, 1409), (1332, 1415), (1342, 1419.5), (1350, 1417), (1360, 1423), (1364, 1425), (1368, 1414), (1377, 1411), (1385, 1412), (1397, 1413), (1408, 1411), (1410, 1403), (1417, 1400), (1422, 1395), (1428, 1391.5), (1433, 1387), (1440, 1388), (1440, 1536), (1100, 1536)]]
@@ -151,5 +151,6 @@ if __name__ == '__main__':
     f = FP.Film(fl, asp == 'tall'); N = round(f.F['secs'] * FPS) + 1
     with ProcessPoolExecutor(n, initializer=start, initargs=(fl, when, asp, src)) as p: R = [b for _, b in sorted(p.map(job, range(N)))]
     os.makedirs(out, exist_ok=True); small = '720:1280' if asp == 'tall' else '1280:720'
-    for move, q in (('enter', R), ('leave', R[::-1])): o = f'{out}/{move}-{fl}-{when}-{asp}'; encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 18); encode(q, f.W, f.H, o + '-s.mp4', small, 21)
-    print('FILM', fl, when, asp, N, 'frames', round(time.time() - t0), 's', [round(os.path.getsize(f'{out}/{m}-{fl}-{when}-{asp}{s}.mp4') / 1e6, 2) for m in ('enter', 'leave') for s in ('', '-s')], 'MB')
+    ways = [('leave', R[::-1])] if when == 'day' else [('enter', R), ('leave', R[::-1])]
+    for move, q in ways: o = f'{out}/{move}-{fl}-{when}-{asp}'; encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 18); encode(q, f.W, f.H, o + '-s.mp4', small, 21)
+    print('FILM', fl, when, asp, N, 'frames', round(time.time() - t0), 's', [round(os.path.getsize(f'{out}/{m}-{fl}-{when}-{asp}{s}.mp4') / 1e6, 2) for m, _ in ways for s in ('', '-s')], 'MB')

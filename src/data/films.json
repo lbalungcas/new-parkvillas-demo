@@ -11,6 +11,42 @@
  "deck-ground-dusk-wide": {
   "secs": 0.82
  },
+ "deck-lounge-day-tall": {
+  "secs": 0.82
+ },
+ "deck-lounge-day-wide": {
+  "secs": 0.82
+ },
+ "deck-lounge-dusk-tall": {
+  "secs": 0.82
+ },
+ "deck-lounge-dusk-wide": {
+  "secs": 0.82
+ },
+ "deck-rooms-day-tall": {
+  "secs": 0.82
+ },
+ "deck-rooms-day-wide": {
+  "secs": 0.82
+ },
+ "deck-rooms-dusk-tall": {
+  "secs": 0.82
+ },
+ "deck-rooms-dusk-wide": {
+  "secs": 0.82
+ },
+ "deck-spa-day-tall": {
+  "secs": 0.82
+ },
+ "deck-spa-day-wide": {
+  "secs": 0.82
+ },
+ "deck-spa-dusk-tall": {
+  "secs": 0.82
+ },
+ "deck-spa-dusk-wide": {
+  "secs": 0.82
+ },
  "deck-villa-day-tall": {
   "secs": 0.82
  },
@@ -23,33 +59,13 @@
  "deck-villa-dusk-wide": {
   "secs": 0.82
  },
- "enter-deck-day-tall": {
-  "secs": 1.62,
-  "start": {
-   "x": 1370.7,
-   "y": 1215.2,
-   "k": 3.0,
-   "grow": 0.5012,
-   "n": 2.9
-  }
- },
- "enter-deck-day-wide": {
-  "secs": 1.62,
-  "start": {
-   "x": 1370.74,
-   "y": 1221.54,
-   "k": 3.0,
-   "grow": 0.5019,
-   "n": 2.9
-  }
- },
  "enter-deck-dusk-tall": {
   "secs": 1.62,
   "start": {
    "x": 1370.7,
    "y": 1215.2,
    "k": 3.0,
-   "grow": 0.5012,
+   "grow": 0.475,
    "n": 2.9
   }
  },
@@ -59,27 +75,7 @@
    "x": 1370.74,
    "y": 1221.54,
    "k": 3.0,
-   "grow": 0.5019,
-   "n": 2.9
-  }
- },
- "enter-ground-day-tall": {
-  "secs": 1.62,
-  "start": {
-   "x": 1363.11,
-   "y": 1207.21,
-   "k": 3.0,
-   "grow": 0.6372,
-   "n": 2.9
-  }
- },
- "enter-ground-day-wide": {
-  "secs": 1.62,
-  "start": {
-   "x": 1364.18,
-   "y": 1354.29,
-   "k": 3.0,
-   "grow": 0.6539,
+   "grow": 0.4757,
    "n": 2.9
   }
  },
@@ -103,24 +99,64 @@
    "n": 2.9
   }
  },
- "enter-villa-day-tall": {
-  "secs": 1.52,
+ "enter-lounge-dusk-tall": {
+  "secs": 1.62,
   "start": {
-   "x": 1373.06,
-   "y": 8.48,
-   "k": 3.2,
-   "grow": 0.7004,
-   "n": 2.6
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
   }
  },
- "enter-villa-day-wide": {
-  "secs": 1.52,
+ "enter-lounge-dusk-wide": {
+  "secs": 1.62,
   "start": {
-   "x": 1373.06,
-   "y": 8.48,
-   "k": 3.2,
-   "grow": 0.7004,
-   "n": 2.6
+   "x": 1359.41,
+   "y": 1307.97,
+   "k": 3.0,
+   "grow": 0.5818,
+   "n": 2.9
+  }
+ },
+ "enter-rooms-dusk-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "enter-rooms-dusk-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.21,
+   "y": 1283.52,
+   "k": 3.0,
+   "grow": 0.579,
+   "n": 2.9
+  }
+ },
+ "enter-spa-dusk-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "enter-spa-dusk-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.04,
+   "y": 1261.42,
+   "k": 3.0,
+   "grow": 0.5765,
+   "n": 2.9
   }
  },
  "enter-villa-dusk-tall": {
@@ -140,26 +176,6 @@
    "y": 8.48,
    "k": 3.2,
    "grow": 0.7004,
-   "n": 2.6
-  }
- },
- "enter-villa12-day-tall": {
-  "secs": 1.52,
-  "start": {
-   "x": 1375.98,
-   "y": -41.63,
-   "k": 3.2,
-   "grow": 0.7552,
-   "n": 2.6
-  }
- },
- "enter-villa12-day-wide": {
-  "secs": 1.52,
-  "start": {
-   "x": 1375.98,
-   "y": -41.63,
-   "k": 3.2,
-   "grow": 0.7552,
    "n": 2.6
   }
  },
@@ -183,26 +199,6 @@
    "n": 2.6
   }
  },
- "enter-villa20-day-tall": {
-  "secs": 1.52,
-  "start": {
-   "x": 1375.11,
-   "y": -27.22,
-   "k": 3.2,
-   "grow": 0.7386,
-   "n": 2.6
-  }
- },
- "enter-villa20-day-wide": {
-  "secs": 1.52,
-  "start": {
-   "x": 1375.11,
-   "y": -27.22,
-   "k": 3.2,
-   "grow": 0.7386,
-   "n": 2.6
-  }
- },
  "enter-villa20-dusk-tall": {
   "secs": 1.52,
   "start": {
@@ -223,26 +219,6 @@
    "n": 2.6
   }
  },
- "enter-villa29-day-tall": {
-  "secs": 1.52,
-  "start": {
-   "x": 1374.11,
-   "y": -9.93,
-   "k": 3.2,
-   "grow": 0.7197,
-   "n": 2.6
-  }
- },
- "enter-villa29-day-wide": {
-  "secs": 1.52,
-  "start": {
-   "x": 1374.11,
-   "y": -9.93,
-   "k": 3.2,
-   "grow": 0.7197,
-   "n": 2.6
-  }
- },
  "enter-villa29-dusk-tall": {
   "secs": 1.52,
   "start": {
@@ -260,26 +236,6 @@
    "y": -9.93,
    "k": 3.2,
    "grow": 0.7197,
-   "n": 2.6
-  }
- },
- "enter-villa46-day-tall": {
-  "secs": 1.52,
-  "start": {
-   "x": 1372.1,
-   "y": 25.93,
-   "k": 3.2,
-   "grow": 0.683,
-   "n": 2.6
-  }
- },
- "enter-villa46-day-wide": {
-  "secs": 1.52,
-  "start": {
-   "x": 1372.1,
-   "y": 25.93,
-   "k": 3.2,
-   "grow": 0.683,
    "n": 2.6
   }
  },
@@ -315,6 +271,42 @@
  "ground-deck-dusk-wide": {
   "secs": 0.82
  },
+ "ground-lounge-day-tall": {
+  "secs": 0.82
+ },
+ "ground-lounge-day-wide": {
+  "secs": 0.82
+ },
+ "ground-lounge-dusk-tall": {
+  "secs": 0.82
+ },
+ "ground-lounge-dusk-wide": {
+  "secs": 0.82
+ },
+ "ground-rooms-day-tall": {
+  "secs": 0.82
+ },
+ "ground-rooms-day-wide": {
+  "secs": 0.82
+ },
+ "ground-rooms-dusk-tall": {
+  "secs": 0.82
+ },
+ "ground-rooms-dusk-wide": {
+  "secs": 0.82
+ },
+ "ground-spa-day-tall": {
+  "secs": 0.82
+ },
+ "ground-spa-day-wide": {
+  "secs": 0.82
+ },
+ "ground-spa-dusk-tall": {
+  "secs": 0.82
+ },
+ "ground-spa-dusk-wide": {
+  "secs": 0.82
+ },
  "ground-villa-day-tall": {
   "secs": 0.82
  },
@@ -333,7 +325,7 @@
    "x": 1370.7,
    "y": 1215.2,
    "k": 3.0,
-   "grow": 0.5012,
+   "grow": 0.475,
    "n": 2.9
   }
  },
@@ -343,7 +335,7 @@
    "x": 1370.74,
    "y": 1221.54,
    "k": 3.0,
-   "grow": 0.5019,
+   "grow": 0.4757,
    "n": 2.9
   }
  },
@@ -353,7 +345,7 @@
    "x": 1370.7,
    "y": 1215.2,
    "k": 3.0,
-   "grow": 0.5012,
+   "grow": 0.475,
    "n": 2.9
   }
  },
@@ -363,7 +355,7 @@
    "x": 1370.74,
    "y": 1221.54,
    "k": 3.0,
-   "grow": 0.5019,
+   "grow": 0.4757,
    "n": 2.9
   }
  },
@@ -404,6 +396,126 @@
    "y": 1354.29,
    "k": 3.0,
    "grow": 0.6539,
+   "n": 2.9
+  }
+ },
+ "leave-lounge-day-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-lounge-day-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.41,
+   "y": 1307.97,
+   "k": 3.0,
+   "grow": 0.5818,
+   "n": 2.9
+  }
+ },
+ "leave-lounge-dusk-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-lounge-dusk-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.41,
+   "y": 1307.97,
+   "k": 3.0,
+   "grow": 0.5818,
+   "n": 2.9
+  }
+ },
+ "leave-rooms-day-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-rooms-day-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.21,
+   "y": 1283.52,
+   "k": 3.0,
+   "grow": 0.579,
+   "n": 2.9
+  }
+ },
+ "leave-rooms-dusk-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-rooms-dusk-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.21,
+   "y": 1283.52,
+   "k": 3.0,
+   "grow": 0.579,
+   "n": 2.9
+  }
+ },
+ "leave-spa-day-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-spa-day-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.04,
+   "y": 1261.42,
+   "k": 3.0,
+   "grow": 0.5765,
+   "n": 2.9
+  }
+ },
+ "leave-spa-dusk-tall": {
+  "secs": 1.62,
+  "start": {
+   "x": 1358.68,
+   "y": 1215.29,
+   "k": 3.0,
+   "grow": 0.5713,
+   "n": 2.9
+  }
+ },
+ "leave-spa-dusk-wide": {
+  "secs": 1.62,
+  "start": {
+   "x": 1359.04,
+   "y": 1261.42,
+   "k": 3.0,
+   "grow": 0.5765,
    "n": 2.9
   }
  },
@@ -607,6 +719,186 @@
    "n": 2.6
   }
  },
+ "lounge-deck-day-tall": {
+  "secs": 0.82
+ },
+ "lounge-deck-day-wide": {
+  "secs": 0.82
+ },
+ "lounge-deck-dusk-tall": {
+  "secs": 0.82
+ },
+ "lounge-deck-dusk-wide": {
+  "secs": 0.82
+ },
+ "lounge-ground-day-tall": {
+  "secs": 0.82
+ },
+ "lounge-ground-day-wide": {
+  "secs": 0.82
+ },
+ "lounge-ground-dusk-tall": {
+  "secs": 0.82
+ },
+ "lounge-ground-dusk-wide": {
+  "secs": 0.82
+ },
+ "lounge-rooms-day-tall": {
+  "secs": 0.82
+ },
+ "lounge-rooms-day-wide": {
+  "secs": 0.82
+ },
+ "lounge-rooms-dusk-tall": {
+  "secs": 0.82
+ },
+ "lounge-rooms-dusk-wide": {
+  "secs": 0.82
+ },
+ "lounge-spa-day-tall": {
+  "secs": 0.82
+ },
+ "lounge-spa-day-wide": {
+  "secs": 0.82
+ },
+ "lounge-spa-dusk-tall": {
+  "secs": 0.82
+ },
+ "lounge-spa-dusk-wide": {
+  "secs": 0.82
+ },
+ "lounge-villa-day-tall": {
+  "secs": 0.82
+ },
+ "lounge-villa-day-wide": {
+  "secs": 0.82
+ },
+ "lounge-villa-dusk-tall": {
+  "secs": 0.82
+ },
+ "lounge-villa-dusk-wide": {
+  "secs": 0.82
+ },
+ "rooms-deck-day-tall": {
+  "secs": 0.82
+ },
+ "rooms-deck-day-wide": {
+  "secs": 0.82
+ },
+ "rooms-deck-dusk-tall": {
+  "secs": 0.82
+ },
+ "rooms-deck-dusk-wide": {
+  "secs": 0.82
+ },
+ "rooms-ground-day-tall": {
+  "secs": 0.82
+ },
+ "rooms-ground-day-wide": {
+  "secs": 0.82
+ },
+ "rooms-ground-dusk-tall": {
+  "secs": 0.82
+ },
+ "rooms-ground-dusk-wide": {
+  "secs": 0.82
+ },
+ "rooms-lounge-day-tall": {
+  "secs": 0.82
+ },
+ "rooms-lounge-day-wide": {
+  "secs": 0.82
+ },
+ "rooms-lounge-dusk-tall": {
+  "secs": 0.82
+ },
+ "rooms-lounge-dusk-wide": {
+  "secs": 0.82
+ },
+ "rooms-spa-day-tall": {
+  "secs": 0.82
+ },
+ "rooms-spa-day-wide": {
+  "secs": 0.82
+ },
+ "rooms-spa-dusk-tall": {
+  "secs": 0.82
+ },
+ "rooms-spa-dusk-wide": {
+  "secs": 0.82
+ },
+ "rooms-villa-day-tall": {
+  "secs": 0.82
+ },
+ "rooms-villa-day-wide": {
+  "secs": 0.82
+ },
+ "rooms-villa-dusk-tall": {
+  "secs": 0.82
+ },
+ "rooms-villa-dusk-wide": {
+  "secs": 0.82
+ },
+ "spa-deck-day-tall": {
+  "secs": 0.82
+ },
+ "spa-deck-day-wide": {
+  "secs": 0.82
+ },
+ "spa-deck-dusk-tall": {
+  "secs": 0.82
+ },
+ "spa-deck-dusk-wide": {
+  "secs": 0.82
+ },
+ "spa-ground-day-tall": {
+  "secs": 0.82
+ },
+ "spa-ground-day-wide": {
+  "secs": 0.82
+ },
+ "spa-ground-dusk-tall": {
+  "secs": 0.82
+ },
+ "spa-ground-dusk-wide": {
+  "secs": 0.82
+ },
+ "spa-lounge-day-tall": {
+  "secs": 0.82
+ },
+ "spa-lounge-day-wide": {
+  "secs": 0.82
+ },
+ "spa-lounge-dusk-tall": {
+  "secs": 0.82
+ },
+ "spa-lounge-dusk-wide": {
+  "secs": 0.82
+ },
+ "spa-rooms-day-tall": {
+  "secs": 0.82
+ },
+ "spa-rooms-day-wide": {
+  "secs": 0.82
+ },
+ "spa-rooms-dusk-tall": {
+  "secs": 0.82
+ },
+ "spa-rooms-dusk-wide": {
+  "secs": 0.82
+ },
+ "spa-villa-day-tall": {
+  "secs": 0.82
+ },
+ "spa-villa-day-wide": {
+  "secs": 0.82
+ },
+ "spa-villa-dusk-tall": {
+  "secs": 0.82
+ },
+ "spa-villa-dusk-wide": {
+  "secs": 0.82
+ },
  "villa-deck-day-tall": {
   "secs": 0.82
  },
@@ -629,6 +921,42 @@
   "secs": 0.82
  },
  "villa-ground-dusk-wide": {
+  "secs": 0.82
+ },
+ "villa-lounge-day-tall": {
+  "secs": 0.82
+ },
+ "villa-lounge-day-wide": {
+  "secs": 0.82
+ },
+ "villa-lounge-dusk-tall": {
+  "secs": 0.82
+ },
+ "villa-lounge-dusk-wide": {
+  "secs": 0.82
+ },
+ "villa-rooms-day-tall": {
+  "secs": 0.82
+ },
+ "villa-rooms-day-wide": {
+  "secs": 0.82
+ },
+ "villa-rooms-dusk-tall": {
+  "secs": 0.82
+ },
+ "villa-rooms-dusk-wide": {
+  "secs": 0.82
+ },
+ "villa-spa-day-tall": {
+  "secs": 0.82
+ },
+ "villa-spa-day-wide": {
+  "secs": 0.82
+ },
+ "villa-spa-dusk-tall": {
+  "secs": 0.82
+ },
+ "villa-spa-dusk-wide": {
   "secs": 0.82
  }
 }

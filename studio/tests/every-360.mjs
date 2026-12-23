@@ -1,4 +1,4 @@
-// node every-360.mjs <out folder> <villa|deck|ground> <from> <to> [address] : every view of the places from..to, one picture each
+// node every-360.mjs <out folder> <villa|deck|spa|rooms|lounge|ground> <from> <to> [address] : every view of the places from..to, one picture each
 import puppeteer from 'puppeteer-core'; import fs from 'fs';
 const [,, out, floor, from, to, url = 'http://localhost:4173/'] = process.argv;
 const D = JSON.parse(fs.readFileSync(new URL('../../src/data/places.json', import.meta.url), 'utf8'))[floor].slice(+from, +to);
@@ -15,7 +15,7 @@ for (const q of D) {
     if (i) await p.click(`.views button:nth-child(${i + 1})`);
     await p.waitForSelector('.room-view .view.in', { timeout: 15000 }).catch(() => log.push('not shown ' + q.id));
     await wait(i ? 1700 : 1250);
-    const box = await p.$('.room-box'), t = await p.evaluate(() => [document.querySelector('.room footer small').textContent, document.querySelector('.room footer h2').textContent, document.querySelector('.compass b').textContent + ' ' + document.querySelector('.compass span').textContent].join(' | '));
+    const box = await p.$('.room-box'), t = await p.evaluate(() => [document.querySelector('.room footer small').textContent, document.querySelector('.room footer h2').textContent, 'beam ' + document.querySelector('.beam g').getAttribute('transform') + ', marker ' + ['left', 'top'].map((k) => parseFloat(document.querySelector('.here').style[k]).toFixed(1)).join(' ')].join(' | '));
     await box.screenshot({ path: `${out}/${floor}-${q.no}-${i}.jpg`, type: 'jpeg', quality: 80 }); n++;
     console.log(floor, q.no, q.id, 'view', i + 1, t);
   }
