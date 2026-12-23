@@ -1,13 +1,14 @@
 // node way-back.mjs [address] [back|clicks] : the ways back to the tower, and clicks made while something still moves. The tower has to come back
 // in its evening light (after a floor seen by day too) with every storey answering at once; of several quick clicks the last one
 // counts; an address of the page that is no more (#arrival) leads to the tower. Both parts, or only one of them.
-// PHONE=yes: by touch, on a phone held upright
+// PHONE=yes: by touch, on a phone held upright. CALM=yes: for somebody whose computer is set to show less motion
 import puppeteer from 'puppeteer-core';
 const part = process.argv.slice(2).find((a) => /^(back|clicks)$/.test(a)), url = (process.argv.slice(2).find((a) => a.startsWith('http')) ?? 'http://localhost:4173/').replace(/\?.*/, ''), phone = process.env.PHONE === 'yes', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'] });
 const p = await b.newPage(), q = await b.newPage(), log = []; await p.bringToFront(); let bad = 0;
 p.on('pageerror', (e) => log.push('PAGE ' + e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error') log.push(m.text().slice(0, 200)); });
 await p.setViewport(phone ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
+if (process.env.CALM) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 const say = (n, ok, more = '') => { if (!ok) bad++; console.log((ok ? 'good  ' : 'FAILED') + ' ' + n + (more ? ': ' + more : '')); };
 const state = () => p.evaluate(() => { const c = document.querySelector('.app').classList; return { at: c.contains('at-tower') ? 'tower' : 'plan', moving: c.contains('moving'), hash: location.hash, room: !!document.querySelector('.room'), card: document.querySelector('.floor-card')?.innerText.split('\n')[0] ?? '', dots: document.querySelectorAll('.dots .dot').length }; });
 const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { const s = await state(); if (f(s)) return s; await wait(16); } return state(); };

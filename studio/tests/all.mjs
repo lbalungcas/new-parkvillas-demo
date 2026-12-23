@@ -7,7 +7,7 @@ let bad = 0;
 const run = (name, args, env = {}) => new Promise((res) => {
   const p = spawn(process.execPath, [path.join(here, name + '.mjs'), ...args], { env: { ...process.env, OUT: tmp, ...env } }), t0 = Date.now(); let o = '';
   p.stdout.on('data', (d) => (o += d)); p.stderr.on('data', (d) => (o += d));
-  p.on('close', (c) => { const ok = c === 0 && /no errors|console clean/.test(o) && !/PAGE |FAILED|^STEP/m.test(o); if (!ok) bad++; console.log((ok ? 'good' : 'BAD ').padEnd(5), `${name} ${args.filter((a) => a !== url && !a.startsWith(tmp)).join(' ')} ${env.SIZE ?? (env.PHONE ? 'phone' + (/x/.test(env.PHONE) ? ' ' + env.PHONE : '') : '')}`.padEnd(34), Math.round((Date.now() - t0) / 1000) + ' s', ok ? '' : '\n' + o.split('\n').slice(-12).join('\n')); res(); });
+  p.on('close', (c) => { const ok = c === 0 && /no errors|console clean/.test(o) && !/PAGE |FAILED|^STEP/m.test(o); if (!ok) bad++; console.log((ok ? 'good' : 'BAD ').padEnd(5), `${name} ${args.filter((a) => a !== url && !a.startsWith(tmp)).join(' ')} ${env.SIZE ?? (env.CALM ? 'less motion' : env.PHONE ? 'phone' + (/x/.test(env.PHONE) ? ' ' + env.PHONE : '') : '')}`.padEnd(34), Math.round((Date.now() - t0) / 1000) + ' s', ok ? '' : '\n' + o.split('\n').slice(-12).join('\n')); res(); });
 });
 // (three at a time, so that they do not slow each other down)
 for (const group of [
@@ -15,6 +15,7 @@ for (const group of [
   [['tablet', [url]], ...(safari ? [['visit-safari', [url]], ['visit-safari', ['phone', url]]] : [])],
   [['opening', [url]]],
   [['way-back', [url, 'back']], ['way-back', [url, 'clicks']], ['way-back', [url, 'back'], { PHONE: 'yes' }], ['way-back', [url, 'clicks'], { PHONE: 'yes' }]],
+  [['way-back', [url, 'back'], { CALM: 'yes' }], ['way-back', [url, 'clicks'], { CALM: 'yes' }]],
   [['plan-map', [url]], ['plan-map', [url], { PHONE: 'yes' }], ['plan-map', [url], { PHONE: '844x390' }]],
   [['plan-map', [url], { SIZE: '1280x580' }], ['plan-map', [url], { SIZE: '820x1180' }]],
   [['back', [url]], ['back', [url], { PHONE: 'yes' }]],
