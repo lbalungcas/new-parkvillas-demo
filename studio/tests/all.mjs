@@ -18,6 +18,7 @@ for (const group of [
   [['way-back', [url, 'back'], { CALM: 'yes' }], ['way-back', [url, 'clicks'], { CALM: 'yes' }]],
   ...[{}, { SIZE: '1280x580' }, { SIZE: '820x1180' }, { PHONE: 'yes' }, { PHONE: '844x390' }, { PHONE: '667x375' }].map((e) => ['villa,ground', 'deck,rooms', 'lounge,spa'].map((f) => ['plan-map', [url, f], e])),
   [['back', [url]], ['back', [url], { PHONE: 'yes' }], ['room-names', [url]]],
+  [['any-order', [url, '1']], ['any-order', [url, '2']], ['any-order', [url, '3'], { PHONE: 'yes' }]],
   [['many-rooms', ['computer', url]], ['many-rooms', ['phone', url]], ...(safari ? [['visit-safari', ['phone', url], { SIZE: '844x390' }]] : [])],
   [['every-360', [tmp + '/villa', 'villa', '0', '21', url]], ['every-360', [tmp + '/deck', 'deck', '0', '16', url]], ['every-360', [tmp + '/ground', 'ground', '0', '9', url]]],
   [['every-360', [tmp + '/lounge', 'lounge', '0', '6', url]], ['every-360', [tmp + '/rooms', 'rooms', '0', '3', url]], ['every-360', [tmp + '/spa', 'spa', '0', '8', url]]],
