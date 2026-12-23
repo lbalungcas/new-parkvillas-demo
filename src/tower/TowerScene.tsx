@@ -49,7 +49,9 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
   // then its sharp copy and the floor most often opened first
   useEffect(() => {
     if (!large.dusk || !open) return;
-    const t = setTimeout(opening ? fetchFirst : () => prepare('villa'), 400), u = opening ? 0 : setTimeout(() => further('tower'), 1500);
+    // (the storey that is lit by then, if one is: this must not take the place of what the pointer has just asked for)
+    const likely = () => { const n = app().hover; prepare(n === null ? 'villa' : floorOfLevel(n)!, n ?? undefined); };
+    const t = setTimeout(opening ? fetchFirst : likely, 400), u = opening ? 0 : setTimeout(() => further('tower'), 1500);
     return () => { clearTimeout(t); clearTimeout(u); };
   }, [large.dusk, open, opening]);
   useLayoutEffect(refit, [v, scene]);
