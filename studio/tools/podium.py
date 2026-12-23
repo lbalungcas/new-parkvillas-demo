@@ -89,7 +89,7 @@ def glassleaf(x, y, ang, w=1.2):
     for z in (.02, CUT - .1): box('bar', *p(w / 2, 0), w, .05, z, z + .07, ang, m.bronze, SH, px=False)
 def shell(floor, side, corridor, cside=None, lid=True):
     """the walls of this floor, the core with its lifts, everything closed under a plain roof"""
-    J = json.load(open(W + 'plans.json')); D = J[floor]; q = json.load(open(W + 'lid.json')); roof = picture('p-lid', f'{W}lid-{floor}.jpg', q['x0'], q['y1'], q['w'], q['h'], .9, gain=.56)
+    J = json.load(open(W + 'plans.json')); D = J[floor]; q = json.load(open(W + 'lid.json')); roof = picture('p-lid', f'{W}lid-{floor}.jpg', q['x0'], q['y1'], q['w'], q['h'], .9, gain=.25)
     [extrude('wall', o, hs, 0, CUT, side, m.cap, SH) for o, hs in D['walls']]; [extrude('core', o, hs, 0, CUT, cside or side, m.cap, SH) for o, hs in J['core']]; [extrude('service', o, hs, 0, CUT + .02, m.plaster, roof, SH) for o, hs in D['mass']]
     R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     for r in K.SHAFTS: flat('void', [R(*r)], -1.5, m.dark, FL)

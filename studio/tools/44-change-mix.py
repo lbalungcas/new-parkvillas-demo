@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import filmpath as FP
 def load(n, f): s = importlib.util.spec_from_file_location(n, HERE + '/' + f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 M = load('mix', '42-film-mix.py'); PP = load('plans', '21-plan-pictures.py'); G, smooth, ROOT = M.G, M.smooth, M.ROOT
-STREET = dict(villa=112, deck=22, ground=0); CITY = dict(villa='final-villa', deck='final-deck')       # metres above the street, as in the pictures of the city below
+STREET = dict(villa=112, deck=22, ground=0, **FP.HEIGHT); CITY = PP.CITY       # metres above the street, as in the pictures of the city below
 class Change:
     def __init__(s, lo, hi, when, asp, src, scale=1.0):
         s.f = FP.Plate(hi, asp == 'tall'); s.a = FP.FLOORS[lo]; s.b = FP.FLOORS[hi]; s.src, s.k = src, scale; s.L = G.light(M.HOUR[when]); s.N = round(s.f.secs * M.FPS) + 1; s.W, s.H = round(s.f.W * scale), round(s.f.H * scale); s.tall = asp == 'tall'; s.z = STREET[lo], STREET[hi]
@@ -21,10 +21,10 @@ class Change:
     def frame(s, i):
         t = i / (s.N - 1); L = s.L; q = float(FP.smooth(t / .92)); vg = (1 - .32 * s.vig)[..., None]; h0, h1 = s.z; up = (h1 - h0) * q; ppm = s.a['ppm'] + (s.b['ppm'] - s.a['ppm']) * q; c = [a + (b - a) * q for a, b in zip(s.a['c'], s.b['c'])]
         # --- the floor below falls away, the streets with it
-        ka = ppm * 62 / (62 + up) / s.a['ppm']; kc = (ppm / (62 + h0 + up)) / (s.b['ppm'] / (62 + h1)); sh = lambda p, per: [v * per * s.k for v in s.off([a - b for a, b in zip(p, c)])]
+        fall = max(6, h1 - h0) * q; ka = ppm * 62 / (62 + fall) / s.a['ppm']; kc = (ppm / (62 + h0 + up)) / (s.b['ppm'] / (62 + h1)); sh = lambda p, per: [v * per * s.k for v in s.off([a - b for a, b in zip(p, c)])]
         city = s.lay(s.city, kc, sh(s.b['c'], ppm * 62 / (62 + h0 + up))); B = G.film(G.glare(city) * vg, L); w = 1 - float(smooth((t - .72) / .24))          # (by then it lies hidden under the floor that arrived)
         if w > 0:
-            A = s.lay(s.lo, ka, sh(s.a['c'], ppm * 62 / (62 + up))); sig = 11 * float(smooth(t / .55)) * s.k; A = A if sig < .4 else cv2.GaussianBlur(A, (0, 0), sig); e = s.lay(s.edge, ka, sh(s.a['c'], ppm * 62 / (62 + up)))[..., None]; e = 1 - (1 - e) * float(smooth(t / .12)); B = B * (1 - e * w) + A * (1 - .56 * float(smooth(t / .62))) * e * w
+            A = s.lay(s.lo, ka, sh(s.a['c'], ppm * 62 / (62 + fall))); sig = 11 * float(smooth(t / .55)) * s.k; A = A if sig < .4 else cv2.GaussianBlur(A, (0, 0), sig); e = s.lay(s.edge, ka, sh(s.a['c'], ppm * 62 / (62 + fall)))[..., None]; e = 1 - (1 - e) * float(smooth(t / .12)); B = B * (1 - e * w) + A * (1 - .56 * float(smooth(t / .62))) * e * w
         # --- the floor that arrives
         F = G.read(f'{s.src}/plate-{i:03d}.exr'); F = F if F.shape[:2] == (s.H, s.W) else cv2.resize(F, (s.W, s.H), interpolation=cv2.INTER_AREA); a = np.clip(F[..., 3:4], 0, 1); F = np.maximum(F[..., :3], 0); m = cv2.cvtColor(cv2.imread(f'{s.src}/map-{i:03d}.exr', -1), cv2.COLOR_BGRA2RGBA); m = m if m.shape[:2] == (s.H, s.W) else cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_NEAREST); P, hit = m[..., :3] - 500, m[..., 3] > .5
         o = G.film(G.glare(F) * vg / np.maximum(a, 1e-3), L) * a; al = a[..., 0]
@@ -51,5 +51,5 @@ if __name__ == '__main__':
         cv2.imwrite(A[k + 1], np.vstack([np.hstack(I[i:i + c]) for i in range(0, len(I), c)]), [1, 91]); print('sheet', round(time.time() - t0, 1), 's'); sys.exit()
     with ProcessPoolExecutor(n, initializer=start, initargs=(lo, hi, when, asp, src)) as p: R = [b for _, b in sorted(p.map(job, range(N)))]
     os.makedirs(out, exist_ok=True); small = '720:1280' if asp == 'tall' else '1280:720'
-    for move, q in ((f'{lo}-{hi}', R), (f'{hi}-{lo}', R[::-1])): o = f'{out}/{move}-{when}-{asp}'; M.encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 18); M.encode(q, f.W, f.H, o + '-s.mp4', small, 21)
+    for move, q in ((f'{lo}-{hi}', R), (f'{hi}-{lo}', R[::-1])): o = f'{out}/{move}-{when}-{asp}'; M.encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 20); M.encode(q, f.W, f.H, o + '-s.mp4', small, 23)
     print('CHANGE', lo, hi, when, asp, N, 'frames', round(time.time() - t0), 's')

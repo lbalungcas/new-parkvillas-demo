@@ -98,16 +98,18 @@ def bands(check=None):
     deck = [D(*CURVE[0])] + rounded([D(*q) for q in CURVE[1:-1]]) + [D(*CURVE[-1])] + list(BACK); under = [flat_(O, DECK)] + quads(o2, DECK, DECK + TERRACE - .3); over = [flat_(O, DECK + TERRACE - .3)] + quads(o2, DECK + TERRACE - .3, DECK + 40)
     grid = rounded(GRID); q = flat_(grid, 3); i = int(q[:, 0].argmin()); grid = grid[:i + 1] if grid[0][1] < grid[-1][1] else grid[i:]          # (the ground floor: its front, down to where the trees begin)
     d, g = area([flat_(deck, DECK)] + under, over), area(quads(grid, 1.3, 5.5))
-    # left, right: where a name beside it points to and where the line to its card begins; low: how far down the pointer still means it
-    def told(n, p, left, right, low): x, y = zip(*p); one = lambda q: r1(seen([q])[0][0]); return dict(n=n, top=min(y), bot=max(y), left=one(left), right=one(right), low=one(low)[1], shape=p)
-    F += [told(5, d, (*D(425, 12), DECK), (18, -17.1, DECK), (-29, -9, 15.9)), told(1, g, (*grid[-1], 3.4), (*grid[0], 3.4), (-29, -9, 0))]
+    # left, right: where a name beside it points to and where the line to its card begins
+    def told(n, p, left, right): x, y = zip(*p); one = lambda q: r1(seen([q])[0][0]); return dict(n=n, top=min(y), bot=max(y), left=one(left), right=one(right), shape=p)
+    # between them the podium's storeys, from one ring of its bronze grid to the next (RINGS in filmtower.py): Interior Amenities, Function Rooms, Lounge & Dining, and the mezzanine (0: it does not open)
+    P_ = [(n, area(quads(grid, a, b), [flat_(deck, DECK)] + under), (a + b) / 2) for n, a, b in ((4, 20.74, 25.66), (3, 15.93, 20.74), (2, 10.58, 15.93), (0, 5.5, 10.58))]
+    F += [told(5, d, (*D(425, 12), DECK), (18, -17.1, DECK)), *(told(n, p, (*grid[-1], z), (*grid[0], z)) for n, p, z in P_), told(1, g, (*grid[-1], 3.4), (*grid[0], 3.4))]
     o = dict(w=W, h=H, x0=round(float(min(e[0][0] for e in E[:48])), 1), x1=round(float(max(e[0][-1] for e in E[:48])), 1), crown=round(float(min(E[0][1])), 1), foot=round(float(seen([(-29, -9, 1.3)])[0][0][1]), 1), mid=mid, floors=F, edges=[dict(x0=round(float(x[0]), 1), x1=round(float(x[-1]), 1), y=r1(y)) for x, y in E])
-    json.dump(o, open(ROOT + 'src/data/tower.json', 'w'), separators=(',', ':')); print('tower.json', round(os.path.getsize(ROOT + 'src/data/tower.json') / 1024, 1), 'KB', {k: v for k, v in o.items() if k not in ('floors', 'edges')}); print([{k: v for k, v in f.items() if k != 'shape'} for f in F if f['n'] in (51, 50, 38, 6, 5, 1)], 'deck', len(d), 'points, ground', len(g))
+    json.dump(o, open(ROOT + 'src/data/tower.json', 'w'), separators=(',', ':')); print('tower.json', round(os.path.getsize(ROOT + 'src/data/tower.json') / 1024, 1), 'KB', {k: v for k, v in o.items() if k not in ('floors', 'edges')}); print([{k: v for k, v in f.items() if k != 'shape'} for f in F if f['n'] in (51, 50, 38) or f['n'] < 7])
     if check:
         im = cv2.resize(cv2.imread(ROOT + 'studio/work/tower/dusk.png'), (W, H), interpolation=cv2.INTER_AREA); z = 3; im = cv2.resize(im[180:1440, 1150:1640], None, fx=z, fy=z, interpolation=cv2.INTER_CUBIC); f = lambda x, y: np.int32(np.round(np.c_[(np.asarray(x) - 1150) * z, (np.asarray(y) - 180) * z]))
         for i, (x, y) in enumerate(E): cv2.polylines(im, [f(x, y)], False, (80, 80, 255) if i % 5 else (80, 255, 80), 1, cv2.LINE_AA)
-        for p, c in ((d, (255, 220, 60)), (g, (60, 255, 255))): x, y = zip(*p); cv2.polylines(im, [f(x, y)], True, c, 2, cv2.LINE_AA)
-        for q in F[-2:]: [cv2.circle(im, tuple(int(v) for v in f([q[k][0]], [q[k][1]])[0]), 9, (255, 80, 255), 3) for k in ('left', 'right')]
+        for p, c in ((d, (255, 220, 60)), (g, (60, 255, 255)), *((p, c) for (_, p, _), c in zip(P_, ((120, 255, 120), (255, 140, 255), (100, 160, 255), (160, 160, 160))))): x, y = zip(*p); cv2.polylines(im, [f(x, y)], True, c, 2, cv2.LINE_AA)
+        for q in F[-6:]: [cv2.circle(im, tuple(int(v) for v in f([q[k][0]], [q[k][1]])[0]), 9, (255, 80, 255), 3) for k in ('left', 'right')]
         cv2.imwrite(check, im, [1, 92])
 if __name__ == '__main__':
     A = sys.argv[1:]

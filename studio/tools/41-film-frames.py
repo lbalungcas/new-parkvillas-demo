@@ -1,5 +1,5 @@
 """The frames of an 'enter' film: the storeys above lift away and the camera rises from the tower picture to straight above the floor.
-   blender -b --factory-startup -P 41-film-frames.py -- <villa|villa12..|deck|ground> <dusk|day> <wide|tall> <floor|city|plate> <out folder> <frames> [samples] [percent] [first] [last] [step]
+   blender -b --factory-startup -P 41-film-frames.py -- <villa|villa12..|deck|ground|lounge|rooms|spa> <dusk|day> <wide|tall> <floor|city|plate> <out folder> <frames> [samples] [percent] [first] [last] [step]
 Beside each frame of the building comes a map: where in the building (metres) every pixel lies, for laying the tower picture on it and for
 the motion blur. x is 1000 higher on the storeys that lift, whose place is told as if they had not moved.
 One layer a run: 'floor' is the building with nothing behind it, 'city' what lies below (42-film-mix.py puts them together); 'plate' is the floor
@@ -11,8 +11,8 @@ A = sys.argv[sys.argv.index('--') + 1:]; WHAT, WHEN, ASP, KIND, OUT, N = A[0], A
 HOUR = dict(dusk=18.75, day=15.75)[WHEN]; L = json.load(open(WORK + 'film/light.json'))[WHEN]; film = (FP.Plate if KIND == 'plate' else FP.Film)(WHAT, ASP == 'tall'); t0 = time.time()
 if film.dz: F1 = min(F1, math.ceil(FP.JOIN * (N - 1)))
 OVER = min(52 - LEVEL, 17 if ASP == 'tall' else 14)          # so many storeys above the open one; over the 50th come two more, then the roof
-bpy.ops.wm.open_mainfile(filepath=WORK + (f'{FL}/{FL}-scene.blend' if KIND != 'city' else dict(villa='city/city-scene.blend', deck='city/city-deck.blend', ground='city/city-street.blend')[FL])); sc = gpu(SPP); os.makedirs(OUT, exist_ok=True)
-ZC = 0 if KIND != 'city' else dict(villa=112, deck=22, ground=0)[FL]       # the height of the floor in the city's own metres
+bpy.ops.wm.open_mainfile(filepath=WORK + (f'{FL}/{FL}-scene.blend' if KIND != 'city' else dict(villa='city/city-scene.blend', deck='city/city-deck.blend', ground='city/city-street.blend').get(FL, 'city/city-podium.blend'))); sc = gpu(SPP); os.makedirs(OUT, exist_ok=True)
+ZC = 0 if KIND != 'city' else dict(villa=112, deck=22, ground=0).get(FL, 16.2)       # the height of the floor in the city's own metres
 lift = bpy.data.objects.new('lift', None); sc.collection.objects.link(lift)
 if KIND != 'city':
     with bpy.data.libraries.load(WORK + 'film/parts.blend') as (a, b): b.meshes = [m for m in a.meshes if m.startswith('st-')]
@@ -45,6 +45,7 @@ if KIND != 'city':
     def storey(z, up, v, sz=1.0): [put(p, z, up, sz) for p in ('st-base', 'st-cap', 'st-ceil', 'st-soffit', 'st-eyes', f'st-light{v}')]; put('st-fascia', z, up)
     if KIND == 'plate':
         if FL == 'villa': storey(-4, False, 3); put('st-fascia', -8, False)
+        elif FL in FP.HEIGHT: FT.opened(FP.HEIGHT[FL], None, plate=True)
         else: FT.front(0, None, rows=1)
     elif FL == 'villa':
         for p in ('st-cap', 'st-ceil', 'st-soffit', 'st-fascia'): put(p, 0, True)
@@ -62,14 +63,15 @@ if FL == 'villa' and KIND != 'city':          # the open floor's own outside lik
         if o.type == 'MESH' and any(q.material and q.material.name.startswith('arch-slabEdge') for q in o.material_slots): o.hide_render = True
         elif o.type == 'MESH' and o.name.startswith('walls'): print('clad', o.name, clad(o.data, -7))          # (only the street front: the rest is seen from above in the plan picture)
         elif o.type == 'MESH' and o.name.startswith('cladding'): o.data.materials.append(edge); [setattr(p, 'material_index', len(o.data.materials) - 1) for p in o.data.polygons if abs(p.normal.z) < .3]
-# the podium under the deck fades before the end: the deck's plan picture shows the deck alone, and of the podium only the bronze frame round its front, which comes as the rest goes
+# the podium under the deck fades before the end: the deck's plan picture shows the deck alone, and of the podium only the bronze frame round its front, which comes as the rest goes;
+# likewise the front under one of the podium's own floors
 GOES, COMES = [], []
 if FL == 'deck' and KIND != 'city':
     q = next(o for o in bpy.data.objects if o.get('trellis')).material_slots[0].material.copy(); q.name = 'd-trellis'
     for o in bpy.data.objects:
         if o.get('trellis'): o.data.materials.clear(); o.data.materials.append(q)
     t = q.node_tree; o = next(v for v in t.nodes if v.type == 'OUTPUT_MATERIAL'); src = o.inputs[0].links[0].from_socket; mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); t.links.new(src, mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); COMES.append(mx.inputs[0])
-for m in {q.material for o in bpy.data.objects if FL == 'deck' and o.get('podium') for q in o.material_slots if q.material}: t = m.node_tree; o = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); src = o.inputs[0].links[0].from_socket; mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); t.links.new(src, mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); GOES.append(mx.inputs[0])
+for m in {q.material for o in bpy.data.objects if FL not in ('villa', 'ground') and o.get('podium') for q in o.material_slots if q.material}: t = m.node_tree; o = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); src = o.inputs[0].links[0].from_socket; mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); t.links.new(src, mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); GOES.append(mx.inputs[0])
 # the curtains of the open floor: nearly drawn aside while it is seen from the front, as in the plan picture at the end
 CLOTH = []
 for m in bpy.data.materials:
@@ -102,7 +104,7 @@ def pose(t):
     for q in GOES: q.default_value = 1 - FP.smooth((t - .42) / .36)
     for q in COMES: q.default_value = FP.smooth((t - .42) / .36)
     gold.data.energy = GOLD * (1 - FP.smooth(k / .55)); gold.hide_render = k > .55 or GOLD < 1e-3; return c
-up = [o for o in bpy.data.objects if o.parent == lift]; box = [mathutils.Vector((x, y)) for x in (-21, 21) for y in (-12, 12)]
+up = [o for o in bpy.data.objects if o.parent == lift]; box = [mathutils.Vector((x, y)) for x in ((-30, 42) if FL in FP.HEIGHT else (-21, 21)) for y in ((-17, 18) if FL in FP.HEIGHT else (-12, 12))]
 def gone(t, c): z = 2.45 + film.lift(t); ys = [film.project(c, (p.x, p.y, z)) for p in box]; return c['C'][2] > z and not any(ys) or all(y is None or y[1] < -30 for y in ys)
 for i in range(F0, F1 + 1, ST):
     t = i / (N - 1); c = pose(t); g = gone(t, c)

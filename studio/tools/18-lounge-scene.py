@@ -3,8 +3,8 @@ the furniture stands where the 360s show it.   blender -b --factory-startup -P 1
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from podium import *
 import mathutils
 m = start(); M1 = lambda x, y: K.M(1, x, y); BX = lambda x0, y0, x1, y1: (M1(x0, y1), M1(x1, y0))
-oak = laid('l-oak', 'floor_oak_light.jpg', 2.4, 90, .42, .12, (.335, .285, .245), .9); boards = laid('l-deck', 'floor_deck.jpg', 2.3, 90, .55, .16, (.40, .43, .47)); tile = laid('l-tile', 'floor_stone_grey.jpg', 2.4, 0, .35, .05, (.8, .78, .74))
-olive = fabric('l-olive', '#625e37', 90, .35); lime = fabric('l-lime', '#837d52', 90, .35); cush = fabric('l-cush', '#7a7549', 40, .8); grey = fabric('l-grey', '#a7a39c', 120, .5); cream = fabric('l-cream', '#cfc9bd', 120, .5)
+oak = laid('l-oak', 'floor_oak_light.jpg', 2.4, 90, .42, .12, (.285, .252, .225), .75); boards = laid('l-deck', 'floor_deck.jpg', 2.3, 90, .55, .16, (.40, .43, .47)); tile = laid('l-tile', 'floor_stone_grey.jpg', 2.4, 0, .35, .05, (.8, .78, .74))
+olive = fabric('l-olive', '#5b583c', 90, .35); lime = fabric('l-lime', '#7a7555', 90, .35); cush = fabric('l-cush', '#726e4e', 40, .8); grey = fabric('l-grey', '#a7a39c', 120, .5); cream = fabric('l-cream', '#cfc9bd', 120, .5)
 verde = laid('l-verde', 'marble_patagonia.jpg', .8, 25, .16, 0, (.34, .37, .27), .7, spec=.5); rockm = laid('l-rock', 'marble_patagonia.jpg', 1.3, 40, .2, 0, (.42, .42, .45), .35, spec=.5); nero = laid('l-nero', 'marble_nero.jpg', 1.6, 15, .14, 0, (1.75, 1.45, 1.25), spec=.5); creamstone = laid('l-stone', 'marble_taj.jpg', 1.2, 0, .3, 0, (.95, .95, .93)); white = laid('l-white', 'marble_calacatta.jpg', .9, 0, .2, 0)
 tablew = laid('l-table', 'wood_oak.jpg', 1.7, 80, .35, .06, (.385, .36, .35), .5); gun = principled('l-gun', '#6b6259', .38, .7); blue = principled('l-blue', '#474f59', .5); green = fabric('l-green', '#3a443b', 60, .5); pad = fabric('l-pad', '#6d6a45', 80, .5); pend = principled('l-pend', '#4d3d2f', .4, .75); fin = fabric('l-fin', '#77777a', 30, .3); leafg = m.moss
 rugL = picture('l-rug', W + 'rug-lounge.jpg', -24.38, -.85, 5.35, 7.85, .97, bump=.5); rugD = picture('l-rugd', W + 'rug-dining.jpg', -24.25, 6.48, 4.52, 4.70, .97, bump=.5); sea = uv_image('l-sea', TEX + 'stone_wavepanel.jpg', .6, 2.4, gain=1.3, tint=(1, .93, .86))
@@ -39,7 +39,7 @@ for x, y in ((-20.2, -1.81), (-23.72, -6.59)): round_table(x, y, .30, .5, m.ebon
 for x, y in ((-20.5, -3.75), (-20.65, -4.35)): round_table(x, y, .25, .46, m.white, gun, .20)
 vase(-20.2, -1.8, .5, .045, .24, m.glass); vase(-20.45, -3.72, .46, .05, .12); vase(-20.56, -3.82, .46, .035, .16); moss(-20.65, -4.35, .46, .14); book(-23.75, -6.6, .5, 12)
 extrude('lampfoot', polar(-18.75, -5.07, .22, 28), [], 0, .06, m.black, nero, FU); tube('arc', [(-18.75, -5.07, .06), (-18.75, -5.07, 1.5), (-18.95, -5.07, 2.1), (-19.5, -5.05, 2.38), (-20.1, -5.02, 2.28), (-20.35, -5.0, 2.08)], .016, m.black, FU); extrude('dome', polar(-20.35, -5.0, .27, 32), [], 1.93, 2.06, pend, pend, FU); spot(-20.35, -5.0, 1.9, 30, 110, LA, GOLD, 1, .1)
-box('art', -18.0, -6.75, .04, 1.65, .95, 1.95, 0, sea, FU, px=False); box('art', -19.27, 7.72, .04, 1.35, .75, 2.45, 0, principled('l-gold', '#a98a3a', .4, .4), FU, px=False); box('art', -19.30, 7.72, .03, .92, .95, 2.2, 0, principled('l-violet', '#5b3f97', .5), FU, px=False)
+box('art', -18.0, -6.75, .04, 1.65, .95, 1.95, 0, sea, FU, px=False); box('art', -19.27, 7.72, .04, 1.35, .75, 2.45, 0, principled('l-gold', '#a98a3a', .4, .4), FU, px=False); box('art', -19.30, 7.72, .03, .92, .95, 2.2, 0, principled('l-violet', '#4b4257', .5), FU, px=False)
 # --- bar
 for T, S in (((-24.66, -8.75), ((-25.16, -7.96), (-25.03, -9.58), (-24.01, -9.58))), ((-22.69, -11.03), ((-22.38, -10.18), (-23.44, -10.62), (-22.97, -11.84), (-21.9, -11.46)))):
     round_table(*T, .40, .5, rockm, m.ebony, .2); book(T[0] + .05, T[1] - .04, .5, 25); vase(T[0] - .14, T[1] + .1, .5, .04, .14)

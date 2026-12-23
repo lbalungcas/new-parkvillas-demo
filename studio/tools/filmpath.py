@@ -4,9 +4,11 @@ by 47-tower-camera.py. k film pixels go to one of the picture's; q is the point 
 reach below the picture otherwise. It ends straight above the floor, exactly where the plan picture was taken from."""
 import math, json, os
 from pvpaths import WORK
+from podiumplan import HEIGHT          # the podium's own floors above the street: lounge, rooms, spa
 FLOORS = dict(villa=dict(k=3.2, q=(0, 0, 1.6), ppm=35, c=(0, 0), rise=0.0, n=2.6, lift=(215, 2.05), secs=1.5),
     deck=dict(k=3.0, q=(-4, -1, 1.5), tall=(-4, -1, 2.9), ppm=1920 / 77.5, c=(6.2, .5), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6),
-    ground=dict(k=3.0, q=(-10, -3, 3), tall=(-10, -3, 35), ppm=30, c=(-6.4, .2), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6))
+    ground=dict(k=3.0, q=(-10, -3, 3), tall=(-10, -3, 35), ppm=30, c=(-6.4, .2), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6),
+    **{f: dict(k=3.0, q=(-10, -2, 2), tall=(-10, -2, 33 - h), ppm=28, c=(-15, .3), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6) for f, h in HEIGHT.items()})
 # the floors' heights above the street, read off the picture: storeys of 4 m; the middle of the slab's white edge is .15 under the floor that lies on it
 DECK, storey = 26.9, lambda n: 38.63 + 4 * (n - 6)
 # Picked much higher or lower, the tower is seen from another angle, so there are villa films that start from storeys 12, 20, 29 and 46 as well as
@@ -20,7 +22,7 @@ def axes(th, ps):
     c, s, C, S = math.cos(th), math.sin(th), math.cos(ps), math.sin(ps); return (S, -C, 0), (s * C, s * S, c), (c * C, c * S, -s)
 class Film:
     def __init__(s, floor, tall):
-        s.base, s.n = split(floor); F = s.F = FLOORS[s.base]; s.floor, s.tall = floor, tall; s.W, s.H = (1080, 1920) if tall else (1920, 1080); s.z = dict(deck=DECK, ground=0).get(s.base, storey(s.n)); s.dz = 4 * (38 - s.n) if s.base == 'villa' else 0
+        s.base, s.n = split(floor); F = s.F = FLOORS[s.base]; s.floor, s.tall = floor, tall; s.W, s.H = (1080, 1920) if tall else (1920, 1080); s.z = dict(deck=DECK, ground=0, **HEIGHT).get(s.base, storey(s.n)); s.dz = 4 * (38 - s.n) if s.base == 'villa' else 0
         s.Q0 = F.get('tall', F['q']) if tall else F['q']; s.Q1 = (*F['c'], 0); s.th1, s.ps1, s.s1 = math.pi / 2, 0 if tall else math.pi / 2, F['ppm']
         s.p0, s.start = s.seen('camera-official.json', s.z); s.p1 = s.seen(ROUTE['cam'], ROUTE['z'])[0] if s.base == 'villa' else s.p0; s.s0 = math.exp(s.p0['s'])
     def seen(s, cam, z):
@@ -40,7 +42,7 @@ class Plate(Film):
     Told as the camera's place seen from the floor, so the floor itself stays put."""
     secs = .8
     def __init__(s, floor, tall):
-        Film.__init__(s, floor, tall); s.half = dict(villa=(20.6, 11.6), deck=(39.5, 21), ground=(40, 24))[floor][0 if tall else 1]; s.c = Film.at(s, 1)
+        Film.__init__(s, floor, tall); s.half = dict(villa=(20.6, 11.6), deck=(39.5, 21), ground=(40, 24)).get(floor, (17.5, 18.2))[0 if tall else 1]; s.c = Film.at(s, 1)
     def lift(s, t): return 0
     def at(s, t):
         e = 1 - (1 - min(1, t)) ** 2.7; b = 1 - (1 - min(1, t)) ** 2.1; c = s.c; th = math.radians(34) * (1 - b); dz = 21 * (1 - e); far = s.H / 2 / c['f'] * 62; du = ((far + s.half) * 1.06) * (1 - e); R, U, Z = c['R'], c['U'], (0, 0, 1)
