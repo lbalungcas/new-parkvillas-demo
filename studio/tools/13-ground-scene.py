@@ -13,7 +13,7 @@ wet = water('g-water', '#0b1113', 7, .4); glass = bpy.data.materials.new('g-glas
 # --- the ground itself: the drive, the raised walk with its kerb, the lobby
 flat('drive', [[G(-1400, -700), G(7600, -700), G(7600, 4300), G(-1400, 4300)]], -.03, noise_bump(principled('g-earth', '#39382f', 1), 6, .6, .03), 'floor')
 flat('site', [[G(330, 40), G(3996, 40), G(3996, 3445), G(330, 3445)]], 0, floor, 'floor')
-pave = uv_image('g-pave', W + 'pave.jpg', .55, 1.0); V = [(*G(x, y), 0) for x, y in ((3990, 40), (7500, 40), (7500, 1060), (3990, 1060))]; mesh_obj('drive-right', V[::-1], [(0, 1, 2, 3)], pave, 'floor', uvs=[((v[0]) / 24.4, v[1] / 3.75) for v in V[::-1]])
+pave = uv_image('g-pave', W + 'pave.jpg', .55, 1.0); V = [(*G(x, y), 0) for x, y in ((3996, 40), (7500, 40), (7500, 1060), (3996, 1060))]; mesh_obj('drive-right', V[::-1], [(0, 1, 2, 3)], pave, 'floor', uvs=[((v[0]) / 24.4, v[1] / 3.75) for v in V[::-1]])
 wk = [(3995, 1037), (2235, 1037), (2150, 1062), (2085, 1118), (2052, 1190), (2046, 1240), (2046, 2440), (2030, 2540), (1985, 2645), (1925, 2728), (1850, 2785), (1760, 2812), (1640, 2818), (1640, 3055), (2700, 3055), (2700, 3445), (4430, 3445), (4430, 2300), (3995, 2280)]; extrude('walk', wk, [], -.02, .12, kerb, walk, 'floor', GP)
 tube('kerbline', [(*G(*p), .10) for p in wk[1:13]], .05, kerb, 'floor', smooth=False)
 for s0, r in ((.26, [(2752, 2843), (3587, 2843), (3587, 3425), (2752, 3425)]), (.38, [(2790, 2968), (3587, 2968), (3587, 3425), (2790, 3425)])):
@@ -29,6 +29,15 @@ for x0, y0, x1, y1 in ((3215, 1335, 3495, 1615), (3566, 1335, 3838, 1615), (3215
     c = [(x0 + 22, y0 + 22), (x1 - 22, y0 + 22), (x1 - 22, y1 - 22), (x0 + 22, y1 - 22)]; extrude('car', c, [], .13, .9, principled('g-steel', '#77726a', .35, .8), principled('g-lift', '#3a3836', .5, .5), 'shell', GP)
 for i in range(11): box('step', 2330 + i * 46, 1395, 44, 120, .1, .1 + .16 * (11 - i), 0, conc, 'shell') if False else None
 # --- walls, columns, fins
+def through(p, n=6):
+    """a smooth line through the points"""
+    q = [[2 * a - b for a, b in zip(p[0], p[1])], *p, [2 * a - b for a, b in zip(p[-1], p[-2])]]; o = [p[0]]
+    for i in range(1, len(q) - 2):
+        for t in (k / n for k in range(1, n + 1)): o.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(*q[i - 1:i + 3])))
+    return o
+for o in sol:          # the wall to the closed part: the curve round, as drawn, and the straight piece with the hatched strip beside it, which had left its marks in the outline
+    r = [tuple(p) for p in o['o']]
+    if (4405, 2832) in r: i, j, e = (r.index(p) for p in ((4083, 2533), (4405, 2832), (4429, 3444))); o['o'] = r[:i] + through(r[i:j + 1]) + r[j + 1:e] + [(4440, 3444)] + through([(4440, 2828), (4429, 2822), (4367, 2781), (4308, 2735), (4246, 2681), (4179, 2615), (4098, 2522), (4027, 2423), (3972, 2330), (3959, 2305)]) + r[-1:]
 for o in sol:
     k = o['k']; side = dict(core=trav, column=trav, wall=plaster, fin=bronze)[k]; top = CUT if k != 'fin' else 2.6; extrude(k, o['o'], o['h'], 0, top, side, cap, 'shell', GP)
 def bar(x0, y0, x1, y1, z0, z1, m, c='shell'): (a, b), (c0, d) = G(x0, y0), G(x1, y1); box('bar', (a + c0) / 2, (b + d) / 2, abs(c0 - a), abs(d - b), z0, z1, 0, m, c, px=False)
@@ -40,8 +49,8 @@ for i, y in enumerate(ys):
     bar(2698, y - 6, 2716, y + 6, .1, CUT, bronze)
     if i < len(ys) - 1 and i != 2: bar(2705, y + 6, 2708, ys[i + 1] - 6, .12, CUT - .04, glass)
 bar(2699, 2288, 2715, 3428, CUT - .05, CUT, bronze); bar(2716, 2500, 2794, 2508, .13, CUT - .05, bronze); bar(2716, 2677, 2794, 2685, .13, CUT - .05, bronze)
-# the rest of the floor: closed, a stone roof with its drawing left faintly visible
-mass = [(3995, 1060), (7500, 1060), (7500, 3445), (4432, 3445), (4432, 2838), (4330, 2745), (4200, 2620), (4090, 2490), (4010, 2380), (3962, 2290), (3962, 2170), (3995, 2100)]; lid = picture('g-lid', W + 'lid.jpg', X0, Y1, 7393 / S, 3566 / S, .9); extrude('service', mass, [], 0, CUT + .02, plaster, lid, 'shell', GP)
+# the rest of the floor: closed, a stone roof with its drawing left faintly visible; it goes on under the tops of the walls and of the core, so that no gap is left between them
+mass = [(3995, 1060), (7500, 1060), (7500, 3445), (4417, 3445), (4417, 2828)] + through([(4386, 2806), (4347, 2778), (4300, 2741), (4240, 2690), (4173, 2623), (4091, 2529), (4021, 2430), (3966, 2338)]) + [(3946, 2300), (3921, 2300), (3921, 2268), (3946, 2230), (3946, 1455), (3995, 1380)]; lid = picture('g-lid', W + 'lid.jpg', X0, Y1, 7393 / S, 3566 / S, .9); extrude('service', mass, [], 0, CUT - .01, plaster, lid, 'shell', GP)
 # --- basins and granite islands with their rocks
 def island(x0, y0, x1, y1, r, h, holes=(), top=black): extrude('island', rrect(x0, y0, x1, y1, r), [rrect(*q) for q in holes], 0, h, black, top, 'shell', GP)
 island(1180, 428, 1452, 2050, 125, .42, [(1236, 716, 1396, 1312, 8)]); flat('w', [[G(*p) for p in rrect(1230, 710, 1402, 1318, 4)]], .33, wet, 'floor'); island(2144, 406, 3986, 600, 60, .42, [(2356, 436, 2790, 570, 8), (2952, 436, 3196, 570, 8), (3354, 436, 3780, 570, 8)])
@@ -84,7 +93,7 @@ for x, y in ((2500, 3172), (2427, 3245), (2575, 3245), (2500, 3318)): spot(*G(x,
 for n, (cx, cy, l, w, a, c0, c1) in dict(car1=(1838, 246, 536, 206, 0, -.20, .43), car2=(628, 1544, 528, 212, 90, -.40, .22), car3=(850, 2572, 560, 212, 7.5, -.40, .22)).items():
     h = [G(*p) for p in even(hull(cut[n]), 40)]; t = math.radians(-a); ux, uy = math.cos(t), math.sin(t); C = G(cx, cy); at = lambda u, v: (C[0] + ux * u * l / S - uy * v * w / S, C[1] + uy * u * l / S + ux * v * w / S)
     soft(n, h, .20, .86, .17, paint, 'cars', px=False); soft(n + '-cabin', [at(u, v) for u, v in ((c0, -.36), (c0 + .1, -.41), (0 if c0 < -.3 else .1, -.42), (c1 - .1, -.41), (c1, -.33), (c1 + .015, 0), (c1, .33), (c1 - .1, .41), (0 if c0 < -.3 else .1, .42), (c0 + .1, .41), (c0, .36), (c0 - .015, 0))], .70, 1.42, .34, paint, 'cars', px=False)
-    soft(n + '-under', [at(u, v) for u, v in ((-.46, -.42), (.46, -.42), (.46, .42), (-.46, .42))], .02, .34, .03, dark, 'cars', smooth=False, px=False)
+    soft(n + '-under', [at(u, v) for u, v in ((-.45, -.20), (-.42, -.31), (-.35, -.37), (.35, -.37), (.42, -.31), (.45, -.20), (.45, .20), (.42, .31), (.35, .37), (-.35, .37), (-.42, .31), (-.45, .20))], .02, .34, .03, dark, 'cars', smooth=False, px=False)
 # --- lobby: reception desk, shelf wall, chairs, lamps
 extrude('desk', rrect(3302, 2395, 3392, 2643, 44), [], .13, 1.12, black, black, 'furn', GP); extrude('desk2', rrect(3273, 2550, 3347, 2689, 36), [], .13, .82, black, black, 'furn', GP); box('d1', *G(3322, 2428), .16, .2, 1.12, 1.24, 8, principled('g-brass', '#b9975a', .3, .9), 'furn', px=False)
 bar(3500, 2396, 3516, 2682, .12, CUT, wood, 'furn'); [bar(3479, 2396, 3502, 2682, z, z + .03, wood, 'furn') for z in (.5, .95, 1.4, 1.85, 2.3, CUT - .04)]; [bar(3479, y - 2, 3502, y + 2, .12, CUT - .01, wood, 'furn') for y in range(2398, 2684, 40)]; [tube('led', [(*G(3498, 2400), z), (*G(3498, 2680), z)], .008, led, 'furn', smooth=False) for z in (.9, 1.35, 1.8, 2.25, 2.8)]
