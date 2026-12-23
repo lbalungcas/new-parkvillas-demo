@@ -3,7 +3,7 @@
 Choose a floor on the tower, watch the storeys above lift away, look into the open floor from above, move from midday to
 evening, and step into every room in 360.
 
-![A storey lit on the tower, with its card](docs/tower.jpg)
+![The tower in the evening, with the names of its floors](docs/tower.jpg)
 
 | | |
 |---|---|
