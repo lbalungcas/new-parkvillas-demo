@@ -57,7 +57,7 @@
 @media (max-width: 500px), (max-width: 760px) and (min-height: 501px) {
   .room footer { min-height: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
   .room.full footer { row-gap: 14px; }
-  .room footer h2 { font-size: 20px; white-space: normal; }
+  .room footer h2 { display: block; height: auto; overflow: visible; margin-top: 4px; line-height: inherit; font-size: 20px; white-space: normal; }
   .room footer h2 em { display: block; margin: 5px 0 0; }
   .room footer > .cream { flex: 1 0 100%; height: 48px; font-size: 14.5px; }
   .steps .round { width: 44px; height: 44px; }
