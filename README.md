@@ -3,6 +3,8 @@
 Choose a floor on the tower, watch the storeys above lift away, look into the open floor from above, move from midday to
 evening, and step into every room in 360.
 
+Online: https://parkvillas-demo.netlify.app
+
 ![The tower in the evening, with the names of its floors](docs/tower.jpg)
 
 | | |
@@ -66,6 +68,8 @@ a phone, a slower processor, a slower line or a screen with more pixels (see its
 ## Put it online
 
 `npm run build` writes plain files to `dist`; any web host can serve that folder, at any address. For Netlify, `netlify.toml` has the settings.
+There, whatever is merged to `main` goes online by itself within a few minutes. If a merge does not show up in the site's list of deploys (GitHub's notice of it
+can get lost), "Trigger deploy" above that list builds it.
 With `PV_SITE=https://the-address` in the environment (Netlify gives it by itself), the link shows a picture when it is sent in a chat.
 The pictures and films (`public/media`) are most of its size. To serve them from another host, build with its address:
 
