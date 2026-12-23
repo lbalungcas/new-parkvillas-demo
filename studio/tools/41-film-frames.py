@@ -54,7 +54,7 @@ if KIND != 'city':
     else: FT.build(FL, put, storey, lift)
 elif FL == 'villa':          # far below a villa: the podium with the pool deck, as the deck's own picture of this hour shows it
     import filmtower as FT; FT.podium(22, [(-22, -14.5), (-14.5, -9.6), (-9.6, -5.1), (-5.1, -1.1)], None); g = bpy.data.materials.new('deck-below'); g.use_nodes = True; t = g.node_tree; t.nodes.clear(); o, e, m, x, i = (t.nodes.new('ShaderNode' + q) for q in ('OutputMaterial', 'Emission', 'MixShader', 'BsdfTransparent', 'TexImage')); i.image = bpy.data.images.load(WORK + f'film/deck-{WHEN}.exr'); i.image.colorspace_settings.name = 'Non-Color'; i.extension = 'CLIP'
-    t.links.new(i.outputs[0], e.inputs[0]); t.links.new(i.outputs[1], m.inputs[0]); t.links.new(x.outputs[0], m.inputs[1]); t.links.new(e.outputs[0], m.inputs[2]); t.links.new(m.outputs[0], o.inputs[0]); w_, h_ = 75.5 / 2, 75.5 * 9 / 32; mesh_obj('deck-below', [(8 - w_, .45 - h_, 22), (8 + w_, .45 - h_, 22), (8 + w_, .45 + h_, 22), (8 - w_, .45 + h_, 22)], [(0, 1, 2, 3)], g, 'film', uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    t.links.new(i.outputs[0], e.inputs[0]); t.links.new(i.outputs[1], m.inputs[0]); t.links.new(x.outputs[0], m.inputs[1]); t.links.new(e.outputs[0], m.inputs[2]); t.links.new(m.outputs[0], o.inputs[0]); w_, h_ = 77.5 / 2, 77.5 * 9 / 32; mesh_obj('deck-below', [(6.2 - w_, .5 - h_, 22), (6.2 + w_, .5 - h_, 22), (6.2 + w_, .5 + h_, 22), (6.2 - w_, .5 + h_, 22)], [(0, 1, 2, 3)], g, 'film', uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     if WHEN == 'day':          # it throws no shadow on the streets: those under the plan picture, which follows, have none either
         for q in coll('film').objects: q.visible_shadow = False
 if FL == 'villa' and KIND != 'city':          # the open floor's own outside likewise (the top of its cladding stays as in the plan picture)
@@ -62,8 +62,13 @@ if FL == 'villa' and KIND != 'city':          # the open floor's own outside lik
         if o.type == 'MESH' and any(q.material and q.material.name.startswith('arch-slabEdge') for q in o.material_slots): o.hide_render = True
         elif o.type == 'MESH' and o.name.startswith('walls'): print('clad', o.name, clad(o.data, -7))          # (only the street front: the rest is seen from above in the plan picture)
         elif o.type == 'MESH' and o.name.startswith('cladding'): o.data.materials.append(edge); [setattr(p, 'material_index', len(o.data.materials) - 1) for p in o.data.polygons if abs(p.normal.z) < .3]
-# the podium under the deck fades before the end: the deck's plan picture shows the deck alone
-GOES = []
+# the podium under the deck fades before the end: the deck's plan picture shows the deck alone, and of the podium only the bronze frame round its front, which comes as the rest goes
+GOES, COMES = [], []
+if FL == 'deck' and KIND != 'city':
+    q = next(o for o in bpy.data.objects if o.get('trellis')).material_slots[0].material.copy(); q.name = 'd-trellis'
+    for o in bpy.data.objects:
+        if o.get('trellis'): o.data.materials.clear(); o.data.materials.append(q)
+    t = q.node_tree; o = next(v for v in t.nodes if v.type == 'OUTPUT_MATERIAL'); src = o.inputs[0].links[0].from_socket; mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); t.links.new(src, mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); COMES.append(mx.inputs[0])
 for m in {q.material for o in bpy.data.objects if FL == 'deck' and o.get('podium') for q in o.material_slots if q.material}: t = m.node_tree; o = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); src = o.inputs[0].links[0].from_socket; mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); t.links.new(src, mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); GOES.append(mx.inputs[0])
 # the curtains of the open floor: nearly drawn aside while it is seen from the front, as in the plan picture at the end
 CLOTH = []
@@ -95,6 +100,7 @@ def pose(t):
     k = 1 if KIND == 'plate' else t
     for q in CLOTH: q.default_value = .16 + .84 * FP.smooth((k - .55) / .4)
     for q in GOES: q.default_value = 1 - FP.smooth((t - .42) / .36)
+    for q in COMES: q.default_value = FP.smooth((t - .42) / .36)
     gold.data.energy = GOLD * (1 - FP.smooth(k / .55)); gold.hide_render = k > .55 or GOLD < 1e-3; return c
 up = [o for o in bpy.data.objects if o.parent == lift]; box = [mathutils.Vector((x, y)) for x in (-21, 21) for y in (-12, 12)]
 def gone(t, c): z = 2.45 + film.lift(t); ys = [film.project(c, (p.x, p.y, z)) for p in box]; return c['C'][2] > z and not any(ys) or all(y is None or y[1] < -30 for y in ys)

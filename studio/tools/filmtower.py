@@ -147,7 +147,9 @@ def build(fl, put, storey, lift):
         own = list(bpy.data.objects); print('carried', carried(own, 2.9, RINGS[-1] - .3, plaster, 0, lift))
         with bpy.data.libraries.load(WORK + 'deck/deck-scene.blend') as (a, b): b.collections = [c for c in a.collections if c in ('floor', 'shell', 'furn', 'planting')]
         deck = [o for c in b.collections for o in c.objects]
-        for o in deck: link(o, 'film')
+        for o in deck[:]:          # (the bronze frame on its front is the podium's own, below)
+            if o.get('trellis'): deck.remove(o); bpy.data.objects.remove(o)
+            else: link(o, 'film')
         bpy.context.view_layer.update(); print('deck pieces', len(deck), 'carried', carried(deck, 2.6, TERRACE - .37, plaster, DECK, lift))
         for o in deck:
             if not o.parent: o.location.z += DECK; o.parent = lift

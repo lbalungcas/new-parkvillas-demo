@@ -2,7 +2,7 @@
 # Every film, 60 pictures a second: the frames in Blender (the graphics card), then the mix (the processor). What is already there is kept, so it can
 # be stopped and started again; to make one anew, delete it from studio/work/film/out (and its frames, if those should change too).
 # bash 43-films.sh <blender.exe> <project folder> <frames|mix|all> [step ...]      about 5 hours for everything on an RTX 2060
-#   steps: enter:<dusk|day>:<wide|tall>   the storeys above lift off, onto each of the three floors (and backwards)
+#   steps: enter:<dusk|day>:<wide|tall>   the storeys above lift off, onto each of the three floors (and backwards; by day only backwards)
 #          villa:.. deck:.. ground:..     the same for one of them only
 #          storeys:<dusk|day>:<wide|tall> the villa's film started from other storeys of the tower (after the villa's own of the same)
 #          change:<dusk|day>:<wide|tall>  one floor lowered onto another (and backwards)

@@ -5,7 +5,7 @@ reach below the picture otherwise. It ends straight above the floor, exactly whe
 import math, json, os
 from pvpaths import WORK
 FLOORS = dict(villa=dict(k=3.2, q=(0, 0, 1.6), ppm=35, c=(0, 0), rise=0.0, n=2.6, lift=(215, 2.05), secs=1.5),
-    deck=dict(k=3.0, q=(-4, -1, 1.5), tall=(-4, -1, 2.9), ppm=1920 / 75.5, c=(8, .45), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6),
+    deck=dict(k=3.0, q=(-4, -1, 1.5), tall=(-4, -1, 2.9), ppm=1920 / 77.5, c=(6.2, .5), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6),
     ground=dict(k=3.0, q=(-10, -3, 3), tall=(-10, -3, 35), ppm=30, c=(-6.4, .2), rise=.10, n=2.9, lift=(420, 2.1), secs=1.6))
 # the floors' heights above the street, read off the picture: storeys of 4 m; the middle of the slab's white edge is .15 under the floor that lies on it
 DECK, storey = 26.9, lambda n: 38.63 + 4 * (n - 6)
@@ -40,7 +40,7 @@ class Plate(Film):
     Told as the camera's place seen from the floor, so the floor itself stays put."""
     secs = .8
     def __init__(s, floor, tall):
-        Film.__init__(s, floor, tall); s.half = dict(villa=(20.6, 11.6), deck=(36, 20), ground=(40, 24))[floor][0 if tall else 1]; s.c = Film.at(s, 1)
+        Film.__init__(s, floor, tall); s.half = dict(villa=(20.6, 11.6), deck=(39.5, 21), ground=(40, 24))[floor][0 if tall else 1]; s.c = Film.at(s, 1)
     def lift(s, t): return 0
     def at(s, t):
         e = 1 - (1 - min(1, t)) ** 2.7; b = 1 - (1 - min(1, t)) ** 2.1; c = s.c; th = math.radians(34) * (1 - b); dz = 21 * (1 - e); far = s.H / 2 / c['f'] * 62; du = ((far + s.half) * 1.06) * (1 - e); R, U, Z = c['R'], c['U'], (0, 0, 1)

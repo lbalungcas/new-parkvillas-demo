@@ -1,5 +1,5 @@
 """Put the finished films where the app takes them from (public/media/film) and write their list, src/data/films.json.
-   python -I 46-film-list.py        run again whenever films were added; a film that is not in the list is simply not played"""
+   python -I 46-film-list.py        run again whenever films were added; a film that is not in the list is simply not played (and its file taken away)"""
 import os, sys, json, math, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import filmpath as FP
 ROOT = os.path.abspath(HERE + '/../..'); SRC = ROOT + '/studio/work/film/out/'; DST = ROOT + '/public/media/film/'; os.makedirs(DST, exist_ok=True); o, size = {}, 0
@@ -13,6 +13,7 @@ def put(q):
 for f in sorted(os.listdir(SRC)):
     if not f.endswith('.mp4') or f.endswith('-s.mp4') or not os.path.exists(SRC + f[:-4] + '-s.mp4'): continue
     k = f[:-4]; move, when, asp = k.rsplit('-', 2); a, b = move.split('-')
+    if a == 'enter' and when == 'day': continue        # the tower stands in the evening: nobody comes from it by day
     for q in (f, k + '-s.mp4'):
         put(q); size += os.path.getsize(DST + q)
     d = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC + f], capture_output=True, text=True).stdout.strip(); o[k] = dict(secs=round(float(d), 2))
@@ -20,4 +21,6 @@ for f in sorted(os.listdir(SRC)):
         s = dict(FP.Film(b, asp == 'tall').start)
         if b.startswith('villa'): n = next(v for v in json.load(open(ROOT + '/src/data/tower.json'))['floors'] if v['n'] == FP.split(b)[1]); s['y'] = round(s['y'] - (n['top'] + n['bot']) / 2, 2)
         c = FP.Film(b, asp == 'tall'); s['grow'], s['n'] = round(math.log(c.s1 / c.s0), 4), c.F['n']; o[k]['start'] = s        # and how it zooms from there
+for q in os.listdir(DST):
+    if q.removesuffix('.mp4').removesuffix('-s') not in o: os.remove(DST + q); print('taken away:', q)
 json.dump(o, open(ROOT + '/src/data/films.json', 'w', newline='\n'), indent=1); print(len(o), 'films,', round(size / 1e6, 1), 'MB:', ' '.join(o))

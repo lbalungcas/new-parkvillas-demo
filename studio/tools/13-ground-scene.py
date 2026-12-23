@@ -40,7 +40,7 @@ for i, y in enumerate(ys):
     bar(2698, y - 6, 2716, y + 6, .1, CUT, bronze)
     if i < len(ys) - 1 and i != 2: bar(2705, y + 6, 2708, ys[i + 1] - 6, .12, CUT - .04, glass)
 bar(2699, 2288, 2715, 3428, CUT - .05, CUT, bronze); bar(2716, 2500, 2794, 2508, .13, CUT - .05, bronze); bar(2716, 2677, 2794, 2685, .13, CUT - .05, bronze)
-# the rest of the floor: closed, with its drawing left faintly visible
+# the rest of the floor: closed, a stone roof with its drawing left faintly visible
 mass = [(3995, 1060), (7500, 1060), (7500, 3445), (4432, 3445), (4432, 2838), (4330, 2745), (4200, 2620), (4090, 2490), (4010, 2380), (3962, 2290), (3962, 2170), (3995, 2100)]; lid = picture('g-lid', W + 'lid.jpg', X0, Y1, 7393 / S, 3566 / S, .9); extrude('service', mass, [], 0, CUT + .02, plaster, lid, 'shell', GP)
 # --- basins and granite islands with their rocks
 def island(x0, y0, x1, y1, r, h, holes=(), top=black): extrude('island', rrect(x0, y0, x1, y1, r), [rrect(*q) for q in holes], 0, h, black, top, 'shell', GP)
@@ -127,4 +127,6 @@ for y in range(780, 1300, 120): [spot(*G(x, y), .36, 5, 150, 'lamps', (1, .8, .6
 for x, y in ((2091, 2425), (2091, 2545), (2060, 2690), (1880, 2800)): extrude('bollard', [(x + a, y + b) for a, b in polar(0, 0, 9, 14)], [], .1, 1.0, shine, bronze, 'shell', GP); point(*G(x, y), 1.06, 22, 'lamps', GOLD, .08)
 for i, p in enumerate(line[4::9]): spot(p[0] + .9, p[1], .15, 22, 80, 'lamps', GOLD, .6, aim=(p[0] - .3, p[1], 2.2))
 for x, y in ((520, 2920), (760, 2920), (1000, 2920), (1180, 2920), (330, 2990), (440, 150)): point(*G(x, y), .9, 9, 'lamps', GOLD, .15)
+for x, y in ((4650, 1500), (4800, 2250), (5650, 1500), (5650, 2300), (5300, 3050), (6300, 3050)): spot(*G(x, y), 9, 105, 128, 'lamps', SOFT, 1, .6)          # a soft light on the closed part, or it would be a black hole in the evening
+for x, y in ((-35.5, -12.4), (-35, -4), (-35.6, 4.4), (-35, 12.2)): spot(x, y, 10.5, 330, 118, 'lamps', GOLD, 1, .3)          # street lamps over the trees outside
 sc['view'] = json.dumps(dict(height=62, ppm=30, cx=-6.4, cy=.2, width=1920, h=1080)); bpy.ops.wm.save_as_mainfile(filepath=W + 'ground-scene.blend'); print('saved; lights', len(coll('lamps').objects), 'objects', len(bpy.data.objects))

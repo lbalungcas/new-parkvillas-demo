@@ -3,7 +3,7 @@ the tower picture itself lies on the building at the start (so the film begins o
 the storeys lift; behind them the picture's own surroundings, which fall out of focus and give way to the streets below; at the end the
 plan picture's own mix (11-grade.py), so the still that follows does not jump. Motion blur from the maps.
    python -I 42-film-mix.py <villa|villa12..|deck|ground> <dusk|day> <wide|tall> <frames folder> <out folder> [--sheet out.jpg i,i,i] [--workers n]
-writes <out>/enter-..., leave-... (the same backwards), each also small for phones."""
+writes <out>/enter-... (in the evening: the tower is never entered by day) and leave-... (the same backwards), each also small for phones."""
 import os; os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
 import sys, json, math, time, subprocess, importlib.util
 import numpy as np, cv2
@@ -151,5 +151,6 @@ if __name__ == '__main__':
     f = FP.Film(fl, asp == 'tall'); N = round(f.F['secs'] * FPS) + 1
     with ProcessPoolExecutor(n, initializer=start, initargs=(fl, when, asp, src)) as p: R = [b for _, b in sorted(p.map(job, range(N)))]
     os.makedirs(out, exist_ok=True); small = '720:1280' if asp == 'tall' else '1280:720'
-    for move, q in (('enter', R), ('leave', R[::-1])): o = f'{out}/{move}-{fl}-{when}-{asp}'; encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 18); encode(q, f.W, f.H, o + '-s.mp4', small, 21)
-    print('FILM', fl, when, asp, N, 'frames', round(time.time() - t0), 's', [round(os.path.getsize(f'{out}/{m}-{fl}-{when}-{asp}{s}.mp4') / 1e6, 2) for m in ('enter', 'leave') for s in ('', '-s')], 'MB')
+    ways = [('leave', R[::-1])] if when == 'day' else [('enter', R), ('leave', R[::-1])]
+    for move, q in ways: o = f'{out}/{move}-{fl}-{when}-{asp}'; encode(q, f.W, f.H, o + '.mp4', f'{f.W}:{f.H}', 18); encode(q, f.W, f.H, o + '-s.mp4', small, 21)
+    print('FILM', fl, when, asp, N, 'frames', round(time.time() - t0), 's', [round(os.path.getsize(f'{out}/{m}-{fl}-{when}-{asp}{s}.mp4') / 1e6, 2) for m, _ in ways for s in ('', '-s')], 'MB')

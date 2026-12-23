@@ -1,201 +1,196 @@
-"""The amenity deck on level 5: gardens, pool, terrace and lower sun deck on the lines of the shot-list drawing, in the stones of the 360s,
-and the rooms inside with the walls of the same drawing. Deck pixels are those of deckNav.json (2576 x 1261), 35.2 to the metre.
+"""The main amenity deck on level 5 after its accurate floor plan (FLOOR PLAN_01): every wall, floor, bed, tree and chair stands where the plan has it, on
+the plan's own surfaces with the daylight taken out (14-deck-surfaces.py), so that the rendered light can move through the day. Heights come from the 360s:
+the lawn lies three steps below the walks, the sun deck 1.2 m below the pool, the green walls are a storey high.
+All positions are pixels of the plan (deckplan.py); M turns them into metres of the building.
    blender -b --factory-startup -P 15-deck-scene.py"""
-import bpy, sys, os, math, json, random
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pvlib import *; from pvplants import *
-W = WORK + 'deck/'; TEX = APP + 'public/tex/'; S = 35.2; D = lambda x, y: ((x - 1066) / S, (648 - y) / S); DP = lambda p: D(*p); C = lambda u, v: D(440 + u / 1.4484, 210 + v / 1.4484); CP = lambda p: C(*p); CUT = 2.6; rnd = random.Random(8)
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-def world_tex(name, f, size, rough, bump=.25, spec=.4, gain=1, sat=1, rot=0):
-    """a floor picture that repeats every `size` metres of the world"""
-    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = rough; b.inputs['Specular IOR Level'].default_value = spec
-    g = t.nodes.new('ShaderNodeNewGeometry'); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / size, 1 / size, 0); mp.inputs['Rotation'].default_value = (0, 0, math.radians(rot)); i = t.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f, check_existing=True); i.interpolation = 'Cubic'; t.links.new(g.outputs['Position'], mp.inputs[0]); t.links.new(mp.outputs[0], i.inputs[0]); out = i.outputs[0]
-    if gain != 1 or sat != 1: h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value = gain; h.inputs['Saturation'].default_value = sat; t.links.new(out, h.inputs['Color']); out = h.outputs[0]
-    t.links.new(out, b.inputs['Base Color'])
-    if bump: u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = bump; u.inputs['Distance'].default_value = .005; t.links.new(i.outputs[0], u.inputs['Height']); t.links.new(u.outputs['Normal'], b.inputs['Normal'])
-    return m
-green = world_tex('d-green', W + 'green.jpg', 12, .5); silver = world_tex('d-silver', W + 'silver.jpg', 12, .55); silverh = world_tex('d-silverh', W + 'silver.jpg', 12, .55, rot=90); pale = world_tex('d-pale', W + 'pale.jpg', 12, .6); boards = world_tex('d-boards', W + 'boards.jpg', 12, .6, .5, rot=90); terra = world_tex('d-terra', W + 'terra.jpg', 12, .6); lawn = world_tex('d-lawn', W + 'lawn.jpg', 11, .95, .9, .1)
-oak = world_tex('d-oak', TEX + 'floor_oak_light.jpg', 2.4, .45, .1, gain=.9, sat=.8); stonef = world_tex('d-stonefl', TEX + 'floor_limestone.jpg', 2.4, .45, .1); rubber = world_tex('d-rubber', TEX + 'rubber_weave.jpg', 1.2, .85, .3, gain=2.1); carpet = world_tex('d-carpet', TEX + 'carpet_tile.jpg', 2.0, .95, .4); mosaic = world_tex('d-mosaic', TEX + 'floor_stone_grey.jpg', 2.4, .4, .1)
-soil = noise_bump(principled('d-soil', '#2a2118', 1), 18, .8, .03); clad = uv_image('d-clad', TEX + 'stone_moca.jpg', .7, 2.2, TEX + 'stone_moca_n.jpg', .3, .55, .6); cap = noise_bump(principled('w-cap', '#a8a196', .85), 30, .1, .004); plaster = noise_bump(principled('d-plaster', '#cfc6b8', .9), 14, .15, .006); wood = uv_image('d-wood', TEX + 'wood_ash.jpg', .5, 1.6, TEX + 'wood_ash_n.jpg', .3, .9, .8); bronze = noise_bump(principled('d-bronze', '#2e2622', .42, .4), 30, .08, .003); dark = principled('d-dark', '#141416', .8); conc = noise_bump(principled('d-conc', '#5f5c57', .9), 12, .2, .004); smoked = uv_image('d-smoked', TEX + 'wood_smoked.jpg', .5, 1.2, TEX + 'wood_smoked_n.jpg', .3, .8, .8); teak = uv_image('d-teak', TEX + 'wood_teak.jpg', .5, 1.0, TEX + 'wood_teak_n.jpg', .3, .9, .8)
-cream = noise_bump(principled('d-cream', '#e7e2d8', .95), 160, .4, .003); weave = noise_bump(principled('d-weave', '#5b5047', .8), 55, .9, .008); gold = principled('d-gold', '#9a8a55', .4, .3); black = principled('d-black', '#1b1b1d', .5); steel = principled('d-steel', '#8d8d8c', .3, .9); white = principled('d-white', '#e9e8e4', .4); mint = noise_bump(principled('d-mint', '#a9c0ac', .9), 120, .3, .003); wall_green = leaf_material('leaf-wall', '#22391c', '#466129', .5, .25)
-led = glow(principled('d-led', '#efe3cf', .6), (1, .74, .44), 7); shine = glow(principled('d-shine', '#fff1da', .4), (1, .72, .42), 9)
-glass = bpy.data.materials.new('d-glass'); glass.use_nodes = True; t = glass.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .02; tr = t.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.86, .92, .91, 1); mx = t.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .16; t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(b.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], t.nodes['Material Output'].inputs['Surface'])
-def pool_mat(name, gain, tint, deep):
-    """dark green tiles seen through still water: the tile picture bent a little by the ripples, a wet mirror on top"""
-    m = world_tex(name, W + 'pool.jpg', 12, .03, 0, .55, gain, .72); t = m.node_tree; b = t.nodes['Principled BSDF']; g = t.nodes.new('ShaderNodeNewGeometry'); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.6; n.inputs['Detail'].default_value = 3; t.links.new(g.outputs['Position'], n.inputs['Vector'])
+import bpy, sys, os, math, json, random, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pvlib import *; from pvplants import unit; import deckplan as K
+W = WORK + 'deck/'; G = W + 'plan/'; M = K.M; MP = lambda p: K.M(*p); CUT = 2.6; PX = K.SX; F, Sx, A, L_ = 'floor', 'shell', 'furn', 'lamps'; rnd = random.Random(8); rng = np.random.default_rng(8)
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; J = json.load(open(G + 'pieces.json')); WA = json.load(open(G + 'walls.json')); [coll(c) for c in (F, Sx, A, 'planting', L_)]
+# --- surfaces
+TG, TV, TS = 1.4, .85, .88          # the plan's colours are those of a finished picture: this undoes its curve, so that they come out alike after ours (11-grade.py)
+def tn(h, k=1): v = srgb(h); l = .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; return tuple(TV * k * max(l + .78 * (c - l), 0) ** TG for c in v)
+def paint(name, h, *a, k=1, **q): return principled(name, tn(h, k), *a, **q)
+def pic(name, f, gain=1, sat=1, **k):
+    m = picture(name, G + f, -K.OX, K.OY, 4096 * K.SX, 2048 * K.SY, gain=TV * gain, sat=TS * sat, **k); t = m.node_tree; i = next(q for q in t.nodes if q.type == 'TEX_IMAGE'); h = next(q for q in t.nodes if q.type == 'HUE_SAT'); g = t.nodes.new('ShaderNodeGamma'); g.inputs['Gamma'].default_value = TG; t.links.new(i.outputs['Color'], g.inputs['Color']); t.links.new(g.outputs['Color'], h.inputs['Color']); return m
+out = pic('d-plan', 'floor.png', rough=.6, spec=.3, bump=.25); ins = pic('d-planin', 'floor.png', rough=.4, spec=.35, bump=.05); tops = pic('d-tops', 'tops.png', rough=.45, spec=.35); raw = pic('d-raw', 'raw.png', gain=2.1, rough=.5, spec=.3); lawnm = noise_bump(pic('d-lawn', 'floor.png', rough=.95, spec=.1), 60, .9, .03)
+side = mottled(noise_bump(paint('d-side', '#aab2b1', .6), 24, .15, .004), tn('#ccd1cf'), 5); soil = noise_bump(paint('d-soil', '#33291e', 1), 18, .8, .03); cap = paint('w-cap', '#eceded', .8); plaster = noise_bump(paint('d-plaster', '#a59f94', .9), 14, .1, .004); frame = paint('d-frame', '#e2e3e1', .5)
+TEX = APP + 'public/tex/'; clad = uv_image('d-clad', TEX + 'stone_moca.jpg', .7, 2.2, TEX + 'stone_moca_n.jpg', .3, .30, .6); teak = uv_image('d-teak', TEX + 'wood_teak.jpg', .5, 1.0, TEX + 'wood_teak_n.jpg', .3, .72, .55); pinew = paint('d-pine', '#c9ab7c', .5); bronze = noise_bump(paint('d-bronze', '#6a5c50', .42, .3), 30, .08, .003); black = paint('d-black', '#2b2a2a', .5); steel = principled('d-steel', '#8f9090', .3, .9)
+fab = lambda n, h, sc_=160, st=.4: noise_bump(paint(n, h, .95), sc_, st, .003); cream = fab('d-cream', '#ddd6ca'); snow = fab('d-snow', '#f0f1ef'); grey = fab('d-grey', '#cfcec8'); weave = fab('d-weave', '#927c5e', 70, .9); rope = fab('d-rope', '#a89272', 90, .9); olive = paint('d-olive', '#b3b088', .45); white = paint('d-white', '#f2f3f1', .4); mint = fab('d-mint', '#aed3c4', 120, .3); terra = paint('d-terra', '#b87a5c', .55); sage = fab('d-sage', '#bcb596', 120, .35); sagec = fab('d-sagec', '#c6cab4', 60, .6); shellm = fab('d-tub', '#dadad5', 140, .3); shellg = fab('d-tubg', '#a3aaa4', 140, .3); hexm = paint('d-hex', '#66716a', .5); darkc = fab('d-darkc', '#353233', 80, .6); sculpt = noise_bump(paint('d-sculpt', '#c4917a', .5), 20, .3, .01); wood2 = paint('d-wood2', '#7c5a42', .55)
+led = glow(paint('d-led', '#cfc3ae', .6), (1, .74, .44), 7); shine = glow(paint('d-shine', '#8a7d68', .4), (1, .72, .42), 9)
+glass = bpy.data.materials.new('d-glass'); glass.use_nodes = True; t = glass.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .02; tr = t.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.90, .94, .93, 1); mx = t.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .12; t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(b.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], t.nodes['Material Output'].inputs['Surface'])
+def pool_mat(name, deep, gain=1.0):
+    """the plan's own tiles seen through still water: the picture bent a little by the ripples, a wet mirror on top"""
+    m = pic(name, 'floor.png', rough=.03, spec=.5, gain=gain); t = m.node_tree; b = t.nodes['Principled BSDF']; g = t.nodes.new('ShaderNodeNewGeometry'); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.6; n.inputs['Detail'].default_value = 3; t.links.new(g.outputs['Position'], n.inputs['Vector'])
     u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .16; u.inputs['Distance'].default_value = .05; t.links.new(n.outputs[0], u.inputs['Height']); t.links.new(u.outputs[0], b.inputs['Normal'])
-    mp = next(q for q in t.nodes if q.type == 'MAPPING'); v = t.nodes.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY_ADD'; k = next(q for q in t.nodes if q.type == 'TEX_NOISE'); v.inputs[1].default_value = (deep, deep, 0); t.links.new(k.outputs['Color'], v.inputs[0]); t.links.new(g.outputs['Position'], v.inputs[2]); t.links.new(v.outputs[0], mp.inputs[0])
-    s = b.inputs['Base Color']; x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MIX'; x.inputs[0].default_value = tint[3]; t.links.new(s.links[0].from_socket, x.inputs[6]); x.inputs[7].default_value = (*tint[:3], 1); t.links.new(x.outputs[2], s); return m
-shallow = glow(pool_mat('d-shallow', .80, (.020, .042, .040, .35), .12), (.10, .46, .40), .016); deepw = glow(pool_mat('d-deep', .52, (.010, .027, .030, .55), .3), (.08, .42, .40), .011)
-F = 'floor'; Sx = 'shell'; A = 'furn'
-def box4(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-def lay(pts, z, m, name='lay', conv=DP): return flat(name, [[conv(p) for p in pts]], z, m, F)
-def rr(x0, y0, x1, y1, r, z, m): return lay(rrect(x0, y0, x1, y1, min(r, (x1 - x0) / 2, (y1 - y0) / 2)), z, m)
-def curb(pts, h, w=6, m=pale, inner=soil, z=.0, conv=DP):
-    """a planter: a stone rim of width w (pixels) round soil"""
-    q = [conv(p) for p in pts]; n = len(q); a = sum(p[0] * r[1] - r[0] * p[1] for p, r in zip(q, q[1:] + q[:1])); sg = 1 if a > 0 else -1; inn = []
-    for i in range(n):
-        p, r = q[i - 1], q[(i + 1) % n]; dx, dy = r[0] - p[0], r[1] - p[1]; d = math.hypot(dx, dy) or 1; inn.append((q[i][0] - sg * dy / d * w / S, q[i][1] + sg * dx / d * w / S))
-    extrude('curb', q, [inn], z, z + h, m, m, Sx); flat('soil', [inn], z + h - .04, inner, F); return inn
-def even(p, n, closed=True):
-    p = list(p) + ([p[0]] if closed else []); L = [0]; [L.append(L[-1] + math.dist(a, b)) for a, b in zip(p, p[1:])]; o = []
-    for i in range(n):
-        d = L[-1] * i / (n if closed else n - 1); k = max(j for j in range(len(L)) if L[j] <= d + 1e-9); k = min(k, len(p) - 2); f = (d - L[k]) / max(L[k + 1] - L[k], 1e-6); o.append((p[k][0] + (p[k + 1][0] - p[k][0]) * f, p[k][1] + (p[k + 1][1] - p[k][1]) * f))
+    mp = next(q for q in t.nodes if q.type == 'MAPPING'); v = t.nodes.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY_ADD'; v.inputs[1].default_value = (deep, deep, 0); s = t.nodes.new('ShaderNodeVectorMath'); s.operation = 'SUBTRACT'; s.inputs[1].default_value = (.5, .5, .5); t.links.new(n.outputs['Color'], s.inputs[0]); t.links.new(s.outputs[0], v.inputs[0]); t.links.new(g.outputs['Position'], v.inputs[2]); t.links.new(v.outputs[0], mp.inputs[0]); return m
+shallow = glow(pool_mat('d-shallow', .06, .78), (.10, .46, .40), .016); deepw = glow(pool_mat('d-deep', .10, .72), (.08, .42, .40), .011); stepw = glow(pool_mat('d-step', .04, .85), (.10, .46, .40), .02)
+# --- ways to put the plan's shapes on their level
+def within(x, y, r):
+    """which points lie inside the outline"""
+    r = np.asarray(r, float); q = np.roll(r, 1, 0); o = np.zeros(np.shape(x), bool)
+    for (ax, ay), (bx, by) in zip(r, q):
+        if ay != by: o ^= ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay) + ax)
     return o
-TROP = [('phil', 5, .8), ('fern', 4, .85), ('spike', 3, .85), ('cord', 1.2, .85)]; LOW = [('fern', 5, .6), ('spike', 3, .55), ('phil', 2, .55)]
-def garden(pts, z=.2, kinds=TROP, gap=.62, size=.85, limit=400): return scatter([DP(p) for p in pts], kinds, gap, z, size, rnd, tries=6000, limit=limit)
-# --- the planted ground of the whole deck and its edge
-curve = [(430, 183), (305, 183), (240, 205), (195, 245), (170, 310), (172, 385), (192, 470), (212, 560), (216, 640), (206, 720), (182, 800), (166, 870), (172, 945), (205, 1005), (260, 1048), (330, 1072), (432, 1080)]
-outer = [(x - 45 if 0 < i < 16 else x, y) for i, (x, y) in enumerate(curve)]; ring = [(425, 12), (2300, 12), (2440, 20), (2520, 62), (2548, 130), (2548, 1130), (2520, 1200), (2440, 1244), (2300, 1250), (425, 1250)]
-extrude('slab', outer + [(425, 1080), (425, 1250)] + ring[::-1][1:-1] + [(425, 12), (425, 183)], [], -1.9, -.02, bronze, soil, Sx, DP) if False else None
-lay(outer, .06, soil); lay([(425, 12), (2300, 12), (2300, 1250), (425, 1250)], -.04, soil); lay([(2290, 12), (2440, 20), (2520, 62), (2548, 130), (2548, 1130), (2520, 1200), (2440, 1244), (2290, 1250)], -1.25, soil)
-# --- pet park
-lay([(317, 184), (470, 184), (470, 1078), (375, 1078), (352, 1030), (350, 945), (300, 880), (290, 815), (330, 760), (345, 690), (345, 487), (372, 455), (362, 400), (376, 330), (370, 285), (317, 262)], .10, silverh); lay([(312, 183), (470, 183), (470, 200), (312, 200)], .099, silverh)
-lay([(317, 187), (300, 190), (250, 212), (206, 255), (186, 340), (243, 340), (243, 300), (262, 262), (317, 258)], .115, pale); lay([(186, 340), (243, 335), (262, 365), (285, 420), (305, 487), (310, 690), (290, 745), (250, 800), (200, 790), (222, 700), (228, 620), (214, 540), (192, 440)], .12, lawn)
-lay([(200, 790), (250, 800), (262, 860), (300, 930), (350, 965), (350, 1030), (250, 985), (200, 930), (184, 870)], .115, pale)
-stp = [(305, 487), (345, 487), (345, 690), (330, 760), (290, 815), (300, 880), (262, 860), (250, 800), (290, 745), (310, 690)]; lay(stp, .118, lawn)
-for i in range(4):          # the curved stone steps down to the lawn, grass between them
-    f = i / 3.4; ln = [(305 + 40 * f, 487), (310 + 35 * f, 690), (290 + 40 * f, 748), (250 + 42 * f, 800), (262 + 38 * f, 862)]; q = even(ln, 40, False); w = 4.2; extrude('step', [(x - w, y) for x, y in q] + [(x + w, y) for x, y in q[::-1]], [], .08, .15 + .05 * i, pale, pale, Sx, DP)
-island = [(262, 262), (317, 258), (370, 285), (376, 330), (362, 400), (372, 455), (345, 487), (305, 487), (285, 420), (262, 365), (243, 335), (243, 300)]; curb(island, .35, 5); garden(island, .3, LOW, .5, .9, 60)
-south = [(300, 880), (350, 945), (352, 965), (300, 930), (262, 860)]; curb(south, .3, 4); garden(south, .25, LOW, .45, .8, 24)
-edge = [p for p in curve[1:-1]]; band = edge + outer[1:-1][::-1]; garden(band, .10, [('spike', 5, .62), ('fern', 4, .62)], .42, .85, 260)
-# --- the garden walks north and south
-nw = [(467, 68), (893, 68), (893, 125), (1190, 125), (1190, 68), (1508, 68), (1508, 122), (1652, 122), (1652, 183), (1590, 183), (1590, 236), (1545, 236), (1545, 183), (1098, 183), (1098, 330), (1035, 330), (1035, 183), (712, 183), (712, 128), (515, 128), (515, 183), (470, 183)]
-lay(nw, .02, silver); rr(1195, 72, 1505, 118, 6, .03, pale); sw = [(470, 1080), (470, 1168), (1800, 1168), (1800, 1000), (1742, 1000), (1742, 1108), (1330, 1108), (1330, 1096), (1300, 1096), (1300, 1108), (1098, 1108), (1098, 930), (1035, 930), (1035, 1108), (892, 1108), (892, 1085), (846, 1085), (846, 1108), (515, 1108), (515, 1080)]; lay(sw, .02, silver)
-for x0, x1 in ((475, 612), (742, 835), (1155, 1220), (1330, 1410)): rr(x0, 1160, x1, 1200, 5, .03, pale)
-for x0, y0, x1, y1, h in ((520, 134, 706, 226, .45), (716, 188, 1030, 226, .4), (1103, 188, 1540, 226, .4), (520, 1086, 840, 1104, .4), (898, 1086, 1030, 1104, .4), (1103, 1086, 1296, 1104, .4), (1336, 1086, 1660, 1104, .4), (1596, 188, 1650, 232, .4)): curb(rrect(x0, y0, x1, y1, 7), h, 3.5); garden(box4(x0 + 5, y0 + 5, x1 - 5, y1 - 5), h - .05, TROP, .5, .72, int((x1 - x0) * (y1 - y0) / 300))
-for pts, h, n in (([(430, 16), (2262, 16), (2262, 62), (1980, 62), (1965, 72), (1700, 90), (1648, 112), (1512, 112), (1512, 62), (1186, 62), (1186, 118), (898, 118), (898, 62), (462, 62), (462, 180), (430, 180)], .5, 330), ([(430, 1086), (464, 1086), (464, 1206), (1870, 1206), (1870, 1246), (430, 1246)], .5, 230), (box4(616, 1172, 738, 1205), .45, 26), (box4(839, 1172, 1151, 1205), .45, 60), (box4(1224, 1172, 1326, 1205), .45, 22), (box4(1414, 1172, 1798, 1205), .45, 76), ([(1806, 1000), (1862, 1000), (1862, 1200), (1806, 1200)], .45, 40), ([(1745, 1115), (1745, 1004), (1690, 1004), (1690, 1106)], .4, 26), ([(2204, 1136), (2248, 1136), (2248, 1246), (2204, 1246)], .4, 20)): curb(pts, h, 4); garden(pts, h - .05, TROP, .6, .9, n)
-rr(2250, 1136, 2415, 1245, 6, .05, noise_bump(principled('d-gravel', '#7b766e', .95), 26, 1, .04))
-# clipped green walls along the neighbours, 3 m high in the north, lower in the south
-def green_wall(x0, x1, y, h, th=.55, z=.4):
-    (ax, ay), (bx, _) = D(x0, y), D(x1, y); n = max(1, round((bx - ax) / 1.2)); w = (bx - ax) / n
-    for i in range(n): o = plant('hedge', ax + (i + .5) * w, ay, z, 1, rnd=rnd, ang=rnd.choice((0, math.pi))); o.scale = (w * 1.06, th, h)
-green_wall(436, 1010, 22, 2.9); green_wall(1130, 2262, 22, 2.9); green_wall(436, 1866, 1240, 2.3); green_wall(1010, 1130, 22, 2.2)
-# --- the terrace
-lay([(1655, 122), (1700, 100), (1955, 78), (2268, 78), (2268, 135), (1960, 135), (1960, 360), (2028, 360), (2028, 925), (1960, 925), (1960, 1000), (1935, 1035), (1868, 1035), (1868, 1000), (1684, 1000), (1684, 740), (1660, 740), (1660, 565), (1684, 565), (1684, 280), (1655, 280)], .02, green)
-for x0, y0, x1, y1 in ((1796, 284, 1808, 996), (1690, 420, 1868, 428), (1690, 860, 1868, 868), (1796, 600, 1870, 606), (1796, 662, 1870, 668), (1926, 366, 1934, 916), (1690, 584, 1796, 590), (1690, 678, 1796, 684)): rr(x0, y0, x1, y1, 1, .026, pale)
-for x0, y0, x1, y1, r, h, k in ((1870, 477, 1922, 795, 14, .45, 44), (1690, 533, 1790, 580, 12, .45, 16), (1690, 690, 1790, 735, 12, .45, 16), (1924, 282, 1954, 356, 4, .5, 12), (1924, 922, 1954, 988, 4, .5, 12), (1656, 186, 1795, 276, 16, .5, 46), (1662, 286, 1682, 530, 4, .35, 16), (1662, 742, 1682, 996, 4, .35, 16)): curb(rrect(x0, y0, x1, y1, r), h, 4); garden(box4(x0 + 6, y0 + 6, x1 - 6, y1 - 6), h - .05, [('phil', 6, .62), ('fern', 3, .62), ('spike', 1, .6)], .42, .85, k)
-lay([(x, y) for x, y in ellipse(1880, 638, 11, 62, 0)], .46, noise_bump(principled('d-pebble', '#6a5f55', .9), 30, 1, .03)); br = noise_bump(principled('d-sculpt', '#5a3226', .45, .25), 26, .35, .01)
-soft('boat', [DP(p) for p in ((1872, 575), (1884, 568), (1893, 600), (1896, 640), (1892, 684), (1882, 708), (1871, 700), (1866, 660), (1865, 612))], .45, 1.05, .22, br, A, px=False); soft('boat2', [DP(p) for p in ((1876, 590), (1886, 600), (1889, 640), (1884, 680), (1876, 690), (1872, 640))], 1.0, 1.5, .2, br, A, px=False)
-# --- the pool
-extrude('rim', rrect(1958, 135, 2434, 1057, 34), [rrect(1963, 140, 2424, 1052, 30)], -1.3, .06, pale, pale, Sx, DP); lay(rrect(1962, 139, 2425, 1053, 30), -.02, shallow); lay(rrect(2186, 141, 2424, 1051, 28), -.012, deepw)
-lay([(1955, 360), (2028, 360), (2028, 925), (1955, 925)], .022, green); [rr(*q, .03, pale) for q in ((2022, 356, 2030, 929, 1), (1955, 354, 2030, 361, 1), (1955, 924, 2030, 931, 1), (1955, 135, 1963, 361, 1), (1955, 924, 1963, 1036, 1), (1955, 133, 2268, 141, 1))]
-for x0, y0, x1, y1 in ((1984, 150, 2092, 344), (2100, 604, 2170, 656), (1970, 936, 2100, 1000), (2146, 940, 2188, 1040), (2034, 452, 2053, 525), (2034, 748, 2053, 820)): rr(x0, y0, x1, y1, 3, -.010, glow(pool_mat('d-step', 1.05, (.032, .066, .060, .25), .08), (.10, .46, .40), .02))
-for y0, y1 in ((388, 590), (682, 884)): extrude('raft', rrect(2055, y0, 2168, y1, 9), [], -.05, .14, pale, pale, Sx, DP)
-for x0, y0, x1, y1, h in ((2104, 140, 2130, 355, .4), (2058, 282, 2133, 358, .4), (2115, 928, 2140, 1155, .4)): curb(rrect(x0, y0, x1, y1, 4), h, 3); garden(box4(x0 + 4, y0 + 4, x1 - 4, y1 - 4), h - .05, [('phil', 6, .62), ('fern', 3, .6)], .42, .85, 24)
-for y0, y1 in ((970, 990), (996, 1030)): extrude('slabstep', box4(1966, y0, 2008, y1), [], -.05, .05, silver, silver, Sx, DP)
-# --- cabana, pavilion, ramp, stairs and the lower deck
-rr(1925, 1035, 2115, 1150, 3, .10, terra); rr(1978, 26, 2137, 78, 3, .10, terra); [extrude('lip', rrect(*q, 3), [rrect(q[0] + 3, q[1] + 3, q[2] - 3, q[3] - 3, 2)], 0, .12, pale, pale, Sx, DP) for q in ((1922, 1032, 2118, 1153), (1975, 23, 2140, 81))]
-lay([(1868, 1035), (1922, 1035), (1922, 1160), (2142, 1160), (2142, 1075), (2385, 1075), (2385, 1130), (2198, 1130), (2198, 1213), (1868, 1213)], .02, silver)
-lay([(2340, 48), (2480, 48), (2536, 130), (2536, 1132), (2385, 1132), (2385, 1057), (2440, 1040), (2440, 190), (2412, 135), (2340, 115)], -1.2, boards)
-for i in range(7): x = 2268 + i * 10.6; extrude('stair', box4(x, 48, x + 10.6, 115), [], -1.3, -.03 - i * .165, pale, pale, Sx, DP)
-def bar(x0, y0, x1, y1, z0, z1, m, conv=D, c=Sx): (a, b), (p, q) = conv(x0, y0), conv(x1, y1); return box('bar', (a + p) / 2, (b + q) / 2, abs(p - a), abs(q - b), z0, z1, 0, m, c, px=False)
-bar(2142, 1132, 2385, 1136, -1.2, .35, pale); bar(2340, 40, 2480, 46, -1.2, .4, pale); green_wall(2205, 2246, 1150, 1.4, .8); garden([(2350, 18), (2440, 22), (2500, 60), (2530, 120), (2480, 44), (2350, 44)], -1.2, TROP, .55, .9, 26); garden([(2425, 1140), (2540, 1140), (2515, 1200), (2440, 1240), (2425, 1240)], -1.2, TROP, .55, .95, 60)
-for q in ((1925, 1147, 2115, 1151), (2111, 1035, 2115, 1150)):          # slatted screens
-    n = int(max(abs(q[2] - q[0]), abs(q[3] - q[1])) / 3.4); hz = abs(q[2] - q[0]) > abs(q[3] - q[1])
-    for i in range(n): bar(*((q[0] + i * 3.4, q[1], q[0] + i * 3.4 + 1.5, q[3]) if hz else (q[0], q[1] + i * 3.4, q[2], q[1] + i * 3.4 + 1.5)), .1, CUT, smoked)
-for i in range(47): bar(1979 + i * 3.4, 26, 1979 + i * 3.4 + 1.5, 29, .1, CUT, smoked)
-for x, y in ((1928, 1038), (1928, 1147), (2112, 1038), (2112, 1147), (1981, 75), (2134, 75), (1981, 29), (2134, 29)): bar(x - 2, y - 2, x + 2, y + 2, .1, CUT, bronze)
-# glass railing round the open edges
-for ln in ([(2545, 128), (2545, 1134)], [(2545, 128), (2518, 64), (2440, 22), (2342, 14)], [(2545, 1134), (2518, 1198), (2440, 1242), (2300, 1248)]):
-    q = [D(*p) for p in ln]; z0 = -1.2
-    for a, b in zip(q, q[1:]): mesh_obj('rail', [(*a, z0), (*b, z0), (*b, z0 + 1.5), (*a, z0 + 1.5)], [(0, 1, 2, 3)], glass, Sx); tube('top', [(*a, z0 + 1.52), (*b, z0 + 1.52)], .025, bronze, Sx, smooth=False)
-q = [D(*p) for p in [(x - 6, y) for x, y in outer[1:-1]]]; V = [(x, y, z) for x, y in q for z in (.1, 1.45)]; mesh_obj('rail', V, [(i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1) for i in range(len(q) - 1)], glass, Sx); tube('top', [(x, y, 1.47) for x, y in q], .025, bronze, Sx)
-# --- the building: glass front, stone columns, core and rooms
-env = [(62, 34), (1752, 34), (1752, 1252), (1400, 1252), (1400, 1275), (992, 1275), (992, 1255), (832, 1255), (832, 1258), (456, 1258), (456, 1202), (62, 1202)]
-flat('inside', [[CP(p) for p in env]], .03, stonef, F)
-for pts, m in (([(68, 36), (460, 36), (460, 280), (190, 280), (190, 560), (68, 560)], oak), ([(470, 36), (815, 36), (815, 338), (525, 338), (525, 270), (470, 270)], oak), ([(68, 712), (452, 712), (452, 915), (815, 915), (815, 1108), (452, 1108), (452, 1195), (68, 1195)], rubber), ([(1405, 700), (1745, 700), (1745, 1245), (1405, 1245)], oak), ([(1000, 875), (1328, 875), (1328, 1088), (1000, 1088)], carpet), ([(1000, 45), (1735, 45), (1735, 405), (1700, 515), (1380, 550), (1335, 340), (1000, 340)], mosaic), ([(465, 1155), (820, 1155), (820, 1250), (465, 1250)], mosaic), ([(518, 396), (812, 396), (812, 528), (518, 528)], conc), ([(520, 692), (812, 692), (812, 815), (520, 815)], conc), ([(1000, 1100), (1325, 1100), (1325, 1255), (1000, 1255)], conc), ([(1340, 865), (1395, 865), (1395, 1100), (1340, 1100)], conc), ([(370, 285), (520, 285), (520, 555), (370, 555)], conc)): flat('room', [[CP(p) for p in pts]], .036, m, F)
-WL = [  # walls of the drawing: x0 y0 x1 y1 in the drawing's own pixels
- (467, 348, 843, 396), (467, 348, 518, 556), (812, 348, 843, 556), (518, 528, 560, 538), (620, 528, 843, 538), (540, 396, 548, 480), (518, 476, 548, 484), (460, 680, 516, 865), (516, 815, 843, 865), (812, 680, 843, 865), (516, 680, 600, 692), (655, 672, 705, 692), (750, 680, 812, 692), (583, 692, 592, 815), (657, 692, 666, 815),
- (975, 348, 1345, 396), (968, 348, 987, 556), (1130, 396, 1157, 556), (1302, 348, 1345, 556), (987, 546, 1002, 556), (1112, 546, 1174, 556), (1286, 546, 1302, 556), (968, 680, 987, 865), (975, 815, 1345, 865), (1130, 680, 1157, 815), (1302, 680, 1345, 815), (987, 680, 1002, 690), (1112, 680, 1174, 690), (1286, 680, 1302, 690),
- (458, 36, 470, 200), (478, 150, 528, 190), (525, 336, 843, 348), (460, 270, 470, 348), (517, 275, 527, 348), (470, 270, 527, 277), (820, 36, 832, 190), (820, 190, 832, 270), (820, 325, 832, 348), (985, 36, 1000, 250), (985, 310, 1000, 348), (187, 281, 402, 291), (398, 281, 406, 345), (187, 291, 196, 560), (360, 470, 368, 556), (125, 455, 134, 512), (120, 552, 196, 562), (368, 552, 470, 562), (62, 700, 125, 712), (180, 700, 455, 712), (360, 675, 455, 685), (443, 700, 455, 905), (443, 865, 575, 880), (570, 868, 830, 880), (445, 905, 828, 918), (816, 905, 828, 1105), (455, 1106, 828, 1118), (455, 1118, 466, 1255), (520, 1143, 828, 1154), (818, 1118, 830, 1258), (985, 865, 1336, 875), (1328, 865, 1338, 1098), (988, 1088, 1338, 1100), (985, 865, 996, 920), (985, 965, 996, 1100), (990, 1100, 1000, 1272), (1325, 1100, 1397, 1262), (1000, 1250, 1397, 1272), (1340, 860, 1397, 868), (1340, 940, 1397, 948), (1340, 1020, 1397, 1028),
- (1395, 688, 1406, 1250), (1395, 688, 1608, 700), (1690, 700, 1745, 712), (1595, 515, 1606, 570), (1595, 655, 1606, 712), (1600, 510, 1750, 520), (1022, 44, 1030, 140), (1095, 44, 1103, 140), (1150, 44, 1158, 210), (1208, 44, 1216, 140), (1322, 44, 1336, 350), (1000, 138, 1100, 146), (1095, 208, 1225, 216), (1000, 244, 1060, 252), (1250, 244, 1325, 252), (1000, 318, 1325, 328), (1336, 138, 1500, 146), (1336, 240, 1500, 250), (1436, 44, 1443, 140), (1495, 44, 1506, 215), (1495, 285, 1506, 345), (1336, 340, 1560, 350), (1555, 150, 1565, 340), (1505, 150, 1560, 157), (1690, 150, 1738, 158), (1728, 44, 1738, 410), (1560, 335, 1605, 344), (1690, 335, 1738, 344), (1380, 350, 1388, 552), (1440, 350, 1448, 440), (1380, 438, 1545, 448), (1536, 345, 1545, 445), (1595, 405, 1740, 413), (1595, 405, 1604, 515), (1702, 405, 1710, 515), (1466, 448, 1475, 480), (1590, 448, 1600, 556), (1466, 548, 1600, 558), (1340, 548, 1400, 558)]
-for a, b, c, d in WL: r = min(6, (c - a) / 2.2, (d - b) / 2.2); extrude('wall', rrect(a, b, c, d, r, 3), [], 0, CUT, wood if a in (467, 460, 812, 968, 975, 1302) else plaster, cap, Sx, CP)
-for a, b, c, d in ((8, 46, 112, 172), (8, 452, 122, 552), (8, 692, 118, 788), (8, 1108, 112, 1215), (1700, 44, 1808, 180), (1700, 392, 1808, 505), (1700, 706, 1812, 850), (1700, 1102, 1812, 1215), (445, 4, 535, 145), (788, 6, 832, 160), (988, 6, 1026, 160), (1284, 4, 1342, 112), (445, 1125, 528, 1285), (788, 1088, 832, 1285), (988, 1090, 1026, 1288), (1290, 1100, 1410, 1288)): extrude('column', rrect(a, b, c, d, 24, 6), [], 0, CUT, clad, cap, Sx, CP)
-def glassline(a, b, step=62):
-    (x0, y0), (x1, y1) = a, b; L = math.hypot(x1 - x0, y1 - y0); n = max(1, round(L / step))
-    for i in range(n + 1): t = i / n; x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; bar(x - 4, y - 4, x + 4, y + 4, 0, CUT, bronze, C)
-    hz = abs(x1 - x0) > abs(y1 - y0); bar(x0 - (0 if hz else 1), y0 - (1 if hz else 0), x1 + (0 if hz else 1), y1 + (1 if hz else 0), .03, CUT - .03, glass, C); bar(x0 - (0 if hz else 5), y0 - (5 if hz else 0), x1 + (0 if hz else 5), y1 + (5 if hz else 0), CUT - .05, CUT, bronze, C)
-for a, b in (((112, 34), (445, 34)), ((535, 34), (788, 34)), ((1026, 34), (1284, 34)), ((1342, 34), (1700, 34)), ((66, 172), (66, 452)), ((66, 552), (66, 692)), ((66, 788), (66, 1108)), ((112, 1202), (445, 1202)), ((528, 1256), (788, 1256)), ((1406, 1250), (1700, 1250)), ((1748, 180), (1748, 392)), ((1748, 850), (1748, 1102)), ((1748, 505), (1748, 580)), ((1748, 660), (1748, 706)), ((840, 66), (985, 66)), ((840, 1140), (985, 1140))): glassline(a, b)
-for x0, y0, x1, y1 in ((990, 398, 1128, 545), (1160, 398, 1300, 545), (990, 692, 1128, 813), (1160, 692, 1300, 813)): flat('shaft', [[CP(p) for p in box4(x0, y0, x1, y1)]], .05, dark, F); extrude('liftcar', box4(x0 + 14, y0 + 14, x1 - 14, y1 - 14), [], .06, 1.2, principled('d-car', '#6f6a63', .4, .6), principled('d-cartop', '#33302d', .5, .4), Sx, CP)
-# the feature stair, a slow oval
-for i in range(22):
-    a0, a1 = math.radians(205 - i * 11.5), math.radians(205 - (i + 1) * 11.5); r = lambda a, k: (300 + (22 + 78 * k) * math.cos(a), 425 - (56 + 78 * k) * math.sin(a)); extrude('tread', [r(a0, 0), r(a0, 1), r(a1, 1), r(a1, 0)], [], .03, .15 + i * .11, wood, wood, Sx, CP)
-tube('stairwall', [(*C(300 + 104 * math.cos(math.radians(q)), 425 - 138 * math.sin(math.radians(q))), 1.3) for q in range(210, -60, -15)], .05, plaster, Sx); garden([(440 + x / 1.4484, 210 + y / 1.4484) for x, y in ellipse(300, 425, 16, 46, 0, 16)], .04, LOW, .3, .5, 8)
-# --- furniture inside, on the drawing
-for x in (185, 313):
-    for y in (92, 162, 232): pillow('mat', *C(x + 46, y + 16), .64 * 2, .30 * 2, .03, 0, .05, principled('d-mat%d' % (y % 3), ('#7d8a78', '#8e8377', '#6f7b84')[y % 3], .95), A, px=False)
-for x in (548, 632, 718): extrude('reformer', rrect(x, 50, x + 42, 180, 6), [], .22, .42, teak, principled('d-ref', '#26262a', .7), A, CP); extrude('carriage', rrect(x + 4, 92, x + 38, 140, 5), [], .42, .50, cream, cream, A, CP)
-for y in (808, 872, 936, 1000): extrude('tread-mill', rrect(100, y + 6, 203, y + 42, 6), [], .06, .22, black, principled('d-belt', '#2c2c30', .9), A, CP); extrude('console', rrect(92, y + 4, 108, y + 44, 4), [], .22, 1.35, black, steel, A, CP)
-for x, y, w, h, z in ((250, 720, 50, 70, 1.5), (365, 720, 45, 70, 1.5), (265, 885, 72, 55, 1.4), (268, 948, 70, 55, 1.4), (145, 1125, 36, 55, 1.1), (210, 1085, 34, 90, 1.1), (275, 1060, 34, 115, 1.4), (325, 1115, 105, 60, 1.2), (505, 1015, 20, 70, .9), (548, 1025, 58, 60, .9), (632, 1012, 20, 72, .9), (672, 960, 95, 120, 2.2)):
-    extrude('gym', rrect(x + w * .3, y, x + w * .7, y + h, 5), [], .04, z * .45, black, principled('d-pad', '#3a3a3f', .7), A, CP); [bar(x + w * k, y + 4, x + w * k + 3, y + h - 4, .04, z, steel, C, A) for k in (.08, .88)]; bar(x, y + h * .45, x + w, y + h * .45 + 3, z - .06, z, steel, C, A)
-for y in (1000, 1040): pass
-extrude('bench1', rrect(90, 565, 116, 692, 11), [], .04, .44, cream, cream, A, CP); extrude('admin-desk', box4(1052, 875, 1140, 905), [], .04, .75, wood, wood, A, CP); [extrude('desk', box4(x, y, x + 58, y + 48), [], .7, .75, wood, wood, A, CP) for x in (1142, 1255) for y in (880, 935, 1035)]; soft('meet', polar(*C(1062, 1022), .5, 24), .70, .74, .015, wood, A, px=False)
-for x in (1010, 1112, 1212): extrude('vanity', box4(x, 318, x + 88, 346), [], .04, .85, wood, principled('d-counter', '#cfc8bc', .3), A, CP)
-for x, y, w, h in ((1572, 165, 26, 60), (1572, 285, 26, 50), (1700, 165, 24, 170)): extrude('lockers', box4(x, y, x + w, y + h), [], .04, 1.9, smoked, smoked, A, CP)
-for x, y in ((1125, 72), (1185, 72), (1468, 72), (1568, 72), (1508, 385), (1575, 532), (1678, 488)): soft('wc', ellipse(*C(x, y), .17, .25, 0, 18), .04, .42, .06, white, A, px=False)
-for x, y in ((1010, 192), (1305, 215), (1450, 225), (1450, 268), (1500, 466), (1520, 108), (1618, 440), (1568, 425)): soft('basin', ellipse(*C(x, y), .19, .25, 0, 18), .7, .85, .04, white, A, px=False)
-# juice bar: two round lounges, the counter with its stone wall, four tables
-rug = noise_bump(principled('d-rug', '#a8a08f', 1), 90, .5, .004); sage = noise_bump(principled('d-sage', '#7d8b76', .95), 120, .35, .003); pat = uv_image('d-patag', TEX + 'marble_patagonia.jpg', .2, 1.8)
-for q in ([(1412, 706), (1560, 706), (1598, 750), (1600, 810), (1560, 855), (1500, 880), (1440, 855), (1412, 800)], [(1412, 1092), (1690, 1092), (1692, 1190), (1640, 1240), (1440, 1240), (1412, 1180)]): soft('rugj', [CP(p) for p in q], .04, .055, .005, rug, A, px=False)
-soft('js1', [CP(p) for p in ((1416, 760), (1430, 716), (1480, 708), (1570, 716), (1596, 760), (1578, 772), (1548, 742), (1480, 738), (1448, 752), (1440, 830), (1418, 826))], .05, .74, .1, cream, A, px=False); soft('js2', [CP(p) for p in ((1414, 1120), (1436, 1110), (1446, 1180), (1500, 1206), (1600, 1206), (1660, 1180), (1668, 1118), (1690, 1122), (1686, 1206), (1620, 1238), (1480, 1238), (1420, 1208))], .05, .74, .1, sage, A, px=False)
-soft('jt1', ellipse(*C(1505, 805), .26, .18, 20, 28), .30, .38, .02, pat, A, px=False); soft('jt2', ellipse(*C(1520, 1160), .40, .19, 10, 28), .30, .38, .02, pat, A, px=False); soft('jt3', ellipse(*C(1600, 1158), .30, .17, -20, 28), .30, .36, .02, pat, A, px=False)
-extrude('counter', rrect(1500, 895, 1556, 1048, 16), [], .04, 1.1, wood, pat, A, CP); extrude('backbar', box4(1407, 868, 1436, 1072), [], .04, CUT, pat, cap, A, CP); tube('led', [(*C(1440, 872), 1.5), (*C(1440, 1068), 1.5)], .012, led, A, smooth=False)
-for x, y in ((1632, 900), (1632, 1020), (1668, 915), (1668, 1035)):
-    pass
-for x, y in ((1667, 912), (1667, 1035)):
-    soft('jt', polar(*C(x, y), .32, 26), .70, .74, .015, pat, A, px=False); soft('jl', polar(*C(x, y), .06, 12), .04, .7, .01, bronze, A, px=False)
-    for a in (45, 135, 225, 315): p = C(x, y); soft('jc', ellipse(p[0] + .68 * math.cos(math.radians(a)), p[1] + .68 * math.sin(math.radians(a)), .27, .25, a, 18), .05, .62, .1, mint if a % 90 else cream, A, px=False)
-# --- furniture outside
-def lounge_chair(x, y, a, z=.03):
-    """woven rope armchair with white cushions, facing angle a (degrees, 0 = to the right on the plan)"""
-    c = D(x, y); t = math.radians(a); w = lambda u, v, h: (c[0] + u * math.cos(t) - v * math.sin(t), c[1] + u * math.sin(t) + v * math.cos(t), z + h)
-    tube('arm', [w(u, v, .60) for u, v in ((.36, .40), (.05, .43), (-.28, .36), (-.42, .14), (-.42, -.14), (-.28, -.36), (.05, -.43), (.36, -.40))], .035, teak, A); soft('shellc', [w(u, v, 0)[:2] for u, v in ((.36, .38), (0, .42), (-.30, .34), (-.43, .12), (-.43, -.12), (-.30, -.34), (0, -.42), (.36, -.38), (.36, -.30), (0, -.33), (-.24, -.27), (-.34, -.10), (-.34, .10), (-.24, .27), (0, .33), (.36, .30))], z + .1, z + .58, .02, weave, A, px=False); pillow('seat', *w(.04, 0, 0)[:2], .66, .60, .20, a, z + .36, cream, A, px=False); pillow('backc', *w(-.25, 0, 0)[:2], .24, .58, .26, a, z + .56, cream, A, px=False, tilt=0)
-def sofa(x, y, a, l=1.9, z=.03):
-    c = D(x, y); t = math.radians(a); w = lambda u, v: (c[0] + u * math.cos(t) - v * math.sin(t), c[1] + u * math.sin(t) + v * math.cos(t)); soft('sofb', [w(u, v) for u, v in ((.44, l / 2), (-.40, l / 2), (-.46, l / 2 - .1), (-.46, -l / 2 + .1), (-.40, -l / 2), (.44, -l / 2))], z + .1, z + .32, .03, weave, A, smooth=False, px=False); tube('sofr', [(*w(u, v), z + .62) for u, v in ((.40, l / 2), (-.38, l / 2), (-.45, l / 2 - .15), (-.45, -l / 2 + .15), (-.38, -l / 2), (.40, -l / 2))], .03, teak, A, smooth=False); n = max(2, round(l / .75))
-    for i in range(n): v = (i + .5) / n * l * .94 - l * .47; pillow('sofs', *w(.06, v), .78, l * .94 / n * 1.02, .2, a, z + .40, cream, A, px=False); pillow('sofp', *w(-.28, v), .26, l * .94 / n * .95, .30, a, z + .60, cream, A, px=False)
-def table(x, y, r, h=.42, m=gold, z=.03): c = D(x, y); soft('tab', polar(*c, r, 30), z + h - .04, z + h, .012, m, A, px=False); soft('tabl', polar(*c, r * .28, 14), z, z + h - .04, .01, bronze, A, px=False)
-def daybed(x, y, r=1.05, z=.03):
-    c = D(x, y); soft('dbase', polar(*c, r, 40), z + .06, z + .36, .06, weave, A, px=False); soft('dmat', polar(*c, r * .93, 40), z + .34, z + .54, .08, cream, A, px=False); tube('dback', [(c[0] + r * .96 * math.cos(math.radians(q)), c[1] + r * .96 * math.sin(math.radians(q)), z + .52 + .20 * math.sin(math.radians((q - 100) * 180 / 160))) for q in range(100, 261, 16)], .06, weave, A)
-    for q, w in ((130, .5), (165, .55), (200, .55), (235, .5)): pillow('dp', c[0] + r * .66 * math.cos(math.radians(q)), c[1] + r * .66 * math.sin(math.radians(q)), .2, w, .3, q + 90 - 90, z + .66, cream, A, px=False)
-def lounger(x, y, z=.14):
-    c = D(x, y); box('lf', c[0] + .02, c[1], 2.02, .74, z + .20, z + .27, 0, teak, A, px=False, bevel=.02); pillow('lm', c[0] + .32, c[1], 1.36, .68, .16, 0, z + .34, cream, A, px=False)
-    v = [(-.98, -.33, .62), (-.36, -.33, .34), (-.36, .33, .34), (-.98, .33, .62)]; o = mesh_obj('lb', [(a, b, q) for a, b, q in v] + [(a, b, q + .11) for a, b, q in v], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], cream, A); o.location = (*c, z); b = o.modifiers.new('b', 'BEVEL'); b.width = .04; b.segments = 3
-    for sx, sy in ((-.9, -.36), (-.9, .36)): soft('wheel', polar(c[0] + sx, c[1] + sy, .07, 12), z, z + .14, .02, teak, A, px=False)
-for x, y, a in ((1700, 350, 0), (1773, 357, 150), (1762, 425, 160), (1700, 465, 0), (1782, 483, 165), (1700, 815, 0), (1773, 820, 160), (1762, 888, 165), (1700, 925, 0), (1782, 933, 150), (1858, 460, 0), (1915, 460, 180), (1862, 812, 0), (1920, 812, 180), (1900, 292, 270), (1900, 350, 90), (1900, 918, 270), (1900, 978, 90)): lounge_chair(x, y, a)
-for x, y, r in ((1746, 345, .42), (1748, 470, .42), (1746, 805, .42), (1748, 900, .42), (1887, 460, .36), (1891, 812, .36), (1901, 321, .36), (1901, 948, .36)): table(x, y, r)
-sofa(1735, 296, 270, 2.1); sofa(1735, 518, 90, 2.1); sofa(1735, 754, 270, 2.1); sofa(1735, 980, 90, 2.1)
-for y in (505, 595, 690, 782): daybed(1975, y)
-for y in (412, 463, 513, 564, 706, 757, 807, 858): lounger(2106, y)
-for y in (438, 539, 732, 833): c = D(2106, y); box('lt', *c, .42, .42, .14, .50, 0, teak, A, px=False, bevel=.02)
-for x in (1994, 2036, 2080, 2122): lounge_chair(x, 48, 270, .11)
-table(2015, 62, .36, .4, gold, .11); table(2101, 62, .36, .4, gold, .11); x, y = D(2083, 1088); soft('cabbed', [(x + u, y + v) for u, v in ((-.70, -1.02), (.70, -1.02), (.70, 1.02), (-.70, 1.02))], .12, .42, .05, smoked, A, smooth=False, px=False); [pillow('cabm', x + u, y + v, .66, .98, .2, 0, .5, mint, A, px=False) for u in (-.34, .34) for v in (-.5, .5)]; [pillow('cabp', x + .52, y + v, .3, .9, .3, 0, .68, mint, A, px=False) for v in (-.5, .5)]
-for y0, y1 in ((230, 285), (333, 388), (877, 935), (980, 1038)): lounge_chair(2521, y0, 270, -1.19); lounge_chair(2521, y1, 90, -1.19); table(2521, (y0 + y1) / 2, .36, .42, white, -1.19)
-for y in (478, 588, 702, 808): sofa(2518, y, 180, 1.5, -1.19); c = D(2486, y); pillow('otto', *c, .9, 1.3, .3, 0, -.95, cream, A, px=False)
-for y in (430, 533, 645, 755): table(2532, y, .30, .42, white, -1.19)
-for x, y, a in ((436, 700, 180), (436, 760, 180), (372, 900, 30), (425, 900, 180)): lounge_chair(x, y, a, .1)
-table(436, 730, .28, .4, principled('d-orange', '#b5572f', .5), .1); extrude('playramp', [(368, 404), (386, 398), (392, 452), (374, 458)], [], .1, .55, smoked, smoked, A, DP)
-for x, y in ((470, 560), (470, 640)): extrude('bench', rrect(x - 10, y - 30, x - 2, y + 30, 3), [], .1, .5, bronze, bronze, A, DP)
-for x in (1160, 1230, 1300, 1370, 1440): pass
-for i in range(3): tube('frame', [(*D(1225 + i * 90, 96), .03), (*D(1225 + i * 90, 96), 1.9)], .05, white, A, smooth=False)
-tube('frame', [(*D(1225, 96), 1.9), (*D(1405, 96), 1.9)], .05, white, A, smooth=False)
-# --- trees where the drawing and the 360s have them
-for x, y, r, h in ((965, 44, 2.6, 3.9), (1085, 46, 2.7, 4.2), (1625, 48, 2.2, 3.6), (760, 40, 1.9, 3.3), (560, 44, 1.8, 3.2), (1350, 40, 1.8, 3.4), (1800, 46, 1.8, 3.2), (2210, 40, 1.6, 3.0), (1712, 232, 2.0, 3.4), (2097, 320, 2.5, 3.1), (1834, 1072, 2.0, 3.4), (1716, 1068, 1.8, 3.3), (318, 312, 2.2, 3.6), (560, 1226, 2.0, 3.4), (752, 1224, 2.2, 3.7), (930, 1226, 2.0, 3.5), (1090, 1224, 2.7, 4.2), (1280, 1226, 2.3, 3.8), (1470, 1224, 2.1, 3.6), (1640, 1226, 2.3, 3.8), (1836, 1176, 1.9, 3.3), (2226, 1200, 1.5, 2.9), (2480, 1190, 1.6, 2.6), (322, 915, 1.5, 2.8)): big_tree(*D(x, y), .3, r, h, rnd)
-# --- lamps
-GOLD, SOFT, POOL = (1, .66, .34), (1, .77, .66), (.72, 1, .86)
-def down(u, v, p=1): x, y = C(u, v); spot(x, y, CUT - .05, 74 * p, 74, 'lamps', GOLD, 1, .06); spot(x, y, CUT - .04, 15 * p, 158, 'lamps', SOFT, 1, .3)
-for u, v in [(u, v) for u in (140, 255, 370) for v in (90, 200)] + [(130, 330), (130, 430), (560, 90), (675, 90), (770, 90), (560, 230), (675, 230), (770, 230), (560, 310), (740, 310)] + [(u, 620) for u in range(120, 1750, 118)] + [(908, v) for v in (110, 220, 330, 440, 540, 700, 800, 940, 1070)] + [(u, v) for u in (145, 255, 365) for v in (770, 880, 990, 1110)] + [(u, v) for u in (510, 620, 735) for v in (960, 1060)] + [(u, v) for u in (1470, 1580, 1690) for v in (760, 870, 980, 1090, 1200)]: down(u, v)
-for u, v in ((1060, 95), (1125, 95), (1185, 95), (1265, 95), (1080, 190), (1220, 190), (1060, 285), (1180, 285), (1290, 285), (1385, 95), (1465, 95), (1400, 195), (1400, 295), (1550, 95), (1630, 190), (1630, 290), (1645, 370), (1410, 395), (1490, 395), (1570, 390), (1650, 465), (1430, 500), (1530, 500), (1070, 930), (1190, 980), (1290, 980), (1070, 1040), (640, 1200), (540, 1200), (760, 1200), (1665, 545)): down(u, v, .8)
-for u, v in ((660, 460), (1160, 1180), (650, 750), (550, 750), (750, 750), (440, 420), (250, 520)): spot(*C(u, v), CUT - .05, 16, 150, 'lamps', SOFT, 1, .3)
-for x, y in [(x, 152) for x in range(520, 1660, 110)] + [(x, 1136) for x in range(500, 1800, 110)] + [(430, y) for y in range(230, 1060, 105)]: spot(*D(x, y), 2.9, 62, 86, 'lamps', GOLD, 1, .1)
-for x, y in [(x, y) for x in (1730, 1835) for y in range(320, 980, 105)] + [(1945, y) for y in range(400, 920, 95)] + [(x, 106) for x in range(1720, 2260, 110)] + [(2020, 1090), (1950, 1090), (2060, 52), (1900, 1090), (2000, 1186), (2120, 1186), (2300, 1102)]: spot(*D(x, y), 3.0, 60, 92, 'lamps', GOLD, 1, .12)
-for y in range(110, 1130, 92): spot(*D(2490, y), 1.6, 46, 92, 'lamps', GOLD, 1, .1)
-for x0, y0, x1, y1 in ((1870, 477, 1922, 795), (1690, 533, 1790, 580), (1690, 690, 1790, 735), (1656, 186, 1795, 276)): point(*D((x0 + x1) / 2, (y0 + y1) / 2), 1.3, 24, 'lamps', GOLD, .15)
-for x, y in ((965, 60), (1085, 60), (1625, 60), (1712, 232), (2097, 320), (1834, 1072), (318, 312), (1090, 1212), (752, 1212), (1470, 1212), (560, 60), (1350, 60), (1280, 1212), (1640, 1212), (930, 1212)): point(*D(x, y), 1.0, 26, 'lamps', GOLD, .12); spot(*D(x + 6, y + 6), .6, 60, 70, 'lamps', GOLD, .8, .05, aim=(*D(x, y), 4))
-def under(x, y, dx, dy, p=1): c = D(x, y); spot(c[0], c[1], .50, 210 * p, 84, 'lamps', POOL, 1, .05, aim=(c[0] + dx * 2.3, c[1] + dy * 2.3, -.05))          # lights in the pool wall, fanning over the tiles
-for y in range(190, 1040, 62): under(2421, y, -1, 0, 1.2)
-for y in (400, 470, 540, 610, 680, 750, 820, 890): under(2032, y, 1, 0, .5)
-for x in range(1990, 2100, 40): under(x, 143, 0, -1, .5); under(x, 1030, 0, 1, .5)
-for x in range(2220, 2410, 60): under(x, 143, 0, -1); under(x, 1049, 0, 1)
-for y0, y1 in ((388, 590), (682, 884)): tube('raftled', [(*D(*p), .0) for p in rrect(2053, y0 - 2, 2170, y1 + 2, 10)], .012, led, A, True, False)
-for x, y in ((2440, 96), (2452, 108), (2440, 1096), (2452, 1108), (1100, 214), (1032, 214), (1100, 1078), (1032, 1078)): z = -1.2 if x > 2400 else .03; box('lant', *D(x, y), .22, .22, z, z + .5, 0, shine, A, px=False); point(*D(x, y), z + .62, 14, 'lamps', GOLD, .1)
-sc['view'] = json.dumps(dict(height=62, ppm=1920 / 75.5, cx=8.0, cy=.45, width=1920, h=1080)); bpy.ops.wm.save_as_mainfile(filepath=W + 'deck-scene.blend'); print('saved; lights', len(coll('lamps').objects), 'objects', len(bpy.data.objects))
+def edge(x, y, r, closed=True):
+    """how far points are from a line"""
+    r = np.asarray(r, float); a, b = (r, np.roll(r, -1, 0)) if closed else (r[:-1], r[1:]); d = np.full(np.shape(x), 1e9)
+    for p, q in zip(a, b): v = q - p; t = np.clip(((x - p[0]) * v[0] + (y - p[1]) * v[1]) / max(v @ v, 1e-12), 0, 1); d = np.minimum(d, np.hypot(x - p[0] - t * v[0], y - p[1] - t * v[1]))
+    return d
+def lay(shapes, z, m, name='lay'): return [flat(name, [[MP(p) for p in o]] + [[MP(p) for p in h] for h in hs], z, m, F) for o, hs in shapes]
+def rise(name, shapes, z0, z1, m=side, top=out, c=Sx): [extrude(name, o, hs, z0, z1, m, top, c, MP) for o, hs in shapes]
+def sheet(shapes, zf, m, name='sheet', step=5):
+    """a floor that is not level: small squares over the shape, every corner at its own height"""
+    for o, hs in shapes:
+        q = np.asarray(o); x0, y0 = q.min(0) - 2; x1, y1 = q.max(0) + 2; X, Y = np.meshgrid(np.arange(x0, x1 + step, step), np.arange(y0, y1 + step, step)); C = within(X[:-1, :-1] + step / 2, Y[:-1, :-1] + step / 2, o) | (edge(X[:-1, :-1] + step / 2, Y[:-1, :-1] + step / 2, o) < step * .5); Z = zf(X, Y); w = X.shape[1]; i = np.argwhere(C); a = i[:, 0] * w + i[:, 1]; V = np.stack([X * K.SX - K.OX, K.OY - Y * K.SY, Z], -1).reshape(-1, 3); mesh_obj(name, V.tolist(), np.stack([a + w, a + w + 1, a + 1, a], 1).tolist(), m, F, smooth=True)
+def skirt(line, z0, z1, m=side, closed=False):
+    """an upright wall along a line; z1 may be a height for every point"""
+    q = [MP(p) for p in line] + ([MP(line[0])] if closed else []); z = z1 if hasattr(z1, '__len__') else [z1] * len(q); V = [v for p, h in zip(q, z) for v in ((*p, z0), (*p, h))]; mesh_obj('skirt', V, [(i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1) for i in range(len(q) - 1)], m, Sx)
+def band(line, a, b):
+    """the strip beside a line from a to b pixels off it"""
+    n = len(line); l = []; r = []
+    for i, (x, y) in enumerate(line): p, q = line[max(i - 1, 0)], line[min(i + 1, n - 1)]; dx, dy = q[0] - p[0], q[1] - p[1]; k = math.hypot(dx, dy) or 1; l.append((x - dy / k * a, y + dx / k * a)); r.append((x - dy / k * b, y + dx / k * b))
+    return l + r[::-1]
+def bar(x0, y0, x1, y1, z0, z1, m, c=Sx, name='bar', bevel=0): (a, b), (p, q) = M(x0, y0), M(x1, y1); return box(name, (a + p) / 2, (b + q) / 2, abs(p - a), abs(q - b), z0, z1, 0, m, c, px=False, bevel=bevel)
+def pane(line, z0, z1, top=bronze, r=.022, post=0):
+    """a glass rail with its hand rail"""
+    q = [MP(p) for p in line]; V = [(*p, z) for p in q for z in (z0, z1)]; mesh_obj('rail', V, [(i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1) for i in range(len(q) - 1)], glass, Sx); tube('top', [(*p, z1 + .01) for p in q], r, top, Sx, smooth=False)
+# --- the ground, level by level
+Z = J['floors']; LAWN, LOW = -.42, -1.2; lay(Z['deck'], 0, out); lay(Z['inside'], .012, ins); lay(Z['lawn'], LAWN, lawnm); lay(Z['tread1'], LAWN + .135, lawnm); lay(Z['tread2'], LAWN + .275, lawnm); rise('edge', Z['edge1'], LAWN - .1, LAWN + .14); rise('edge', Z['edge2'], LAWN - .1, LAWN + .28)
+dk = [s[0] for s in Z['deck']]; lw = Z['lawn'][0][0]
+def slope(X, Y): a = np.where(within(X, Y, lw), 0, edge(X, Y, lw)); b = np.min([np.where(within(X, Y, r), 0, edge(X, Y, r)) for r in dk], 0); return LAWN * b / np.maximum(a + b, 1e-6)
+sheet(Z['slope'], slope, out)
+RL = np.array([(2889, 1611), (2889, 1828), (3280, 1828), (3280, 1705), (3565, 1705)], float); RT = np.cumsum([0, *np.hypot(*np.diff(RL, axis=0).T)])
+def ramp(X, Y):
+    """the ramp's height: down 1.2 m along its middle line"""
+    X, Y = np.asarray(X, float), np.asarray(Y, float); best = np.full(X.shape, 1e9); s = np.zeros(X.shape)
+    for i in range(4): v = RL[i + 1] - RL[i]; t = np.clip(((X - RL[i][0]) * v[0] + (Y - RL[i][1]) * v[1]) / (v @ v), 0, 1); d = np.hypot(X - RL[i][0] - t * v[0], Y - RL[i][1] - t * v[1]); s = np.where(d < best, RT[i] + t * np.hypot(*v), s); best = np.minimum(best, d)
+    return LOW * s / RT[-1]
+sheet(Z['ramp'], ramp, out); rp = [(2853, 1611), (2853, 1860), (3312, 1860), (3312, 1738), (3565, 1738)]; ri = [(2925, 1611), (2925, 1795), (3247, 1795), (3247, 1672), (3565, 1672)]; [skirt(q, LOW - .1, .02) for q in (rp, ri)]
+lay(Z['sundeck'], LOW, out); lay(Z['lower'], LOW + .004, out); skirt([(3398, 249), (3785, 249)], LOW, .06); skirt([(3567, 1757), (3806, 1757)], LOW, .06); skirt([(3570, 322), (3606, 345), (3628, 390), (3628, 1602), (3612, 1648), (3567, 1674)], LOW, -.02)
+for i in range(7): x = 3398 + i * 18.3; rise('stair', [[K.rect(x, 252, x + 18.3 + (3 if i < 6 else 0), 336), []]], LOW - .1, -.005 - i * .171)
+rise('parapet', [[band(K.RAIL_E, 3, 23), []]], LOW - .2, LOW + .42, side, raw); rise('parapet', [[band(K.RAIL_E, 23, 34), []]], LOW - .2, LOW + .12); pane(K.RAIL_E, LOW + .42, LOW + 1.35, bronze, .03)
+for k, h in (('cabana', .10), ('pavilion', .10)): rise(k, Z[k], -.1, h)
+rise('parapet', [[K.rect(838, 173, 2968, 184), []], [K.rect(3260, 173, 3688, 184), []], [K.rect(838, 1908, 3374, 1917), []]], -.2, 2.82); rise('parapet', [[K.rect(838, 184, 849, 394), []], [K.rect(838, 1696, 849, 1908), []]], -.2, 1.1); rise('foot', [[K.rect(849, 219.5, 2966, 226), []], [K.rect(3262, 219.5, 3682, 226), []], [K.rect(860, 1868, 3318, 1876), []]], -.2, .42)
+g0 = [(846, 401), (690, 401), *K.RAIL_W, (690, 1689), (846, 1689)]; pane(g0, -.4, .85, steel, .018); rise('parapet', [[band(K.RAIL_W, 0, 14), []]], -.9, -.12)
+# --- the bronze frame outside the front garden; it belongs to the storey below and comes into the films as that one leaves ('trellis')
+n0 = set(bpy.data.objects); extrude('trellis', K.PERGOLA, [], -1.75, -.85, bronze, out, Sx, MP); [extrude('trellis', K.rect(a, y - 18.5, b, y + 18.5), [], -1.6, -.92, bronze, out, Sx, MP) for y, a, b in K.CROSS]
+for o in set(bpy.data.objects) - n0: o['trellis'] = 1
+# --- the pool: water a hand below its rim, planters and marble islands in it
+lay([[K.POOL, []]], -.05, deepw); lay([[K.rect(2976, 350, 3181, 671), []], [K.rect(2976, 1456, 3195, 1609), []]], -.049, shallow); lay([[q, []] for q in (K.rect(3180, 990, 3299, 1113), K.rect(3245, 1455, 3297, 1575), K.rect(2977, 1457, 3040, 1502))], -.048, stepw); skirt(K.POOL, -.4, 0, side, True)
+for k, p in K.FLOORS:
+    if k == 'platform': big = p[0][0] > 3200 and p[0][1] < 1500; rise('raft', [[p, []]], -.3, .12 if big else .012)
+tube('handrail', [(*M(3295, 1475), .0), (*M(3295, 1475), .75), (*M(3295, 1575), .75), (*M(3295, 1575), .0)], .02, steel, Sx, smooth=False)
+# --- beds: soil, kerb
+BASE = {'south-east': LOW, 'rail grass': LAWN, 'big tree': -.16, 'south-west': -.2, 'oval': -.06}; BED = {n: (p, h, t, l, s) for n, p, h, t, l, s in K.BEDS}
+for n, (p, h, *_) in BED.items():
+    z = BASE.get(n, 0); lay(J['soil'][n], z + h - .06, soil, 'soil'); rise('kerb', J['kerbs'][n], z - .3, z + h)
+    if n in ('middle', 'pool head', 'pool south', 'pool west', 'cabana left', 'entrance north', 'entrance south'): skirt(p, -.3, h, side, True)
+for ln, w in K.RIMS: rise('rim', [[band(ln, -w / 2, w / 2), []]], 0, .5)
+for v in K.VINES: rise('ring', [[v, []]], -.1, .9)
+# --- the building: every white wall of the plan, its glass, cut at 2.6 m
+bl = np.asarray(K.BUILDING)
+def window(o, hs):
+    q = np.asarray(o); a = abs((q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]).sum()) / 2; l = np.hypot(*(q - np.roll(q, -1, 0)).T).sum() / 2; return a / max(l, 1) < 11 and edge(q[:, 0], q[:, 1], bl).max() < 14 and a < 1400
+WIN = [w for w in WA['walls'] if window(*w)]; print('windows among the walls', len(WIN)); WA['panes'] += WIN
+for o, hs in [w for w in WA['walls'] if w not in WIN]:          # dark layered stone where a wall faces the garden, plaster inside
+    n0 = set(bpy.data.objects); extrude('wall', o, hs, 0, CUT, plaster, cap, Sx, MP); w = next(q for q in set(bpy.data.objects) - n0 if q.type == 'MESH'); me = w.data; me.materials.append(clad); c = np.array([(me.vertices[f.vertices[0]].co + me.vertices[f.vertices[1]].co) / 2 for f in me.polygons]); x, y = (c[:, 0] + K.OX) / K.SX, (K.OY - c[:, 1]) / K.SY; me.polygons.foreach_set('material_index', ((edge(x, y, bl) < 7) | ~within(x, y, bl)).astype(np.int32)); me.update()
+for o, hs in WA['panes']: extrude('bar', o, hs, .02, CUT - .08, glass, glass, Sx, MP); extrude('fin', o, hs, CUT - .08, CUT, frame, cap, Sx, MP)
+def front(a, b):
+    """clear glass along the front of the building where the plan has no wall"""
+    q = MP(a), MP(b); mesh_obj('bar', [(*q[0], .02), (*q[1], .02), (*q[1], CUT - .02), (*q[0], CUT - .02)], [(0, 1, 2, 3)], glass, Sx)
+for a, b in (((905, 481), (1268, 481)), ((1362, 481), (1594, 481)), ((1845, 493), (2090, 493)), ((2170, 480), (2540, 480)), ((900, 646), (900, 876)), ((900, 996), (900, 1108)), ((900, 1226), (900, 1458)), ((905, 1624), (1272, 1624)), ((1350, 1686), (1598, 1686)), ((2235, 1674), (2545, 1674)), ((2544, 652), (2544, 812)), ((2544, 934), (2544, 1150)), ((2544, 1292), (2544, 1504)), ((1645, 650), (1795, 650)), ((1645, 1566), (1795, 1566))): front(a, b)
+# --- furniture: a piece is modelled once, facing right, joined, and then set down many times
+def made(name, fn):
+    c = coll('make'); fn(); q = list(c.objects); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in q]; bpy.context.view_layer.objects.active = q[0]; bpy.ops.object.convert(target='MESH'); q = list(c.objects); [o.select_set(True) for o in q]; bpy.context.view_layer.objects.active = q[0]; bpy.ops.object.join(); o = c.objects[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); me = o.data; me.name = name; bpy.data.objects.remove(o); bpy.data.collections.remove(c); return me
+def put(me, x, y, a=0, z=0.0, s=.96): o = bpy.data.objects.new(me.name, me); o.location = (*M(x, y), z); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s); return link(o, A)
+T = 'make'; pil = lambda x, y, w, d, h, a, z, m=cream: pillow('p', x, y, w, d, h, a, z, m, T, px=False); sof = lambda pts, z0, z1, r, m, smooth=False: soft('s', pts, z0, z1, r, m, T, smooth=smooth, px=False); rec = lambda x0, y0, x1, y1, r=.05: rrect(x0, y0, x1, y1, r, 4); tb = lambda pts, r, m, smooth=True: tube('t', pts, r, m, T, smooth=smooth)
+def rope_chair():          # wood tray, white cushions, an arm loop of rope on either side
+    sof(rec(-.42, -.36, .42, .36, .06), .12, .22, .03, teak); pil(.05, 0, .74, .66, .22, 0, .32, snow); pil(-.30, 0, .24, .64, .34, 0, .52, snow)
+    for s in (1, -1): tb([(.40, .37 * s, .22), (.40, .39 * s, .46), (.30, .40 * s, .54), (-.25, .40 * s, .56), (-.38, .375 * s, .52), (-.40, .34 * s, .22)], .022, rope); sof([(.36, .372 * s), (.36, .392 * s), (-.36, .392 * s), (-.36, .372 * s)][::s], .24, .50, .008, weave)
+    tb([(-.42, .34, .54), (-.45, 0, .56), (-.42, -.34, .54)], .020, rope)
+def small_chair():
+    sof(rec(-.36, -.31, .38, .31, .07), .24, .42, .05, grey); sof(rec(-.41, -.30, -.24, .30, .06), .34, .70, .05, grey); [box('b', .0, .345 * s, .72, .045, .48, .52, 0, pinew, T, px=False, bevel=.012) for s in (1, -1)]; [box('b', x, .345 * s, .045, .045, 0, .50, 0, pinew, T, px=False) for s in (1, -1) for x in (-.32, .32)]
+def daybed():
+    r = 51 * PX; sof(polar(0, 0, r, 44), .06, .26, .05, weave, True); sof(polar(.02, 0, r * .95, 44), .24, .42, .07, snow, True); tb([(r * .955 * math.cos(math.radians(q)), r * .955 * math.sin(math.radians(q)), .40 + .16 * math.sin(math.radians((q - 100) * 180 / 160))) for q in range(100, 261, 16)], .035, rope)
+    for i, q in enumerate((112, 134, 157, 180, 203, 226, 248)): pil(r * .76 * math.cos(math.radians(q)), r * .76 * math.sin(math.radians(q)), .26, .42, .36, q + (6 if i % 2 else -6), .56, (cream, snow)[i % 2])
+    for q in (140, 172, 208): pil(r * .52 * math.cos(math.radians(q)), r * .52 * math.sin(math.radians(q)), .26, .40, .30, q + 14 - (q % 5) * 6, .52, cream)
+def lounger():          # head to the left
+    box('b', 0, 0, 2.06, .73, .16, .23, 0, pinew, T, px=False, bevel=.02); sof(rec(-.34, -.345, 1.02, .345, .05), .23, .36, .05, snow); v = [(-1.01, -.345, .34), (-.36, -.345, .25), (-.36, .345, .25), (-1.01, .345, .34)]; o = mesh_obj('m', [(a, b, q) for a, b, q in v] + [(a, b, q + .11) for a, b, q in v], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], snow, T); b = o.modifiers.new('b', 'BEVEL'); b.width = .035; b.segments = 3; [box('b', x, y, .06, .06, 0, .18, 0, pinew, T, px=False) for x in (-.9, .9) for y in (-.3, .3)]
+def double():          # two wide on the sun deck, heads and cushions to the right
+    box('b', 0, 0, 1.70, 1.46, .10, .22, 0, teak, T, px=False, bevel=.02); [sof(rec(-.86, y - .366, .82, y + .366, .05), .21, .38, .05, snow) for y in (-.368, .368)]
+    for s in (1, -1): tb([(.02, .75 * s, .28), (.08, .755 * s, .50), (.60, .755 * s, .54), (.84, .70 * s, .52), (.86, .60 * s, .30)], .022, rope); sof([(.06, .742 * s), (.06, .762 * s), (.82, .762 * s), (.82, .742 * s)][::s], .24, .50, .008, weave)
+    tb([(.86, .62, .54), (.88, 0, .56), (.86, -.62, .54)], .022, rope); [pil(x, y, w, d, .34, a, z, m) for x, y, w, d, a, z, m in ((.66, .40, .32, .62, 4, .54, cream), (.66, -.30, .32, .62, -5, .54, cream), (.42, .30, .30, .50, 14, .52, grey), (.40, -.10, .30, .46, -18, .51, snow), (.36, -.48, .28, .42, 10, .50, grey))]
+def round_table(r, h, m): return lambda: (sof(polar(0, 0, r, 40), h - .045, h, .012, m, True), sof(polar(0, 0, r * .55, 20), 0, h - .045, .01, bronze, True))
+def tub(shell, seat, r=.50):          # a round armchair, open to the right
+    def f():
+        ring = [(r * .98 * math.cos(math.radians(q)), r * .92 * math.sin(math.radians(q))) for q in range(48, 313, 12)] + [(r * .70 * math.cos(math.radians(q)), r * .64 * math.sin(math.radians(q))) for q in range(312, 47, -12)]
+        sof(ring, .10, .66, .06, shell); sof(polar(.03, 0, r * .74, 28), .10, .42, .07, shell, True); pil(-.10, .0, .28, .50, .32, 8, .54, seat)
+    return f
+def armchair(m, r=.36): return lambda: (sof([(r * math.cos(math.radians(q)), r * math.sin(math.radians(q))) for q in range(40, 321, 14)] + [(r * .66 * math.cos(math.radians(q)), r * .66 * math.sin(math.radians(q))) for q in range(320, 39, -14)], .08, .64, .05, m), sof(polar(.03, 0, r * .78, 26), .08, .40, .06, m, True))
+ROPEC, SMALLC, DAY, LNG, DBL = made('rope-chair', rope_chair), made('small-chair', small_chair), made('daybed', daybed), made('lounger', lounger), made('double', double); OLV, WHT = made('table-o', round_table(25.7 * PX, .42, olive)), made('table-w', round_table(20.6 * PX, .44, white)); TUB, TUBG = made('tub', tub(shellm, sagec)), made('tub-g', armchair(shellg))
+for q in K.ROPE: z = .10 if q[1] < 230 else -.03 if q[0] < 800 else 0; put(ROPEC, q[0], q[1], q[2], z)
+for q in K.ROPE_E: put(ROPEC, *q, LOW)
+for q in K.SMALL: put(SMALLC, *q)
+for x, y in K.DOUBLES: put(DBL, x, y, 0, LOW)
+for x, y, r in K.DAYBEDS: put(DAY, x, y)
+for x0, y0, x1, y1 in K.LOUNGERS: put(LNG, (x0 + x1) / 2, (y0 + y1) / 2, 0, .12)
+for x, y, r in K.OLIVE: put(OLV, x, y, 0, .10 if y < 300 else 0)
+for x, y, r in K.WHITE: put(WHT, x, y, 0, -.03)
+for x, y, r in K.WHITE_E: put(WHT, x, y, 0, LOW)
+def facet(name, p, mid, k, z0, z1, m):
+    """a cut stone: the outline below, the same drawn together towards mid above, plain faces between"""
+    a = [M(*q) for q in p]; b = [M(mid[0] + (x - mid[0]) * k, mid[1] + (y - mid[1]) * (.80 if i % 2 else .62)) for i, (x, y) in enumerate(p)]; n = len(p); V = [(*q, z0) for q in a] + [(*q, z1 - .12 * (i % 3)) for i, q in enumerate(b)]; mesh_obj(name, V, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))], m, A)
+def relief(name, p, z0, z1, top, m=black, c=A): return extrude(name, p, [], z0, z1, m, top, c, MP)
+def sofa_l(x, y, sx, sy):
+    """an L sofa, its outer corner at x, y"""
+    q = lambda a, b: M(x + sx * a, y + sy * b); R = lambda x0, y0, x1, y1, z0, z1, r, m: soft('sofa', [q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1)], z0, z1, r, m, A, smooth=False, px=False); R(0, 0, 152, 50, .06, .28, .03, weave); R(0, 50, 45, 131, .06, .28, .03, weave)
+    for a, b in ((1.5, 50), (51, 99), (100, 143)): R(a, 1.5, b, 49, .28, .46, .06, cream)
+    for a, b in ((50.5, 90), (91, 130)): R(1.5, a, 44, b, .28, .46, .06, cream)
+    R(0, 0, 146, 3, .10, .52, .02, cream); R(0, 0, 3, 74, .10, .52, .02, cream); R(146.5, 0, 152, 47, .10, .50, .02, weave)
+    for a, b, w, d, t, z, m in ((14, 15, 27, 15, 45, .62, snow), (13, 36, 15, 25, 6, .60, grey), (14, 55, 14, 25, -8, .60, snow), (76, 13, 27, 15, 4, .60, snow), (99, 12, 28, 15, -4, .60, grey), (121, 13, 26, 15, 7, .60, snow), (109, 25, 24, 13, -10, .56, grey), (135, 20, 15, 26, 28, .60, snow)): u, v = q(a, b); pillow('cushion', u, v, w * PX * 1.12, d * PX * 1.12, .38, -t * sx * sy, z - .02, m, A, px=False)
+for q in K.SOFAS: sofa_l(*q)
+for q in K.STONES: relief('stone-table', K.rr(*q, 3), .06, .34, tops, pinew)
+for q in K.BENCHES: relief('bench', K.rr(q[0][0], q[0][1], q[2][0], q[2][1], 1.5), 0, .45, tops, side)
+for q in K.BLACK: soft('settle', [MP(p) for p in q], .04, .30, .03, black, A, smooth=False, px=False); soft('settle', [MP(p) for p in K.rr(q[0][0] + 2, q[0][1] + 1.5, q[2][0] - 2, q[2][1] - 1.5, 3)], .30, .46, .05, darkc, A, smooth=False, px=False)
+for x, y, r in K.TERRA: soft('terra', [MP(p) for p in K.circle(x, y, r)], .0, .42, .03, terra, A, px=False)
+for x, y, r in K.HEXES: relief('hex', K.circle(x, y, r, 6), .12, .50, hexm, hexm)
+for x0, y0, x1, y1 in K.MINT:
+    c = lambda a, b, u, v, z0, z1, r, m: soft('mint', [M(a, b), M(u, b), M(u, v), M(a, v)], z0, z1, r, m, A, smooth=False, px=False); c(x0, y0, x1, y1, .12, .30, .03, pinew); c(x0 + 1.5, y0 + 1.5, x1 - 1.5, y1 - 35, .30, .46, .05, mint); c(x0 + 1.5, y1 - 34, x1 - 1.5, y1 - 1.5, .32, .58, .06, mint)
+for i, q in enumerate(K.MATS): relief('mat', q, .012, .03, tops, black)
+for x, y, r in K.WICKER: relief('pouf', K.circle(x, y, r, 28), .012, .38, tops, weave)
+for q in K.REFORMERS: relief('reformer', q, .06, .40, raw)
+for q in K.TREADMILLS: (x0, y0), (x1, y1) = q[0], q[2]; relief('mill', q, .02, .22, raw); relief('mill', K.rr(x0, y0 + 2, x0 + 24, y1 - 2, 4), .2, .85, raw)
+HIGH = dict(seat=.45, press=.5, bike=.45, stepper=.55, rack=.35, bench=.36, weights=.25, bar=1.2, stand=.7)
+for k, ps in J['machines']: [relief('gym', p, .02, HIGH[k], raw) for p in ps]
+relief('ramplet', K.RAMPLET, -.2, .30, tops, teak); facet('sculpture', K.SCULPT, (2866, 1056), .42, .24, 1.05, sculpt)
+for q in K.SINKS: relief('sink', q, 0, .82, raw, side)
+ag = paint('d-agility', '#d8cba6', .5); g = K.AGILITY; [soft('ag', [MP(p) for p in K.circle(*q, 20)], 0, .5, .03, terra if i < 2 else ag, A, px=False) for i, q in enumerate(g['posts'] + g['balls'])]; [tube('ag', [(*M(*a), .42), (*M(*b), .42)], w * PX / 2, ag, A, smooth=False) for a, b, w in g['beams']]; [soft('ag', [MP(p) for p in K.circle(x, y, 7, 18)], 0, .34, .02, ag, A, px=False) for x, y in g['stubs']]
+for x, y in K.BOLLARD: bar(x - 10, y - 10, x + 10, y + 10, 0, .55, white, A, 'cube', .02)
+for q in K.LANTERNS: (x0, y0), (x1, y1) = q[0], q[2]; z = LOW if x0 > 3500 else 0; bar(x0, y0, x1, y1, z, z + .46, black, A, 'lant', .01); bar(x0 + 4, y0 + 4, x1 - 4, y1 - 4, z + .46, z + .47, shine, A, 'lant')
+# the juice bar: two round lounges on their rugs, the island, the stone counter along the wall, two tables for four
+B = K.BAR; mp = lambda p: [MP(q) for q in p]
+for s, b in (('sofa1', 'back1'), ('sofa2', 'back2')): soft('lounge', mp(B[s]), .06, .42, .07, sage, A, px=False); soft('lounge', mp(B[b]), .06, .72, .07, sage, A, smooth=False, px=False)
+for x, y, a, m in ((153, 372, 0, sagec), (160, 318, 5, sage), (154, 262, -8, sagec), (176, 206, -40, sage), (232, 186, -84, sagec), (290, 182, -90, sage), (346, 186, -96, sagec), (402, 194, -104, sage), (161, 1010, 0, sage), (165, 1068, 4, sagec), (170, 1130, 12, sage), (212, 1190, 58, sagec), (272, 1204, 84, sage), (340, 1206, 90, sagec), (412, 1206, 92, sage), (484, 1206, 88, sagec), (556, 1204, 94, sage), (616, 1168, 160, sagec)): u, v = K.J((x, y))[0]; du = 9 if a in (0, 5, -8, 4, 12) else 0; pillow('cushion', *M(u + du * .6 + (5 if a in (160, 58) else 0), v + (4 if a < -30 else -4 if a > 50 else 0)), .30, .50, .38, a, .56, m, A, px=False)
+for k, h in (('table1', .36), ('table2', .36), ('table3', .33)): soft('mtable', mp(B[k]), .05, h - .03, .03, wood2, A, px=False); relief('mtable', B[k], h - .03, h, tops, side)
+relief('island', B['island'], .012, .90, white, white); relief('island', B['slab'], .88, .93, tops, side); relief('backbar', B['backbar'], .012, .95, tops, side)
+for x, y in ((2336.5, 1433), (2336.5, 1450)):
+    c = M(x, y); soft('bowl', polar(*c, .15, 24), .93, .97, .015, wood2, A, px=False)
+    for i in range(7): t_ = i * 1.05; q = (c[0] + .085 * math.cos(t_) * (i > 0), c[1] + .085 * math.sin(t_) * (i > 0)); soft('fruit', polar(*q, .044, 14), .965, 1.045, .038, paint('d-fruit%d' % (i % 3), ('#e0a030', '#d9762c', '#e2c24a')[i % 3], .5), A, px=False)
+for x, y, a in B['seats']: put(TUB, x, y, a)
+for x, y, a in B['tubs']: put(TUBG, x, y, a)
+for x, y, r in B['rounds']: relief('round', K.circle(x, y, r), .70, .74, tops, bronze); soft('leg', mp(K.circle(x, y, 5)), 0, .70, .01, bronze, A, px=False)
+for x, y, r in B['small']: soft('stool', mp(K.circle(x, y, r)), .02, .46, .02, wood2, A, px=False)
+for a, b, c, d in B['lamps']: soft('lampfoot', mp(K.circle(c, d, 11)), .012, .05, .01, black, A, px=False); tube('lamparm', [(*M(c, d), .05), (*M(c + (a - c) * .1, d + (b - d) * .1), 1.5), (*M(c + (a - c) * .5, d + (b - d) * .5), 1.95), (*M(a, b), 1.75)], .014, black, A); soft('lampshade', mp(K.circle(a, b, 13)), 1.58, 1.76, .05, glow(paint('d-shade', '#e9e6de', .8), (1, .74, .46), 2.2), A, px=False)
+# posts, slats and rails
+for x, y in ((2979, 1651), (3186, 1651), (2979, 1713), (3186, 1713)): bar(x - 1.8, y - 1.8, x + 1.8, y + 1.8, .1, 1.05, white)          # the cabana's posts, cut like the walls: whole ones would lean across it
+for x, y in ((3005, 187), (3222, 187), (3005, 267), (3222, 267)): bar(x - 2, y - 2, x + 2, y + 2, .1, 2.3, bronze)
+for i in range(54): bar(3002 + i * 4.1, 184.5, 3004 + i * 4.1, 188.5, .1, 2.3, bronze, Sx, 'slat')
+for ln in (((2852, 1599), (2852, 1860.5), (3311, 1860.5), (3311, 1740), (3567, 1740)), ((2922, 1599), (2922, 1791), (3242, 1791), (3242, 1671), (3565, 1671))):
+    q = []
+    for a, b in zip(ln, ln[1:]): n = max(1, round(math.dist(a, b) / 55)); q += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+    q.append(ln[-1]); z = ramp([p[0] for p in q], [p[1] for p in q]); tube('handrail', [(*MP(p), h + .92) for p, h in zip(q, z)], .032, wood2, Sx, smooth=False); [bar(p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1, h - .1, h + .9, wood2, Sx, 'post') for p, h in zip(q, z)]
+tube('handrail', [(*M(3398, 338), .9), (*M(3526, 338), -.3)], .02, steel, Sx, smooth=False)
+exec(open(os.path.dirname(os.path.abspath(__file__)) + '/15-deck-planting.py', encoding='utf8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__)) + '/15-deck-lamps.py', encoding='utf8').read())
+sc['view'] = json.dumps(dict(height=62, ppm=1920 / 77.5, cx=6.2, cy=.5, width=1920, h=1080)); bpy.ops.wm.save_as_mainfile(filepath=W + 'deck-scene.blend'); print('saved; lights', len(coll('lamps').objects), 'objects', len(bpy.data.objects), 'leaves', TOTAL)

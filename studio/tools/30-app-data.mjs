@@ -14,7 +14,7 @@ const panoNav = read('panoNav.json'), gfNav = read('gfNav.json'), gfPlan = read(
 // pixels per metre at the floor for a picture 1920 wide, and the point straight below it.
 const VIEW = {
   ground: { height: 62, ppm: 30, cx: -6.4, cy: 0.2 },
-  deck: { height: 62, ppm: 1920 / 75.5, cx: 8.0, cy: 0.45 },
+  deck: { height: 62, ppm: 1920 / 77.5, cx: 6.2, cy: 0.5 },
   villa: { height: 62, ppm: 35, cx: 0, cy: 0 }
 };
 // metres on the floor (x right, y up the plan) to a point of the 1920 x 1080 picture; dots float a metre up
@@ -107,14 +107,12 @@ function places(floor, list, cam, file, thumb, bare) {
   });
 }
 const out = {
-  // the top of the plans lies 24.5 degrees clockwise from true north (mapframe.json, the tower on the city map)
-  north: 24.46,
   views: VIEW,
   ground: places('ground', GROUND, groundCam, (n) => `gf${n}-d`, (_, n) => `gf${n}.jpg`),
   deck: places('deck', DECK, deckCam, (n) => `dk${n}-d`, (_, n) => `dk${n}.jpg`),
   villa: places('villa', VILLA, villaCam, (n) => `c${n}-d`, (id) => `${id}.jpg`, (n) => (n === 1 ? '' : `c${n}-b`)),
   // the rooms inside the amenity deck: named on the plan, their 360s still to come
-  deckRooms: [['Yoga', 255, 150], ['Pilates', 660, 215], ['Changing rooms', 1160, 190], ['Fitness gym', 250, 960], ['Lifts', 1145, 618], ['Administration', 1160, 990], ['Juice bar', 1560, 1000], ['Feature stair', 305, 425]]
+  deckRooms: [['Yoga', 290, 150], ['Pilates', 660, 215], ['Changing rooms', 1160, 190], ['Fitness gym', 250, 960], ['Lifts', 1145, 618], ['Administration', 1160, 990], ['Juice bar', 1560, 1000], ['Feature stair', 262, 425]]
     .map(([name, u, v]) => { const px = 440 + u / 1.4484, py = 210 + v / 1.4484; return { name, at: at('deck', (px - 1066) / 35.2, (648 - py) / 35.2) }; })
 };
 fs.writeFileSync(path.join(ROOT, 'src/data/places.json'), JSON.stringify(out, null, 1));
