@@ -11,12 +11,13 @@ for (const [w, h] of [[390, 844], [844, 390]]) {
   const say = async (n) => console.log(n.padEnd(26), await st());
   const tap = async (sel, k = 0) => { const q = await p.evaluate((s, k) => { const e = document.querySelectorAll(s)[k]; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel, k); if (!q) { console.log('   nothing at', sel); return; } await p.touchscreen.tap(...q); };
   console.log(`--- ${w} x ${h}`); await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.querySelector('.app') && !document.querySelector('.boot'), { timeout: 40000 }); await wait(300); await say('opened');
-  await tap('.phone-tower button', 1); await wait(400); await say('deck picked'); await tap('.phone-tower .cream'); await wait(150); await still(); await wait(500); await say('open it');
+  await tap('.lift [data-to=deck]'); await wait(400); await say('deck picked'); await tap('.phone-tower .cream'); await wait(150); await still(); await wait(500); await say('open it');
   await tap('.dot', 2); await wait(1600); await say('dot 03'); await tap('.room-tools button:last-child'); await wait(700); await say('closed');
-  await tap('.nav button', 3); await wait(150); await still(); await wait(500); await say('villa in the bar');
+  await tap('.nav [data-to=villa]'); await wait(150); await still(); await wait(500); await say('villa in the bar');
   await tap('.picker-head'); await wait(500); await say('list open'); await tap('.rooms button:not(.storey button)', 4); await wait(1600); await say('place in the list'); await p.goBack(); await wait(700); await say('back');
-  await tap('.nav button', 2); await wait(150); await still(); await wait(500); await say('deck in the bar'); await tap('.dot', 2); await wait(1600); await tap('.map-plan'); await wait(600); await tap('.map .spot:not(.part)', 5); await wait(1800); await say('a place on the plan'); await tap('.room-tools button:last-child'); await wait(700);
-  await tap('.nav button', 1); await wait(150); await still(); await wait(500); await say('ground in the bar'); await tap('.nav button', 0); await wait(150); await still(); await wait(500); await say('tower in the bar');
+  await tap('.nav [data-to=deck]'); await wait(150); await still(); await wait(500); await say('deck in the bar'); await tap('.dot', 2); await wait(1600); await tap('.map-plan'); await wait(600); await tap('.map .spot:not(.part)', 5); await wait(1800); await say('a place on the plan'); await tap('.room-tools button:last-child'); await wait(700);
+  for (const f of ['spa', 'rooms', 'lounge', 'ground', 'tower']) { await tap(`.nav [data-to=${f}]`); await wait(150); await still(); await wait(500); await say(f + ' in the bar'); if ((await p.evaluate(() => location.hash)) !== (f === 'tower' ? '' : '#' + f)) console.log('FAILED: ' + f); }
+  for (const f of ['spa', 'lounge']) { await tap(`.lift [data-to=${f}]`); await wait(400); await tap('.phone-tower .cream'); await wait(150); await still(); await wait(400); await say(f + ' from the tower'); if ((await p.evaluate(() => location.hash)) !== '#' + f) console.log('FAILED: ' + f); await tap('.nav [data-to=tower]'); await wait(150); await still(); await wait(500); }
   console.log(log.length ? [...new Set(log)].join('\n') : 'no errors'); await p.close();
 }
 await b.close();

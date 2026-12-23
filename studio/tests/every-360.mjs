@@ -1,4 +1,4 @@
-// node every-360.mjs <out folder> <villa|deck|ground> <from> <to> [address] : every view of the places from..to, one picture each
+// node every-360.mjs <out folder> <villa|deck|spa|rooms|lounge|ground> <from> <to> [address] : every view of the places from..to, one picture each
 import puppeteer from 'puppeteer-core'; import fs from 'fs';
 const [,, out, floor, from, to, url = 'http://localhost:4173/'] = process.argv;
 const D = JSON.parse(fs.readFileSync(new URL('../../src/data/places.json', import.meta.url), 'utf8'))[floor].slice(+from, +to);

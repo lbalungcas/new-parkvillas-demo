@@ -1,4 +1,4 @@
-// node visit-computer.mjs [address] : a visit with the mouse at 1440 x 900: the tower, a villa, a 360, the addresses, quick clicks, the deck and the plan in its 360s
+// node visit-computer.mjs [address] : a visit with the mouse at 1440 x 900: the tower, a villa, a 360, the addresses, quick clicks, every floor from its name beside the tower, the deck and the plan in its 360s
 import puppeteer from 'puppeteer-core';
 const url = process.argv[2] || 'http://localhost:4173/';
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'] });
@@ -17,10 +17,13 @@ await p.goBack(); await wait(150); await still(); await wait(200); await say('ba
 await p.goForward(); await wait(150); await still(); await wait(200); await say('forward (villa again)');
 await p.evaluate(() => { location.hash = '#ground/arrival'; }); await wait(300); await still(); await wait(1500); await say('address #ground/arrival');
 await p.keyboard.press('Escape'); await wait(500); await say('Escape closes it');
-for (const n of [4, 2, 3, 4, 1]) { p.click(`.nav button:nth-child(${n})`).catch(() => {}); await wait(60); } await wait(200); await still(); await wait(400); await say('five quick clicks in the bar');
+for (const n of ['villa', 'ground', 'deck', 'villa', 'tower']) { await p.click(`.nav [data-to=${n}]`); await wait(60); } await wait(200); await still(); await wait(400); await say('five quick clicks in the bar'); if (await p.evaluate(() => location.hash)) console.log('FAILED: the last click was "Tower"');
 await still(); await wait(1500); await say('at the tower');
+const DOTS = { deck: 16, spa: 8, rooms: 3, lounge: 6, ground: 9 };
+for (const f in DOTS) { await p.click(`.zones [data-to=${f}]`); await wait(150); await still(); await wait(300); await say(f + ' by its name'); if (!(await p.evaluate((f, n) => location.hash === '#' + f && document.querySelectorAll('.dot').length === n, f, DOTS[f]))) console.log('FAILED: ' + f); await p.click('.nav [data-to=tower]'); await wait(150); await still(); await wait(1500); }
+{ const [x, y] = await p.evaluate(() => { const r = document.querySelector('.zones span.low').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.mouse.click(x, y); await wait(500); if (!(await p.evaluate(() => !location.hash && !document.querySelector('.app').classList.contains('moving')))) console.log('FAILED: the mezzanine opened'); await say('the mezzanine stays closed'); await p.mouse.move(1300, 300); await wait(400); }
 await p.evaluate(() => { document.activeElement?.blur?.(); }); for (let i = 0; i < 6; i++) { await p.keyboard.press('ArrowDown'); await wait(40); } await say('6x arrow down'); console.log('   card:', await p.evaluate(() => document.querySelector('.floor-card')?.innerText.replace(/\n/g, ' / ')));
 await p.keyboard.press('Enter'); await wait(200); await p.setViewport({ width: 1180, height: 820 }); await still(); await wait(500); await say('Enter, resized on the way');
 await p.setViewport({ width: 700, height: 1000 }); await wait(700); await say('made narrow'); await p.setViewport({ width: 1440, height: 900 }); await wait(500); await say('wide again');
-await p.click('.nav button:nth-child(3)'); await wait(100); await still(); await wait(500); await say('deck'); await p.click('.dot:nth-of-type(3)'); await wait(1500); await p.click('.map-plan'); await wait(600); await p.click('.map .spot:not(.part)'); await wait(1800); await say('another place, from the large plan'); await p.click('.room-tools button:last-child'); await wait(500); await say('closed with X');
+await p.click('.nav [data-to=deck]'); await wait(100); await still(); await wait(500); await say('deck'); await p.click('.dot:nth-of-type(3)'); await wait(1500); await p.click('.map-plan'); await wait(600); await p.click('.map .spot:not(.part)'); await wait(1800); await say('another place, from the large plan'); await p.click('.room-tools button:last-child'); await wait(500); await say('closed with X');
 console.log(log.length ? [...new Set(log)].join('\n') : 'no errors'); await b.close();
