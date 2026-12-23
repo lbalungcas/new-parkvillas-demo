@@ -100,7 +100,7 @@ src/pano      the 360 viewer
 src/data      floors, places, tower storeys, list of films
 public/media  the pictures and films the site shows
 studio/tools  the scripts that made them (Blender 5.2, Python 3.10, ffmpeg)
-studio/tests  visits by script: computer, phone, tablet, keyboard, the opening, the ways back to the tower, the plan in the 360s, coming back from another tab, Safari's engine, every 360, smoothness (node studio/tests/all.mjs)
+studio/tests  visits by script: computer, phone, tablet, keyboard, the opening, the ways back to the tower, every way between two floors, the plan in the 360s, coming back from another tab, Safari's engine, every 360, smoothness (node studio/tests/all.mjs)
 studio/source the tower picture in the evening, two versions
 ```
 

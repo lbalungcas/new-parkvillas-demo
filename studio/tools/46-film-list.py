@@ -14,6 +14,7 @@ def put(q):
 for f in sorted(os.listdir(SRC)):
     if not f.endswith('.mp4') or f.endswith('-s.mp4') or not os.path.exists(SRC + f[:-4] + '-s.mp4'): continue
     k = f[:-4]; move, when, asp = k.rsplit('-', 2); a, b = move.split('-')
+    if not all(b'moov' in open(SRC + q, 'rb').read(1 << 16) for q in (f, k + '-s.mp4')): print('still being made, left out:', k); continue        # (its head is written last)
     if a == 'enter' and when == 'day': continue        # the tower stands in the evening: nobody comes from it by day
     for q in (f, k + '-s.mp4'):
         put(q); size += os.path.getsize(DST + q)

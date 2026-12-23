@@ -42,7 +42,9 @@ export function filmStart(floor: FloorId, level: number, hour: number, turned: b
   return { name: 'villa' + best, level: +best || 38 };
 }
 
-const files = new Map<string, Promise<string>>();
+// (kept as they came; each element that shows one has an address of its own for it, good until the element is let go. So a film that is
+// forgotten here, as the one not used for longest, can still be shown by an element that was got ready for it long before)
+const files = new Map<string, Promise<Blob>>();
 // over a slow line, or on a phone with little memory, the small copy (720 lines instead of 1080)
 const WEAK = SMALL_DEVICE && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4;
 const address = (k: string) => media(`film/${k}${WEAK || net() !== 'fast' ? '-s' : ''}.mp4`);
@@ -50,15 +52,16 @@ function file(k: string, low = false) {
   let p = files.get(k);
   if (p) { files.delete(k); files.set(k, p); }   // most recently used last
   else {
-    p = grab(address(k), 'video', low).then((b) => URL.createObjectURL(b));
+    p = grab(address(k), 'video', low);
     files.set(k, p); p.catch(() => files.delete(k));
-    while (files.size > (SMALL_DEVICE ? 12 : 20)) { const [o, q] = files.entries().next().value!; files.delete(o); q.then((u) => URL.revokeObjectURL(u), () => {}); }
+    while (files.size > (SMALL_DEVICE ? 12 : 20)) files.delete(files.keys().next().value!);
   }
   return p;
 }
 // elements loaded up to their first picture before they are asked for (two at most: phones have few video decoders)
 const ready = new Map<string, Promise<HTMLVideoElement>>();
-export function letGo(v: HTMLVideoElement) { v.pause(); v.removeAttribute('src'); v.load(); }
+const forget = (src: string) => { if (src.startsWith('blob:')) URL.revokeObjectURL(src); };
+export function letGo(v: HTMLVideoElement) { const src = v.src; v.pause(); v.removeAttribute('src'); v.load(); forget(src); }
 const first = (v: HTMLVideoElement, src: string) => new Promise<void>((res, rej) => {
   // some browsers (iPhones) load nothing until asked to play: a silent play, stopped at once, starts the loading.
   // The film is handed over only after that stop: it must not come once the film is really playing.
@@ -73,8 +76,8 @@ async function make(k: string): Promise<HTMLVideoElement> {
   const v = blank();
   try {
     if (!direct) {
-      const src = await file(k);
-      try { await first(v, src); return v; } catch (e) { if (!v.error) throw e; direct = true; }
+      const src = URL.createObjectURL(await file(k));
+      try { await first(v, src); return v; } catch (e) { if (!v.error) throw e; direct = true; forget(src); }
     }
     await first(v, address(k)); return v;
   } catch (e) { letGo(v); throw e; }
