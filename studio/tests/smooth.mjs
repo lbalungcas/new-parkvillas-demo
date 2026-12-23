@@ -1,5 +1,5 @@
 // node smooth.mjs [address] : goes through a visit in a real Chrome window and tells, step by step, how many of the
-// screen's pictures (60 a second on most) came in time, and the longest wait for one. About a minute; leave the window alone.
+// screen's pictures (60 a second on most) came in time, and the longest wait for one. A little over a minute; leave the window alone.
 //   SHOW=no       without a window (less like the real thing)      SIZE=1920x1080   the window's size
 //   PHONE=yes     a phone held upright, by touch, without a window (844x390 instead of yes: held sideways)
 //   PROFILE=dir   the browser's folder: kept, so that a second run is a second visit
@@ -50,9 +50,14 @@ await mark('into a 360'); await click('.dot', 0); await p.waitForSelector('.room
 await mark('360 panning'); await wait(2200);
 const v = await at('.room-view'), D = Math.min(420, v[2] * 0.36); await mark('360 dragged'); await hand.down(v[0], v[1]); await glide([[v[0], v[1]], [v[0] + D, v[1] + 40], [v[0] - D, v[1] - 40], [v[0] + D / 2, v[1]]], 3000); await hand.up(); await wait(700);
 await mark('next 360'); await click('.steps button', 1); await wait(2600);
+await mark('its plan made large'); await click('.map-plan'); await wait(1100);
+await mark('elsewhere from it'); await click('.map .spot:not(.part)', -1); await wait(2600);
 await mark('360 closed'); await click('.room-tools button', -1); await wait(700);
 await mark('ground to villa'); await nav(3); await still();
-await mark('back to the tower'); await nav(0); await still(500);
+await mark('back to the tower'); await nav(0); await still(1500);
+await mark('in again'); if (phone) await click('.phone-open .cream'); else await hand.tap(tx, Y * 0.45); await still(700);
+await mark('to midday'); await click('.daynight .end', 0); await wait(3400);
+await mark('back, dusk falls'); await nav(0); await still(1900);
 await mark('END'); await p.tracing.stop();
 const raf = await p.evaluate(() => window.__raf), films = await p.evaluate(() => window.__films), marks = await p.evaluate(() => performance.getEntriesByType('mark').filter((m) => m.name.startsWith('STEP ')).map((m) => [m.name.slice(5), m.startTime])), hidden = await p.evaluate(() => document.hidden);
 await b.close(); if (own) await wait(400), fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
