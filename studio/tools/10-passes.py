@@ -2,7 +2,8 @@
 Mixing them later (11-grade.py) gives any time of day.
    blender -b --factory-startup -P 10-passes.py -- <scene.blend> <out folder> <width> <samples> sky,west,lamps,sun@12.33,...
 'sky-dusk' and 'west-dusk' are the same light on the evening's dark wall tops (16-evening.py); the lamps always shine on those.
-The view comes from the scene's own 'view' note: height of the camera, pixels per metre at its width, centre."""
+The view comes from the scene's own 'view' note: height of the camera, pixels per metre at its width, centre.
+PV_PART=x0,y0,x1,y1 (metres of the plan) renders only that part, as sharp as the whole would be."""
 import bpy, sys, os, math, json, time, mathutils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pvlib import *
 A = sys.argv[sys.argv.index('--') + 1:]; SC, OUT, WID, SPP, PS = A[0], A[1], int(A[2]), int(A[3]), A[4].split(',')
@@ -17,6 +18,8 @@ def toward(el, az): return (EAST * math.sin(az) + NORTH * math.cos(az)) * math.c
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 wm = v['width'] / v['ppm']; cam.location = (v['cx'], v['cy'], v['height']); cam.data.sensor_width = 36; cam.data.lens = 36 * v['height'] / wm; cam.data.clip_start = 1; cam.data.clip_end = 4000
 sc.render.resolution_x = WID; sc.render.resolution_y = round(WID * v['h'] / v['width']); sc.render.film_transparent = True
+if os.environ.get('PV_PART'):
+    r = sc.render; r.use_border = r.use_crop_to_border = True; k = [float(q) for q in os.environ['PV_PART'].split(',')]; hm = wm * v['h'] / v['width']; r.border_min_x, r.border_max_x = [(q - v['cx']) / wm + .5 for q in (k[0], k[2])]; r.border_min_y, r.border_max_y = [(q - v['cy']) / hm + .5 for q in (k[1], k[3])]
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.exr_codec = 'DWAA'; sc.view_settings.view_transform = 'Raw'
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (1, 1, 1, 1)
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(sun)
