@@ -24,13 +24,13 @@ export const TopBar = memo(function TopBar({ v }: { v: Viewport }) {
 });
 export const Nav = memo(function Nav({ icons, whole }: { icons?: boolean; whole?: boolean }) {
   const s = usePick('scene', 'moving', 'going', 'next', 'floor'), at = whereTo(s);
-  const item = (id: string, label: string, name: string, go: () => void, near?: () => void) => (
-    <button key={id} data-to={id} className={at === id ? 'on' : ''} aria-current={at === id ? 'page' : undefined} aria-label={label === name ? undefined : name} onClick={go} onPointerEnter={near} onPointerDown={near}>{icons && <Icon name={ICONS[id]} size={19} />}<span>{label}</span></button>
+  const item = (id: string, label: string, name: string, go: () => void, near?: (now: boolean) => void) => (
+    <button key={id} data-to={id} className={at === id ? 'on' : ''} aria-current={at === id ? 'page' : undefined} aria-label={label === name ? undefined : name} onClick={go} onPointerEnter={() => near?.(false)} onPointerDown={() => near?.(true)}>{icons && <Icon name={ICONS[id]} size={19} />}<span>{label}</span></button>
   );
   return (
     <nav className={'pill nav' + (whole ? ' whole' : '')} key="nav" aria-label="Views">
       {item('tower', 'Tower', 'Tower', () => leave())}
-      {FLOORS.map((f) => item(f.id, whole ? f.name : f.short, f.name, () => enter(f.id), () => { if (!s.moving && at !== f.id) prepare(f.id); }))}
+      {FLOORS.map((f) => item(f.id, whole ? f.name : f.short, f.name, () => enter(f.id), (now) => { if (!s.moving && at !== f.id) prepare(f.id, undefined, now); }))}
     </nav>
   );
 });

@@ -154,13 +154,14 @@ function holdShift(): number {
 
 // the files of the floor most often opened first; unpacked only once the opening is over (prepare)
 export function fetchFirst() { const s = app(), t = planBox(floorById('villa'), viewport()).turned; ahead('villa', s.hour); if (!calm) filmFile(`enter-${filmStart('villa', s.level, s.hour, t).name}`, s.hour, t); }
-// fetched before it is asked for: the pictures and films of a floor the pointer is on
+// Fetched before it is asked for: the pictures and the film of a floor the pointer rests on, or presses (now). Not of every storey or
+// button it runs over on its way: they would take the line from the one that is clicked in the end
 let resting = 0;
-export function prepare(floor: FloorId, level?: number) {
-  const s = app(), t = planBox(floorById(floor), viewport()).turned;
-  ahead(floor, s.hour);
-  // (a film only once the pointer rests on the floor, not for every storey it runs over)
-  clearTimeout(resting); if (!calm) resting = window.setTimeout(() => filmAhead(s.scene === 'plan' ? (`${s.floor}-${floor}` as Move) : `enter-${filmStart(floor, level ?? s.level, s.hour, t).name}`, s.hour, t), s.scene === 'plan' ? 0 : 140);
+export function prepare(floor: FloorId, level?: number, now = false) {
+  clearTimeout(resting); resting = window.setTimeout(() => {
+    const s = app(), t = planBox(floorById(floor), viewport()).turned; if (s.moving) return;
+    ahead(floor, s.hour); if (!calm) filmAhead(s.scene === 'plan' ? (`${s.floor}-${floor}` as Move) : `enter-${filmStart(floor, level ?? s.level, s.hour, t).name}`, s.hour, t);
+  }, now ? 0 : 120);
 }
 // a storey chosen on a phone: lit, and on the card
 export function choose(n: number) { useApp.setState(n >= FIRST_VILLA ? { hover: n, level: n } : { hover: n }); prepare(floorOfLevel(n)!, n); }

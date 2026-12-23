@@ -15,7 +15,7 @@ export const FloorPicker = memo(function FloorPicker({ v }: { v: Viewport }) {
     window.addEventListener('pointerdown', away); window.addEventListener('keydown', esc);
     return () => { window.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
   }, [s.menu]);
-  const near = (id: FloorId) => { if (id !== s.floor && !s.moving) prepare(id); };
+  const near = (id: FloorId, now = false) => { if (id !== s.floor && !s.moving) prepare(id, undefined, now); };
   if (s.scene !== 'plan' && s.moving !== 'change') return null;
   return (
     <div className={'picker' + (s.menu ? ' open' : '')} ref={box}>
@@ -25,7 +25,7 @@ export const FloorPicker = memo(function FloorPicker({ v }: { v: Viewport }) {
           {FLOORS.map((g) => (
             <Fragment key={g.id}>
             <section className={g.id === to ? 'on' : ''}>
-              <button className="floor-row" data-to={g.id} onClick={() => { if (g.id !== s.floor) enter(g.id); }} onPointerEnter={() => near(g.id)} onPointerDown={() => near(g.id)}><i>{g.key}</i><b>{g.name}</b><small>{g.storey}</small><Icon name={g.id === to ? 'minus' : 'plus'} size={14} strokeWidth={2} /></button>
+              <button className="floor-row" data-to={g.id} onClick={() => { if (g.id !== s.floor) enter(g.id); }} onPointerEnter={() => near(g.id)} onPointerDown={() => near(g.id, true)}><i>{g.key}</i><b>{g.name}</b><small>{g.storey}</small><Icon name={g.id === to ? 'minus' : 'plus'} size={14} strokeWidth={2} /></button>
               {g.id === to && !s.moving && (
                 <div className="rooms">
                   {g.id === 'villa' && (
