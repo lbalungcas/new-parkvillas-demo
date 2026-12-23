@@ -3,7 +3,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { media } from '../config';
 import { bandOf, FIRST_VILLA, floorById, floorOfLevel, LAST_VILLA, levelAt, MEZZANINE, outlineOf, sideOf, tagOf, TOWER, type Band, type FloorId } from '../data/floors';
 import { app, isDark, useApp, usePick } from '../store';
-import { calm, enter, fetchFirst, further, hurry, intro, parts, prepare, raise, refit, towerCam } from '../stage/director';
+import { calm, choose, enter, fetchFirst, further, hurry, intro, parts, prepare, raise, refit, towerCam } from '../stage/director';
 import { EVENING, LAYER, towerEnd, towerPoint, towerRest, type Viewport } from '../stage/fit';
 import { rehearsed } from '../stage/Rehearsal';
 import { Icon } from '../ui/icons';
@@ -59,19 +59,20 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
 
   const clear = useRef(0), stays = useRef(0), point = useRef<{ clientX: number; clientY: number } | null>(null);
   const pick = useCallback((e: { clientX: number; clientY: number }) => {
-    const s = app(); if (s.scene !== 'tower' || s.moving || v.phone) return null;
+    const s = app(); if (s.scene !== 'tower' || s.moving) return null;
     const c = towerCam(); return levelAt(c.x + (e.clientX - v.w / 2) / c.s, c.y + (e.clientY - v.h / 2) / c.s, Math.min(130, 90 / c.s));
   }, [v]);
   const over = (e: React.PointerEvent) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || v.phone) return;
     const n = pick(e); clearTimeout(clear.current);
     if (app().intro || app().back) { point.current = { clientX: e.clientX, clientY: e.clientY }; if (n !== null && !stays.current) stays.current = window.setTimeout(() => { stays.current = 0; if (point.current && pick(point.current) !== null) hurry(); }, 160); return; }          // (lit once the tower stands still; a pointer that only passes over it changes nothing)
     if (n !== null) { if (n !== app().hover) { useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); } }
     else if (app().hover !== null) clear.current = window.setTimeout(() => useApp.setState({ hover: null }), 260);
   };
   useEffect(() => { if (gliding || !point.current) return; const n = pick(point.current); point.current = null; if (n !== null) { useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); } }, [gliding, pick]);
-  const away = () => { point.current = null; clearTimeout(clear.current); if (app().hover !== null) clear.current = window.setTimeout(() => useApp.setState({ hover: null }), 260); };
-  const click = (e: React.MouseEvent) => { const n = pick(e); if (n !== null) enter(floorOfLevel(n)!, n); };
+  const away = () => { if (v.phone) return; point.current = null; clearTimeout(clear.current); if (app().hover !== null) clear.current = window.setTimeout(() => useApp.setState({ hover: null }), 260); };
+  // (a phone's storeys are finer than a finger: there a tap chooses one, and the card opens it)
+  const click = (e: React.MouseEvent) => { const n = pick(e); if (n === null) return; if (v.phone) choose(n); else enter(floorOfLevel(n)!, n); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const s = app(); if (s.scene !== 'tower' || s.moving || s.booking || s.room) return;

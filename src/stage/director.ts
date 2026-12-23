@@ -2,7 +2,7 @@
 // storeys above it away, the plan picture takes over where the film ends; and back again.
 import { HOURS } from '../config';
 import { app, isDark, useApp, type App } from '../store';
-import { bandOf, floorById, FLOORS, levelOfFloor, TOWER, type FloorId } from '../data/floors';
+import { bandOf, FIRST_VILLA, floorById, floorOfLevel, FLOORS, levelOfFloor, TOWER, type FloorId } from '../data/floors';
 import { roomy } from '../pano/net';
 import { ahead } from './frames';
 import { filmAhead, filmElement, filmFile, filmInfo, filmRate, filmStart, letGo, timeScreen, zoomOf, zoomSpeed, type Move } from './films';
@@ -162,6 +162,8 @@ export function prepare(floor: FloorId, level?: number) {
   // (a film only once the pointer rests on the floor, not for every storey it runs over)
   clearTimeout(resting); if (!calm) resting = window.setTimeout(() => filmAhead(s.scene === 'plan' ? (`${s.floor}-${floor}` as Move) : `enter-${filmStart(floor, level ?? s.level, s.hour, t).name}`, s.hour, t), s.scene === 'plan' ? 0 : 140);
 }
+// a storey chosen on a phone: lit, and on the card
+export function choose(n: number) { useApp.setState(n >= FIRST_VILLA ? { hover: n, level: n } : { hover: n }); prepare(floorOfLevel(n)!, n); }
 // and once a floor is open: the rest of its day, and the film that leads back to the tower
 export function settleIn(floor: FloorId) {
   const s = app(), t = planBox(floorById(floor), viewport()).turned;
