@@ -1,7 +1,7 @@
 // What lives in the tower picture: its clouds drift and pass behind the tower, cars go along the avenue, lamps twinkle
 // far off. A canvas over the picture draws that and nothing else: wherever something is built, and whenever nothing
 // drifts, the picture itself is seen, so a film can take over from it. Its small files come from studio/tools/49-sky.py.
-import { MEDIA } from '../config';
+import { media } from '../config';
 import lampsJson from '../data/lamps.json';
 import { SMALL_DEVICE } from '../pano/device';
 import { grab } from '../pano/net';
@@ -23,7 +23,7 @@ in vec2 p; out vec2 u;
 void main() { u = p * vec2(${W}., ${SKY}.); gl_Position = vec4(p.x * 2. - 1., 1. - 2. * p.y * ${(SKY / H).toFixed(6)}, 0., 1.); }`,
   frag: `#version 300 es
 precision highp float; in vec2 u; out vec4 o;
-uniform sampler2D day, eve, loose, cut; uniform float mixed, seen, drift, time;
+uniform sampler2D sky, loose, cut; uniform float seen, drift, time;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y) - .5; }
 void main() {
@@ -33,7 +33,7 @@ void main() {
   vec2 d = drift * (1. - .8 * u.y / size.y) * vec2(1., -.05) + 9. * vec2(noise(u * .006 + time * .035), noise(u * .006 + 40. - time * .03));
   vec2 s = (u - d * free) / size;
   float a = seen * (1. - tower) * smoothstep(0., .05, free);
-  o = vec4(mix(texture(day, s).rgb, texture(eve, s).rgb, mixed) * a, a);
+  o = vec4(texture(sky, s).rgb * a, a);
 }`
 };
 // lights: added to the picture, a soft round spot each
@@ -49,9 +49,9 @@ void main() { float r = length(gl_PointCoord - .5) * 2.; o = vec4(k * max(0., ex
 const lamps = lampsJson as [number, number, number][];
 
 // set: on, or back to the picture as it is; hold: stay as it is for now (a window lies over it)
-export interface Living { set(on: boolean, evening: number, hold: boolean): void; size(width: number): void; stop(): void }
+export interface Living { set(on: boolean, hold: boolean): void; size(width: number): void; stop(): void }
 
-export async function living(canvas: HTMLCanvasElement, evening: 'l' | 'xl'): Promise<Living | null> {
+export async function living(canvas: HTMLCanvasElement, size: 'l' | 'xl'): Promise<Living | null> {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   const par = gl.getExtension('KHR_parallel_shader_compile');
@@ -64,26 +64,26 @@ export async function living(canvas: HTMLCanvasElement, evening: 'l' | 'xl'): Pr
   // (the graphics card makes them in its own time: asked sooner, it would hold up the page)
   if (par) while (![S, L].every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) { if (!canvas.isConnected || gl.isContextLost()) return null; await new Promise((r) => requestAnimationFrame(r)); }
   if (![S, L].every((p) => gl.getProgramParameter(p, gl.LINK_STATUS))) return null;
-  const u = Object.fromEntries(['day', 'eve', 'loose', 'cut', 'mixed', 'seen', 'drift', 'time'].map((n) => [n, gl.getUniformLocation(S, n)])), scale = gl.getUniformLocation(L, 'scale');
+  const u = Object.fromEntries(['sky', 'loose', 'cut', 'seen', 'drift', 'time'].map((n) => [n, gl.getUniformLocation(S, n)])), scale = gl.getUniformLocation(L, 'scale');
   const texture = (src: TexImageSource) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
   };
-  const picture = async (n: string) => unpack(await grab(`${MEDIA}tower/${n}.webp`, 'image'));
+  const picture = async (n: string) => unpack(await grab(media(`tower/${n}.webp`), 'image'));
   // only the sky of the large picture is taken to the graphics card
-  const FULL = { l: [3470, 1952], xl: [5440, 3060] }, above = async (n: string, z: 'l' | 'xl') => unpack(await grab(`${MEDIA}tower/${n}-${z}.webp`, 'image'), { cut: [0, 0, FULL[z][0], Math.round(FULL[z][1] * SKY / H)], ready: true });
+  const [FW, FH] = { l: [3470, 1952], xl: [5440, 3060] }[size], above = async () => unpack(await grab(media(`tower/dusk-${size}.webp`), 'image'), { cut: [0, 0, FW, Math.round(FH * SKY / H)], ready: true });
   let gone = false, lost = false;
   // the sky of the picture with the part the tower hides filled in (if it does not come, the picture simply stays still)
-  const skies: { day?: WebGLTexture; eve?: WebGLTexture } = {}, asked = new Set<string>();
-  const load = async (k: 'day' | 'eve') => {
-    if (asked.has(k)) return; asked.add(k);
+  let whole: WebGLTexture | null = null, asked = false;
+  const load = async () => {
+    if (asked) return; asked = true;
     try {
-      const n = k === 'day' ? 'day' : 'dusk', [big, back] = await Promise.all([above(n, k === 'day' ? 'l' : evening), picture(`sky-back-${n}`)]); if (gone) return;
+      const [big, back] = await Promise.all([above(), picture('sky-back-dusk')]); if (gone) return;
       const c = document.createElement('canvas'), z = (SMALL_DEVICE ? 1366 : Math.max(2048, Math.min(W, canvas.width))) / W, x = c.getContext('2d')!;
       c.width = Math.round(W * z); c.height = Math.round(SKY * z); x.imageSmoothingQuality = 'high';
       x.drawImage(big, 0, 0, c.width, c.height); x.drawImage(back, CUT[0] * z, CUT[1] * z, CUT[2] * z, CUT[3] * z);
-      big.close(); back.close(); skies[k] = texture(c)!; wake();
+      big.close(); back.close(); whole = texture(c); wake();
     } catch { /* still */ }
   };
   const [free, cut] = await Promise.all([picture('sky-free'), picture('sky-cut')]); if (canvas.isConnected === false) return null;
@@ -115,27 +115,23 @@ export async function living(canvas: HTMLCanvasElement, evening: 'l' | 'xl'): Pr
   };
 
   // ---------------- a picture thirty times a second, while there is something to see ----------------
-  let on = false, hold = false, eve = 1, mixed = 1, seen = 0, ran = 0, last = 0, raf = 0;
+  let on = false, hold = false, seen = 0, ran = 0, last = 0, raf = 0;
   const draw = (now: number) => {
     raf = 0; if (gone || lost) return;
     if (last && now - last < 28) { raf = requestAnimationFrame(draw); return; }
     const dt = hold ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
-    const ready = (eve < 0.02 || !!skies.eve) && (eve > 0.98 || !!skies.day), up = on && ready;
-    if (on && eve > 0.02) load('eve'); if (on && eve < 0.98) load('day');
-    seen = up ? Math.min(1, seen + dt / 2.6) : Math.max(0, seen - dt / 0.62); mixed += Math.max(-dt / 0.7, Math.min(dt / 0.7, eve - mixed)); ran = seen > 0 ? ran + dt : 0;
+    const up = on && !!whole; if (on) load();
+    seen = up ? Math.min(1, seen + dt / 2.6) : Math.max(0, seen - dt / 0.62); ran = seen > 0 ? ran + dt : 0;
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (seen > 0) {
       const e = seen * seen * (3 - 2 * seen);
       gl.disable(gl.BLEND); gl.useProgram(S); gl.bindVertexArray(quad);
-      [skies.day ?? skies.eve, skies.eve ?? skies.day, tFree, tCut].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t!); });
-      ['day', 'eve', 'loose', 'cut'].forEach((n, i) => gl.uniform1i(u[n], i));
-      gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.seen, Math.min(1, seen * 4)); gl.uniform1f(u.drift, e * SWAY * Math.sin(ran * 2 * Math.PI / TURN)); gl.uniform1f(u.time, ran);
+      [whole, tFree, tCut].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+      ['sky', 'loose', 'cut'].forEach((n, i) => gl.uniform1i(u[n], i));
+      gl.uniform1f(u.seen, Math.min(1, seen * 4)); gl.uniform1f(u.drift, e * SWAY * Math.sin(ran * 2 * Math.PI / TURN)); gl.uniform1f(u.time, ran);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (mixed > 0.05) {
-        const n = lights(ran, dt, e * mixed * mixed); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(L); gl.uniform1f(scale, canvas.width / W);
-        gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, db); gl.bufferData(gl.ARRAY_BUFFER, list, gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, n);
-      }
-      gl.bindVertexArray(null);
+      const n = lights(ran, dt, e); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(L); gl.uniform1f(scale, canvas.width / W);
+      gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, db); gl.bufferData(gl.ARRAY_BUFFER, list, gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, n); gl.bindVertexArray(null);
     }
     if (!hold && (up || seen > 0)) raf = requestAnimationFrame(draw); else last = 0;
   };
@@ -143,8 +139,8 @@ export async function living(canvas: HTMLCanvasElement, evening: 'l' | 'xl'): Pr
   const out = (e: Event) => { e.preventDefault(); lost = true; canvas.style.display = 'none'; };
   canvas.addEventListener('webglcontextlost', out);
   return {
-    set(o, e, h) { if (seen === 0) mixed = e; on = o; eve = e; hold = h && o; if (o || seen > 0) wake(); },
+    set(o, h) { on = o; hold = h && o; if (o || seen > 0) wake(); },
     size(w) { const q = Math.round(Math.max(900, Math.min(SMALL_DEVICE ? 1366 : W, w))); if (Math.abs(q - canvas.width) > 8) { canvas.width = q; canvas.height = Math.round(q * H / W); wake(); } },
-    stop() { gone = true; cancelAnimationFrame(raf); canvas.removeEventListener('webglcontextlost', out); for (const t of [skies.day, skies.eve, tFree, tCut]) if (t) gl.deleteTexture(t); gl.deleteProgram(S); gl.deleteProgram(L); gl.deleteBuffer(qb); gl.deleteBuffer(db); gl.deleteVertexArray(quad); gl.deleteVertexArray(dots); }
+    stop() { gone = true; cancelAnimationFrame(raf); canvas.removeEventListener('webglcontextlost', out); for (const t of [whole, tFree, tCut]) gl.deleteTexture(t); gl.deleteProgram(S); gl.deleteProgram(L); gl.deleteBuffer(qb); gl.deleteBuffer(db); gl.deleteVertexArray(quad); gl.deleteVertexArray(dots); }
   };
 }

@@ -1,7 +1,7 @@
 // A floor seen from straight above with its storeys lifted away: the picture for the hour on the slider, and a
 // numbered dot where each 360 was taken.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { MEDIA } from '../config';
+import { media } from '../config';
 import { DECK_ROOMS, floorById, PLAN_H, PLAN_W, type Floor, type Place } from '../data/floors';
 import { TOUCH } from '../pano/device';
 import { app, isDark, useApp, usePick } from '../store';
@@ -68,7 +68,7 @@ function DotCard({ p, at, v }: { p: Place; at: [number, number]; v: Viewport }) 
   const W = 250, H = 232, right = at[0] + DOT / 2 + 14 + W < v.w - 16, left = right ? at[0] + DOT / 2 + 14 : at[0] - DOT / 2 - 14 - W, top = Math.max(78, Math.min(v.h - H - 20, at[1] - H / 2));
   return (
     <div className={'dot-card' + (right ? '' : ' flip')} style={{ left, top, width: W, height: H }}>
-      <img src={`${MEDIA}thumbs/${p.thumb}`} alt="" />
+      <img src={media(`thumbs/${p.thumb}`)} alt="" />
       <b><i>{p.no}</i>{p.name}</b><span>{p.sub}</span>
       <small><Icon name="full" size={11} strokeWidth={2} />360° · Click to step inside</small>
     </div>

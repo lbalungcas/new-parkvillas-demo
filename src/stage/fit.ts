@@ -94,20 +94,6 @@ export function towerRest(v: Viewport): Cam {
 export function towerStart(v: Viewport): Cam { const b = towerRest(v), s = b.s * 1.34; return inside({ x: TX + v.w * 0.09 / s, y: 0, s }, v); }
 // how far to the right of the middle those words start then (0: they stay in the middle)
 export const besideCrown = (v: Viewport) => (v.phone || crown(v) > 76 ? 0 : Math.round(towerPoint(towerRest(v), v, [TOWER.x1, TOWER.crown])[0] - v.w / 2) + 28);
-// the arrival: the tower above its heading and the three cards
-const cards = (v: Viewport) => (v.h < 700 ? 276 : 344);   // the heading and cards of the arrival on an upright phone (phone.css)
-export function towerArrival(v: Viewport): Cam {
-  if (v.phone && !v.upright) return inside({ x: TX, y: TOWER.h, s: cover(v) }, v);   // down to its foot, the cards beside it
-  // held upright: the whole of it in the upper part of the screen, which goes over into the dark above the cards
-  if (v.phone) {
-    const s = Math.max(v.w / TOWER.w, (v.h - cards(v) - 24 - 58) / (TALL - 6)), roof = TOWER.crown - 12, top = Math.min(58, roof * s);
-    return { x: TX, y: roof + (v.h / 2 - top) / s, s };
-  }
-  const s = cover(v) * 1.02;
-  return inside({ x: TX, y: 880, s }, v);
-}
-// how far from the bottom of the screen the picture ends there (an upright phone: the dark has taken over by then)
-export const arrivalFoot = (v: Viewport) => { const c = towerArrival(v); return Math.max(v.h < 700 ? 240 : 300, Math.ceil(v.h / 2 - (TOWER.h - c.y) * c.s) + 2); };
 export function towerPoint(c: Cam, v: Viewport, p: [number, number]): [number, number] { return [v.w / 2 + (p[0] - c.x) * c.s, v.h / 2 + (p[1] - c.y) * c.s]; }
 // a 4K or Retina screen gets the evening in all its pixels
 export const EVENING = window.innerWidth * window.devicePixelRatio > 2600 ? 'xl' : 'l';

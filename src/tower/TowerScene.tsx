@@ -1,10 +1,10 @@
-// The tower: its picture by day and at dusk, and the storeys that light up under the pointer.
+// The tower, always in the evening, and the storeys that light up under the pointer.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { MEDIA } from '../config';
-import { bandOf, dotOf, FIRST_VILLA, floorById, floorOfLevel, LAST_VILLA, levelAt, outlineOf, sideOf, SIGNATURE, TOWER, type Band, type FloorId } from '../data/floors';
-import { app, eveningOf, useApp, usePick } from '../store';
+import { media } from '../config';
+import { bandOf, FIRST_VILLA, floorById, floorOfLevel, LAST_VILLA, levelAt, outlineOf, sideOf, TOWER, type Band, type FloorId } from '../data/floors';
+import { app, isDark, useApp, usePick } from '../store';
 import { calm, enter, fetchFirst, further, hurry, intro, parts, prepare, raise, refit, towerCam } from '../stage/director';
-import { EVENING, LAYER, towerArrival, towerPoint, towerRest, type Viewport } from '../stage/fit';
+import { EVENING, LAYER, towerPoint, towerRest, type Viewport } from '../stage/fit';
 import { rehearsed } from '../stage/Rehearsal';
 import { Icon } from '../ui/icons';
 import type { Living } from './living';
@@ -16,25 +16,25 @@ async function steady() {
   for (let n = 0; n < 4 && a < end;) { const t = await new Promise<number>((r) => requestAnimationFrame(r)); n = t - a < 30 ? n + 1 : 0; a = t; }
 }
 
-// how far the evening has come up on the picture. While a floor is open and its slider moves the tower is out of sight: it
-// takes the new hour when the slider rests, or as soon as something moves
-function useEvening() {
-  const [e, set] = useState(() => eveningOf(app().hour));
+// A floor left by day: its film ends on the tower by day. That picture is put up under the film, and dusk falls over it once
+// the tower is back (`noon` goes, .tower-dusk comes up). It is fetched when the slider first rests on such an hour, so that
+// unpacking it holds up nothing one can see
+function useNoon(img: React.RefObject<HTMLImageElement | null>) {
+  const leaving = useApp((s) => s.scene === 'plan' && s.moving === 'leave' && !isDark(s.hour)), [day, setDay] = useState(false), [noon, setNoon] = useState(false);
   useEffect(() => {
-    let t = 0; const now = () => { clearTimeout(t); set(eveningOf(app().hour)); };
-    const off = useApp.subscribe((s, p) => {
-      if (s.moving && !p.moving) now();
-      else if (s.hour !== p.hour) { clearTimeout(t); if (s.scene === 'plan' && !s.moving) t = window.setTimeout(now, 300); else now(); }
-    });
-    return () => { clearTimeout(t); off(); };
-  }, []);
-  return e;
+    if (day) return; let t = 0;
+    const look = () => { clearTimeout(t); const s = app(); if (s.scene === 'plan' && !isDark(s.hour)) t = window.setTimeout(() => setDay(true), s.moving === 'leave' ? 0 : 1200); }, off = useApp.subscribe(look);
+    look(); return () => { off(); clearTimeout(t); };
+  }, [day]);
+  useEffect(() => { let on = day && leaving; if (!on) { setNoon(false); return; } img.current!.decode().then(() => { if (on) setNoon(true); }, () => {}); return () => { on = false; }; }, [day, leaving, img]);
+  return { day, noon };
 }
 
 export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
-  const { scene, hover, moving, intro: opening } = usePick('scene', 'hover', 'moving', 'intro'), dot = useApp((s) => (s.scene === 'arrival' ? s.dot : null));
-  const layer = useRef<HTMLDivElement>(null);
-  const seen = useApp((s) => s.seen), first = useRef<HTMLImageElement>(null), [large, setLarge] = useState({ day: false, dusk: false }), [later, setLater] = useState(false);
+  // (gliding: at the opening, and when it draws back after a floor was left. A click counts all the while; what names the storeys waits)
+  const { scene, hover, moving, intro: opening, back } = usePick('scene', 'hover', 'moving', 'intro', 'back'), gliding = opening || back, open = scene === 'tower' && !moving;
+  const layer = useRef<HTMLDivElement>(null), seen = useApp((s) => s.seen), first = useRef<HTMLImageElement>(null), midday = useRef<HTMLImageElement>(null);
+  const [large, setLarge] = useState({ day: false, dusk: false }), { day, noon } = useNoon(midday);
   // the evening picture first; the opening waits for it (ten seconds at most)
   useLayoutEffect(() => {
     parts.tower = layer.current; let on = true;
@@ -46,17 +46,13 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
     })();
     return () => { on = false; parts.tower = null; };
   }, []);
-  // then its sharp copy and the floor most often opened first; the tower by day while a floor is open and nothing moves
-  // (that floor's slider is what leads to it), so that unpacking it holds up nothing one can see
-  useEffect(() => { if (later || scene !== 'plan' || moving) return; const t = setTimeout(() => setLater(true), 2200); return () => clearTimeout(t); }, [later, scene, moving]);
+  // then its sharp copy and the floor most often opened first
   useEffect(() => {
-    if (!large.dusk || scene !== 'tower' || moving) return;
+    if (!large.dusk || !open) return;
     const t = setTimeout(opening ? fetchFirst : () => prepare('villa'), 400), u = opening ? 0 : setTimeout(() => further('tower'), 1500);
     return () => { clearTimeout(t); clearTimeout(u); };
-  }, [large.dusk, scene, moving, opening]);
+  }, [large.dusk, open, opening]);
   useLayoutEffect(refit, [v, scene]);
-  // the evening comes up over the day as the slider moves
-  const light = useApp((s) => s.light), own = useEvening(), day = own < 0.98 || later;
 
   // (unpacked first, off to the side: put up at once, it would hold up the page while it is)
   const put = (e: React.SyntheticEvent<HTMLImageElement>, k: 'day' | 'dusk') => { e.currentTarget.decode().catch(() => {}).then(() => setLarge((l) => ({ ...l, [k]: true }))); };
@@ -69,19 +65,19 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
   const over = (e: React.PointerEvent) => {
     if (e.pointerType === 'touch') return;
     const n = pick(e); clearTimeout(clear.current);
-    if (app().intro) { point.current = { clientX: e.clientX, clientY: e.clientY }; if (n !== null && !stays.current) stays.current = window.setTimeout(() => { stays.current = 0; if (point.current && pick(point.current) !== null) hurry(); }, 160); return; }          // (lit once the tower stands still; a pointer that only passes over it changes nothing)
+    if (app().intro || app().back) { point.current = { clientX: e.clientX, clientY: e.clientY }; if (n !== null && !stays.current) stays.current = window.setTimeout(() => { stays.current = 0; if (point.current && pick(point.current) !== null) hurry(); }, 160); return; }          // (lit once the tower stands still; a pointer that only passes over it changes nothing)
     if (n !== null) { if (n !== app().hover) { useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); } }
     else if (app().hover !== null) clear.current = window.setTimeout(() => useApp.setState({ hover: null }), 260);
   };
-  useEffect(() => { if (opening || !point.current) return; const n = pick(point.current); point.current = null; if (n !== null) { useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); } }, [opening, pick]);
+  useEffect(() => { if (gliding || !point.current) return; const n = pick(point.current); point.current = null; if (n !== null) { useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); } }, [gliding, pick]);
   const away = () => { point.current = null; clearTimeout(clear.current); if (app().hover !== null) clear.current = window.setTimeout(() => useApp.setState({ hover: null }), 260); };
   const click = (e: React.MouseEvent) => { const n = pick(e); if (n !== null) enter(floorOfLevel(n)!, n); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const s = app(); if (s.scene !== 'tower' || s.moving || s.booking || s.room) return;
-      const open = TOWER.floors.map((f) => f.n).filter((n) => floorOfLevel(n)).sort((a, b) => a - b);
+      const all = TOWER.floors.map((f) => f.n).filter((n) => floorOfLevel(n)).sort((a, b) => a - b);
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        hurry(); const i = s.hover === null ? open.indexOf(s.level) : open.indexOf(s.hover) + (e.key === 'ArrowUp' ? 1 : -1), n = open[Math.max(0, Math.min(open.length - 1, i))];
+        hurry(); const i = s.hover === null ? all.indexOf(s.level) : all.indexOf(s.hover) + (e.key === 'ArrowUp' ? 1 : -1), n = all[Math.max(0, Math.min(all.length - 1, i))];
         useApp.setState({ hover: n }); prepare(floorOfLevel(n)!, n); e.preventDefault();
       }
       if (e.key === 'Enter' && s.hover !== null && (document.activeElement === document.body || !document.activeElement)) enter(floorOfLevel(s.hover)!, s.hover);
@@ -92,15 +88,15 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
 
   const lit = scene === 'tower' ? hover : null, band = lit !== null ? bandOf(lit) : null;
   return (
-    <div className={'tower-scene' + (scene === 'tower' && !moving ? ' live' : '') + (lit !== null ? ' choosing' : '')} onPointerMove={over} onPointerDown={() => hurry()} onPointerLeave={away} onClick={click}>
+    <div className={'tower-scene' + (open ? ' live' : '') + (lit !== null ? ' choosing' : '')} onPointerMove={over} onPointerDown={() => hurry()} onPointerLeave={away} onClick={click}>
       <div className="tower-layer" ref={layer} style={{ width: TOWER.w * LAYER, height: TOWER.h * LAYER, '--layer': LAYER } as CSSProperties}>
-        <img src={day ? MEDIA + 'tower/day-s.webp' : undefined} alt="" decoding="async" draggable={false} />
-        <img className={large.day ? 'in' : 'late'} src={day ? MEDIA + 'tower/day-l.webp' : undefined} decoding="async" onLoad={(e) => put(e, 'day')} alt="" draggable={false} />
-        <div className="tower-dusk" style={{ opacity: light ?? own }}>
-          <img ref={first} src={MEDIA + 'tower/dusk-s.webp'} fetchPriority="high" alt="Park Villas from above, Makati" draggable={false} />
-          <img className={large.dusk ? 'in' : 'late'} src={seen ? `${MEDIA}tower/dusk-${EVENING}.webp` : undefined} decoding="async" onLoad={(e) => put(e, 'dusk')} alt="" draggable={false} />
+        <img ref={midday} src={day ? media('tower/day-s.webp') : undefined} alt="" decoding="async" draggable={false} />
+        <img className={large.day ? 'in' : 'late'} src={day ? media('tower/day-l.webp') : undefined} decoding="async" onLoad={(e) => put(e, 'day')} alt="" draggable={false} />
+        <div className={'tower-dusk' + (noon ? ' noon' : '')}>
+          <img ref={first} src={media('tower/dusk-s.webp')} fetchPriority="high" alt="Park Villas from above, Makati" draggable={false} />
+          <img className={large.dusk ? 'in' : 'late'} src={seen ? media(`tower/dusk-${EVENING}.webp`) : undefined} decoding="async" onLoad={(e) => put(e, 'dusk')} alt="" draggable={false} />
         </div>
-        {!calm && <Alive v={v} ready={large.dusk} evening={light ?? own} />}
+        {!calm && <Alive v={v} ready={large.dusk} />}
         <svg className="tower-bands" viewBox={`0 0 ${TOWER.w} ${TOWER.h}`} aria-hidden="true">
           <defs><filter id="glow" x="-40%" y="-300%" width="180%" height="700%" colorInterpolationFilters="sRGB"><feGaussianBlur stdDeviation="10" /></filter></defs>
           {/* the rest of the picture steps back while a storey is lit */}
@@ -108,30 +104,24 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
           {band && <Lit key={band.n >= FIRST_VILLA ? 'v' : band.n} band={band} />}
         </svg>
       </div>
-      {scene === 'tower' && !moving && !v.phone && <Zones v={v} dim={lit !== null} keep={() => clearTimeout(clear.current)} />}
-      {lit !== null && !moving && !opening && !v.phone && <FloorCard v={v} n={lit} keep={() => clearTimeout(clear.current)} />}
-      {scene === 'arrival' && !moving && SIGNATURE.map((s, i) => {
-        const c = towerArrival(v), n = s.floor === 'villa' ? app().level : s.floor === 'deck' ? 5 : 1, [x, y] = towerPoint(c, v, dotOf(bandOf(n)));
-        return <button key={s.place} className={'dot' + (dot === s.place ? ' on' : '')} style={{ left: x, top: y, animationDelay: `${i * 70}ms` }} aria-label={s.name}
-          onPointerEnter={() => useApp.setState({ dot: s.place })} onPointerLeave={() => useApp.setState({ dot: null })} onFocus={() => useApp.setState({ dot: s.place })} onBlur={() => useApp.setState({ dot: null })}
-          onClick={(e) => { e.stopPropagation(); useApp.setState({ room: { floor: s.floor, id: s.place, view: 0 }, dot: null }); }}><span>{String(i + 1).padStart(2, '0')}</span></button>;
-      })}
+      {open && !v.phone && <Zones v={v} dim={lit !== null} wait={gliding} keep={() => clearTimeout(clear.current)} />}
+      {lit !== null && !moving && !gliding && !v.phone && <FloorCard v={v} n={lit} keep={() => clearTimeout(clear.current)} />}
     </div>
   );
 });
 
 // the clouds, the cars and the lamps of the picture (living.ts), while the tower is what one looks at
-function Alive({ v, ready, evening }: { v: Viewport; ready: boolean; evening: number }) {
+function Alive({ v, ready }: { v: Viewport; ready: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), [it, setIt] = useState<Living | null>(null);
-  // (made ready while the page opens; its pictures are fetched and put up once the opening is over)
-  const on = useApp((s) => !s.intro && s.scene !== 'plan' && s.moving !== 'enter' && s.moving !== 'change') && ready, hold = useApp((s) => !!s.room || s.booking);
+  // (made ready while the page opens; its pictures are fetched and put up once the tower stands still)
+  const on = useApp((s) => s.scene === 'tower' && !s.moving && !s.intro && !s.back) && ready, hold = useApp((s) => s.booking);
   useEffect(() => {
     let l: Living | null = null, gone = false;
     import('./living').then((m) => m.living(canvas.current!, EVENING)).then((q) => { if (gone) q?.stop(); else { l = q; setIt(q); } }, () => {});
     return () => { gone = true; l?.stop(); setIt(null); };
   }, []);
   useEffect(() => { it?.size(TOWER.w * towerRest(v).s * window.devicePixelRatio); }, [it, v]);
-  useEffect(() => { it?.set(on, evening, hold); }, [it, on, evening, hold]);
+  useEffect(() => { it?.set(on, hold); }, [it, on, hold]);
   return <canvas className="tower-living" ref={canvas} aria-hidden="true" />;
 }
 
@@ -145,8 +135,8 @@ function Lit({ band: b }: { band: Band }) {
 }
 
 // quiet names beside the tower for what can be opened
-function Zones({ v, dim, keep }: { v: Viewport; dim: boolean; keep: () => void }) {
-  const c = towerRest(v), opening = useApp((s) => s.intro), top = outlineOf(bandOf(LAST_VILLA))[0][1], bot = outlineOf(bandOf(FIRST_VILLA)).at(-1)![1], x = TOWER.x0 - 26;
+function Zones({ v, dim, wait, keep }: { v: Viewport; dim: boolean; wait: boolean; keep: () => void }) {
+  const c = towerRest(v), top = outlineOf(bandOf(LAST_VILLA))[0][1], bot = outlineOf(bandOf(FIRST_VILLA)).at(-1)![1], x = TOWER.x0 - 26;
   const [bx, y0] = towerPoint(c, v, [x, top]), [, y1] = towerPoint(c, v, [x, bot]);
   // (on a very wide screen the tower's foot is below the edge: the two names wait there)
   const at = (n: number, low: number) => { const [x, y] = sideOf(bandOf(n), 'left'), [px, py] = towerPoint(c, v, [x - 10, y]); return [px, Math.min(py, v.h - low)]; };
@@ -154,11 +144,11 @@ function Zones({ v, dim, keep }: { v: Viewport; dim: boolean; keep: () => void }
   const go = (n: number, f: FloorId) => ({ onPointerMove: (e: React.PointerEvent) => { e.stopPropagation(); if (e.pointerType === 'touch') return; keep(); if (app().hover !== n) { useApp.setState({ hover: n }); prepare(f, n); } }, onClick: (e: React.MouseEvent) => { e.stopPropagation(); enter(f, n); } });
   const [dx, dy] = at(5, 66), [gx, gy] = at(1, 26);
   return (
-    <div className={'zones' + (dim ? ' dim' : '') + (opening ? ' wait' : '')}>
+    <div className={'zones' + (dim ? ' dim' : '') + (wait ? ' wait' : '')}>
       <i className="reach" style={{ left: bx, top: y0, height: y1 - y0 }} />
       <button style={{ left: bx, top: (y0 + y1) / 2 }} {...go(app().level, 'villa')}><b>Sky villas</b><small>{FIRST_VILLA}–{LAST_VILLA}</small></button>
       <button className="tick" style={{ left: dx, top: dy }} {...go(5, 'deck')}><b>Amenity deck</b><small>5</small></button>
-      <button className="tick" style={{ left: gx, top: gy }} {...go(1, 'ground')}><b>Arrival lobby</b><small>G</small></button>
+      <button className="tick" style={{ left: gx, top: gy }} {...go(1, 'ground')}><b>Ground floor</b><small>G</small></button>
     </div>
   );
 }
@@ -173,7 +163,7 @@ function FloorCard({ v, n, keep }: { v: Viewport; n: number; keep: () => void })
     <>
       <svg className="leader" width={v.w} height={v.h} aria-hidden="true"><path d={line} /><circle cx={p[0]} cy={p[1]} r={4} /></svg>
       <button className="floor-card" key={f.id} style={{ left, top, width: W, height: H }} onPointerMove={(e) => { e.stopPropagation(); keep(); }} onClick={(e) => { e.stopPropagation(); enter(f.id, n); }}>
-        <img src={`${MEDIA}plan/${f.id}/mini.webp`} alt="" draggable={false} />
+        <img src={media(`plan/${f.id}/mini.webp`)} alt="" draggable={false} />
         <span className="floor-card-text"><small>{f.id === 'villa' ? `Floor ${n}` : f.id === 'deck' ? 'Level 5' : 'Ground floor'}</small><b>{f.card}</b><em>{f.line}</em></span>
         <span className="round"><Icon name="arrow" size={16} /></span>
       </button>

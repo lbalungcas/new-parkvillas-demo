@@ -1,4 +1,9 @@
 /* A phone has a layout of its own: the views along the bottom, the floors as large buttons, panels that slide up. */
+/* (there a storey is always lit: the rest of the picture steps back only a little) */
+.phone .choosing .tower-bands .shade { opacity: 0.22; }
+.phone.moving .tower-bands .shade { opacity: 0; }
+/* the large plan in a 360 covers nearly all of it: what would peep out from behind it goes */
+.phone .map.large ~ .room-foot, .phone .map.large ~ .room-hint { visibility: hidden; }
 .phone .top { height: 62px; padding: max(10px, env(safe-area-inset-top)) 16px 0; grid-template-columns: 1fr auto; }
 .phone .brand b { font-size: 14px; }
 .phone .top .cream { height: 36px; padding: 0 17px; }
@@ -33,26 +38,6 @@
 .stepper button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 246, 232, 0.2); }
 .stepper button:disabled { opacity: 0.3; }
 .stepper b { width: 46px; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
-.phone .arrival { left: 10px; right: 10px; width: auto; transform: none; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 72px); animation-name: up; }
-.phone .arrival h1 { margin: 4px 0 12px; font-size: 25px; }
-.phone .arrival h1 em { display: inline; margin: 0 0 0 10px; }
-.phone .arrival-cards { grid-template-columns: 1fr; gap: 7px; }
-.phone .arrival-cards button { padding: 6px; }
-.phone .arrival-cards img { width: 84px; height: 50px; }
-/* held upright: the tower whole in the upper part, going over into the dark the cards stand on */
-.phone.upright .tower-layer::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(-2px * var(--layer)); height: calc(140px * var(--layer)); background: linear-gradient(transparent, rgb(12, 9, 10) 96%); transition: opacity 0.6s; }
-/* (gone by the time a film takes over from the picture, and coming back after one) */
-.phone.upright.move-enter .tower-layer::after, .phone.upright.at-plan .tower-layer::after { opacity: 0; transition-duration: 0.5s; }
-.phone .shade-arrival { transition-duration: 0.45s; background: linear-gradient(transparent calc(100% - var(--foot) - 120px), rgba(12, 9, 10, 0.86) calc(100% - var(--foot) - 48px), rgb(12, 9, 10) calc(100% - var(--foot))); }
-@media (max-height: 699px) and (max-width: 500px) {
-  .phone .arrival > small { display: none; }
-  .phone .arrival h1 { margin: 0 0 9px; font-size: 21px; }
-  .phone .arrival-cards { gap: 6px; }
-  .phone .arrival-cards button { padding: 5px; }
-  .phone .arrival-cards img { width: 72px; height: 42px; }
-  .phone .arrival-cards small { margin-top: 2px; }
-  .phone .shade-arrival { background: linear-gradient(transparent calc(100% - var(--foot) - 84px), rgba(12, 9, 10, 0.86) calc(100% - var(--foot) - 30px), rgb(12, 9, 10) calc(100% - var(--foot))); }
-}
 .room.full footer { flex-wrap: wrap; row-gap: 0; }
 @media (max-width: 760px) {
   .room footer { min-height: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
@@ -63,7 +48,8 @@
   .steps .round { width: 44px; height: 44px; }
   .room-tools .round { width: 44px; height: 44px; }
   .room-tools { top: max(16px, env(safe-area-inset-top)); }
-  .compass { top: max(16px, env(safe-area-inset-top)); }
+  .map { left: 12px; top: max(12px, env(safe-area-inset-top)); --beam: 76px; --spot: 6px; }
+  .map.large { top: calc(max(16px, env(safe-area-inset-top)) + 54px); --beam: 150px; --spot: 24px; }
   .room-hint { bottom: 72px; }
   .views button { min-width: 38px; height: 38px; }
 }
@@ -85,15 +71,8 @@
   .phone .dot { width: 25px; height: 25px; margin: -12.5px 0 0 -12.5px; }
   .phone-tower { left: auto; right: max(14px, env(safe-area-inset-right)); bottom: 12px; width: min(330px, 42vw); }
   .phone-floors img { height: 44px; }
-  .phone .arrival { left: max(14px, env(safe-area-inset-left)); right: auto; width: 250px; bottom: 12px; }
-  .phone .arrival > small { display: none; }
-  .phone .arrival h1 { font-size: 21px; margin: 0 0 10px; }
-  .phone .arrival h1 em { font-size: 13px; }
-  .phone .arrival-cards { gap: 6px; }
-  .phone .arrival-cards button { padding: 5px; gap: 11px; border-radius: 13px; }
-  .phone .arrival-cards img { width: 66px; height: 44px; }
-  .phone .arrival-cards b { font-size: 14px; }
-  .phone .shade-arrival { background: linear-gradient(90deg, rgba(10, 8, 9, 0.72), rgba(10, 8, 9, 0.42) 28%, transparent 46%); }
   .room.full footer { min-height: 60px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); flex-wrap: nowrap; }
   .room footer h2 { font-size: 18px; margin-top: 2px; }
+  .map { left: max(12px, env(safe-area-inset-left)); top: 12px; --beam: 66px; --spot: 6px; }
+  .map.large { --beam: 150px; --spot: 24px; }
 }

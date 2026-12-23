@@ -23,19 +23,17 @@ export interface Floor {
 }
 
 const D = data as unknown as {
-  north: number;
   views: Record<FloorId, { height: number; ppm: number; cx: number; cy: number }>;
   ground: Place[]; deck: Place[]; villa: Place[];
   deckRooms: { name: string; at: [number, number] }[];
 };
 
-export const NORTH = D.north;           // the top of the plans, clockwise from true north
 export const DECK_ROOMS = D.deckRooms;  // rooms inside the amenity deck, their 360s still to come
 
 export const PLAN_W = 1920, PLAN_H = 1080;
 export const FLOORS: Floor[] = [
-  { id: 'ground', key: 'G', nav: 'Ground', name: 'Ground floor', card: 'Arrival & lobby', line: 'Porte cochere, lounge, lifts', places: D.ground, safe: [330, 112, 1480, 996] },
-  { id: 'deck', key: '05', nav: 'Amenity deck', name: 'Amenity deck', card: 'Pool & gardens', line: 'Infinity pool, terrace, pet park', places: D.deck, safe: [60, 88, 1850, 962] },
+  { id: 'ground', key: 'G', nav: 'Ground', name: 'Ground floor', card: 'Lobby & lounge', line: 'Porte cochere, reception, lifts', places: D.ground, safe: [330, 112, 1480, 996] },
+  { id: 'deck', key: '05', nav: 'Amenity deck', name: 'Amenity deck', card: 'Pool & gardens', line: 'Infinity pool, terrace, pet park', places: D.deck, safe: [66, 78, 1866, 1000] },
   { id: 'villa', key: '06–50', nav: 'Sky villa', name: 'Sky villa', card: 'Full-floor sky villa', line: '610 m² · Four bedrooms', places: D.villa, safe: [245, 128, 1675, 952] }
 ];
 export const floorById = (id: FloorId) => FLOORS.find((f) => f.id === id)!;
@@ -46,7 +44,7 @@ export const placeOf = (floor: FloorId, id: string | null) => (id ? floorById(fl
 // down, each from its left end to its right (villa n lies between the edges 52-n and 53-n). The deck and the ground floor have an outline
 // of their own. top, bot: at the tower's middle (mid)
 type Spot = [number, number];
-export interface Band { n: number; top: number; bot: number; left?: Spot; right?: Spot; dot?: Spot; low?: number; shape?: Spot[] }
+export interface Band { n: number; top: number; bot: number; left?: Spot; right?: Spot; low?: number; shape?: Spot[] }
 export interface Edge { x0: number; x1: number; y: number[] }
 export const TOWER = towerJson as unknown as { w: number; h: number; x0: number; x1: number; crown: number; foot: number; mid: number; floors: Band[]; edges: Edge[] };
 export const FIRST_VILLA = 6, LAST_VILLA = 50;
@@ -63,8 +61,6 @@ export function sideOf(b: Band, side: 'left' | 'right'): Spot {
   const e = [TOWER.edges[52 - b.n], TOWER.edges[53 - b.n]], i = side === 'left' ? 0 : e[0].y.length - 1, k = side === 'left' ? 'x0' : 'x1';
   return [(e[0][k] + e[1][k]) / 2, (e[0].y[i] + e[1].y[i]) / 2];
 }
-// where its dot stands on the arrival page
-export const dotOf = (b: Band): Spot => b.dot ?? [(TOWER.x0 + TOWER.x1) / 2, (yOn(TOWER.edges[52 - b.n], TOWER.mid) + yOn(TOWER.edges[53 - b.n], TOWER.mid)) / 2];
 const within = ([x, y]: Spot, p: Spot[]) => { let o = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) o = !o; return o; };
 // the storey at a point of the picture, or null. A little way beside the tower still counts; of the podium the upper half means the deck, the lower the ground floor
 const REACH = 130;
@@ -74,10 +70,3 @@ export function levelAt(x: number, y: number): number | null {
   for (let n = LAST_VILLA; n >= FIRST_VILLA; n--) if (y < yOn(TOWER.edges[53 - n], x)) return n;
   return y < deck.low! ? 5 : y < ground.low! + 8 ? 1 : null;
 }
-
-// the three places shown on the tower on the Arrival page: one on each floor, with where it is on the picture
-export const SIGNATURE: { floor: FloorId; place: string; name: string; sub: string }[] = ([
-  { floor: 'villa', place: 'living', sub: 'Full-floor sky villa' },
-  { floor: 'deck', place: 'ledge', sub: 'Infinity pool, level 5' },
-  { floor: 'ground', place: 'arrival', sub: 'Ground floor' }
-] as const).map((q) => ({ ...q, name: placeOf(q.floor, q.place)!.name }));

@@ -1,11 +1,12 @@
 // The moves from one view to the next, each a short sequence: the tower picture zooms to a floor, the film lifts the
 // storeys above it away, the plan picture takes over where the film ends; and back again.
-import { app, eveningOf, isDark, useApp, type Scene } from '../store';
+import { HOURS } from '../config';
+import { app, isDark, useApp, type App } from '../store';
 import { bandOf, floorById, FLOORS, levelOfFloor, TOWER, type FloorId } from '../data/floors';
 import { roomy } from '../pano/net';
 import { ahead } from './frames';
 import { filmAhead, filmElement, filmFile, filmInfo, filmRate, filmStart, letGo, timeScreen, zoomOf, zoomSpeed, type Move } from './films';
-import { coverBox, floats, planBox, towerArrival, towerBetween, towerCss, towerStart, towerRest, viewport, type Box, type Cam, type Viewport } from './fit';
+import { coverBox, floats, planBox, towerBetween, towerCss, towerStart, towerRest, viewport, type Box, type Cam, type Viewport } from './fit';
 import type { PlanPainter } from './frames';
 import { paintBehind } from './soft';
 
@@ -20,7 +21,7 @@ const sway = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 // from rest to the speed m, and from the speed m to rest (m = 1: as fast as the whole move is on average)
 const runUp = (m: number) => (t: number) => t * t * (3 - m + (m - 2) * t);
 const runOut = (m: number) => (t: number) => m * t * (1 - t) * (1 - t) + t * t * (3 - 2 * t);
-const pace = (name: string, turned: boolean, a: Cam, b: Cam, ms: number) => { const i = filmInfo(`enter-${name}`, app().hour, turned); return i?.start ? Math.min(2.6, (zoomSpeed(i) * ms) / 1000 / Math.max(0.2, Math.abs(Math.log(b.s / a.s)))) : 0.8; };
+const pace = (name: string, turned: boolean, a: Cam, b: Cam, ms: number) => { const i = filmInfo(`leave-${name}`, app().hour, turned); return i?.start ? Math.min(2.6, (zoomSpeed(i) * ms) / 1000 / Math.max(0.2, Math.abs(Math.log(b.s / a.s)))) : 0.8; };
 function tween(ms: number, f: (t: number) => void) {
   return new Promise<void>((res) => {
     if (ms <= 0) { f(1); res(); return; }
@@ -57,27 +58,32 @@ function approach(ms: number, m: number, film: Promise<unknown>, f: (p: number) 
 let cam: Cam = towerStart(viewport());
 const aim = (c: Cam) => { cam = c; if (parts.tower) parts.tower.style.transform = towerCss(c, viewport()); };
 export const towerCam = () => cam;
-const restOf = (s: Scene, v: Viewport) => (s === 'arrival' ? towerArrival(v) : towerRest(v));
 // the window changed shape: the tower goes straight to where it belongs in it
-export function refit() { const s = app(); if (!s.moving && !s.intro && s.scene !== 'plan') aim(restOf(s.scene, viewport())); }
+export function refit() { const s = app(); if (!s.moving && !s.intro && !s.back && s.scene === 'tower') aim(towerRest(viewport())); }
 const show = (el: HTMLElement | null, on: boolean, ms = 0) => { if (!el) return; el.style.transition = ms ? `opacity ${ms}ms linear` : 'none'; el.style.opacity = on ? '1' : '0'; };
 
 // the tower where the opening starts from, while the page's cover still hides it
 export function raise() { const v = viewport(); aim(calm ? towerRest(v) : towerStart(v)); show(parts.tower, true); }
 // the opening: slowly back from the tower, until all of it stands over the city (not for a visitor whose address leads straight to a floor)
 export async function intro() {
-  timeScreen(); const v = viewport(), b = towerRest(v); let a = towerStart(v), ms = 3200, t0 = performance.now();
+  timeScreen(); const v = viewport(), b = towerRest(v), a = towerStart(v);
   if (app().moving || app().scene !== 'tower') return;
   aim(calm ? b : a); show(parts.tower, true);
-  hurry = () => { hurry = () => {}; if (performance.now() - t0 < 2700) { a = cam; ms = 480; t0 = performance.now(); } };
-  if (!calm) await new Promise<void>((done) => {
+  if (!calm) await glide(a, b, 3200, sway, true);
+  useApp.setState({ intro: false }); refit();
+}
+// the tower on its way to its place, until it is there or a floor is picked on it
+function glide(a: Cam, b: Cam, ms: number, ease: (t: number) => number, hasty: boolean, along?: (c: Cam) => void) {
+  let t0 = performance.now();
+  if (hasty) hurry = () => { hurry = () => {}; if (performance.now() - t0 < ms - 500) { a = cam; ms = 480; t0 = performance.now(); } };
+  return new Promise<void>((done) => {
     const step = () => {
-      if (app().moving || app().scene !== 'tower') { done(); return; }
-      const t = Math.min(1, (performance.now() - t0) / ms); aim(towerBetween(a, b, sway(t))); if (t < 1) requestAnimationFrame(step); else done();
+      const t = Math.min(1, (performance.now() - t0) / ms), c = towerBetween(a, b, ease(t));
+      if (app().moving || app().scene !== 'tower') { hurry = () => {}; done(); return; }
+      aim(c); along?.(c); if (t < 1) requestAnimationFrame(step); else { hurry = () => {}; done(); }
     };
     requestAnimationFrame(step);
   });
-  hurry = () => {}; useApp.setState({ intro: false }); refit();
 }
 // whoever points at the tower while it still glides need not wait for the rest of it
 export let hurry = () => {};
@@ -85,7 +91,7 @@ export let hurry = () => {};
 // where the tower picture has to be for the film to take over from it: exactly on the film's first frame where the
 // film says so (or t of the way through it, as far as it is still the picture), else simply close to the floor
 function closeUp(floor: FloorId, picked: number, box: Box, v: Viewport, t = 0): Cam {
-  const { name, level } = filmStart(floor, picked, app().hour, box.turned), info = filmInfo(`enter-${name}`, app().hour, box.turned), b = bandOf(info?.start ? level : picked), mid = (b.top + b.bot) / 2;
+  const { name, level } = filmStart(floor, picked, app().hour, box.turned), info = filmInfo(`leave-${name}`, app().hour, box.turned), b = bandOf(info?.start ? level : picked), mid = (b.top + b.bot) / 2;
   if (info?.start) {
     const s = info.start.k * box.s * zoomOf(info.start, t), fx = box.x + box.w * box.s / 2, fy = box.y + box.h * box.s / 2;
     const y = floor === 'villa' ? mid + info.start.y : info.start.y;   // the villa's is told from its own band
@@ -136,10 +142,8 @@ function upright(ms = 0) {
 }
 
 // The films are lit for a quarter to four by day and a quarter to seven in the evening. With the slider at another hour
-// their light goes over into the plan picture's more slowly (how much so, 0 to 1); the tower picture takes on the
-// film's own light while it meets one (`light` in the store), and turns to the slider's hour on the way
+// their light goes over into the plan picture's more slowly (how much so, 0 to 1)
 const unlike = (hour: number) => Math.min(1, Math.abs(hour - (isDark(hour) ? 18.75 : 15.75)) / 1.5);
-const filmLight = (hour: number) => (isDark(hour) ? 1 : 0);
 
 // how far the open floor stands aside at this moment (it may be on its way), held there while a film takes over from it
 function holdShift(): number {
@@ -173,20 +177,30 @@ export async function further(from: FloorId | 'tower') {
 }
 // the page as it is now, soft and dark, for behind a 360 window
 export function stillBehind(c: HTMLCanvasElement, v: Viewport) {
-  const s = app(), p = parts.painter, im = (q: string) => parts.tower?.querySelector<HTMLImageElement>(q) ?? null;
-  if (s.scene === 'plan' && p) paintBehind(c, v, { plan: p.canvas, around: p.around, box: planBox(floorById(s.floor), v), shift: s.shift });
-  else paintBehind(c, v, { day: im(':scope > img'), dusk: im('.tower-dusk > img'), evening: eveningOf(s.hour), cam });
+  const s = app(), p = parts.painter; if (p) paintBehind(c, v, { plan: p.canvas, around: p.around, box: planBox(floorById(s.floor), v), shift: s.shift });
 }
 
 // ---------------- the moves ----------------
-export async function enter(floor: FloorId, level?: number) {
-  const s = app(); if (s.moving) return;
-  if (s.scene === 'plan') { if (floor !== s.floor) await change(floor, level); return; }
+// Each tells in the end whether it was done. Whatever is asked for while one runs is done right after it; of several such
+// wishes the last one counts, and the others tell that they were not done
+let wish: { go: () => Promise<boolean>; tell: (done: boolean) => void } | null = null;
+function later(to: FloorId | 'tower', go: () => Promise<boolean>) {
+  if (!app().moving) return null; wish?.tell(false); useApp.setState({ next: to });
+  return new Promise<boolean>((tell) => { wish = { go, tell }; });
+}
+// (`next` stays until the wish has begun: so nothing takes the place passed through for the one that was asked for)
+function arrived(p: Partial<App>) {
+  const w = wish; wish = null; useApp.setState({ ...p, moving: null, going: null }); if (!w) return;
+  w.go().then(w.tell); if (!app().moving) useApp.setState({ next: null });
+}
+
+export async function enter(floor: FloorId, level?: number): Promise<boolean> {
+  const queue = later(floor, () => enter(floor, level)); if (queue) return queue; const s = app();
+  if (s.scene === 'plan') return change(floor, level);
   const villa = floor === 'villa' ? level ?? s.level : s.level, n = levelOfFloor(floor, villa);
-  useApp.setState({ moving: 'enter', going: floor, floor, shift: 0, level: villa, hover: s.hover === null ? null : n, menu: false, dot: null, intro: false });
+  useApp.setState({ moving: 'enter', going: floor, next: null, floor, shift: 0, level: villa, hover: s.hover === null ? null : n, menu: false, dot: null, intro: false, back: false });
   const v = viewport(), box = planBox(floorById(floor), v), start = coverBox(box.turned, v);
   const name = filmStart(floor, n, s.hour, box.turned).name, film = calm ? null : filmElement(`enter-${name}`, s.hour, box.turned);
-  if (!calm && filmInfo(`enter-${name}`, s.hour, box.turned)) useApp.setState({ light: filmLight(s.hour) });
   const drawn = parts.painter?.draw(floor, s.hour, true) ?? Promise.resolve();
   const a = cam, b = closeUp(floor, n, start, v);
   if (calm) { await drawn; show(parts.plan, true, 350); await wait(380); }
@@ -199,44 +213,36 @@ export async function enter(floor: FloorId, level?: number) {
       strike(180 + 320 * unlike(s.hour));
     } else { await Promise.all([zoom, Promise.race([drawn, wait(6000)])]); show(parts.plan, true, 420); await wait(440); }
   }
-  useApp.setState({ scene: 'plan', moving: null, going: null, hover: null, light: null });
+  arrived({ scene: 'plan', hover: null }); return true;
 }
 
-export async function leave(to: 'tower' | 'arrival') {
-  const s = app(); if (s.moving) return;
-  const v = viewport(), b = restOf(to, v);
-  if (s.scene !== 'plan') {
-    if (s.scene === to) return;
-    useApp.setState({ scene: to, moving: 'leave', going: to, hover: null, intro: false });
-    const a = cam; await tween(calm ? 0 : 900, (t) => aim(towerBetween(a, b, inOut(t))));
-    useApp.setState({ moving: null, going: null }); return;
-  }
-  const x0 = holdShift();
-  useApp.setState({ moving: 'leave', going: to, menu: false, dot: null, hover: null });
+// Back to the tower, where it is evening whatever the slider said: after a film by day dusk falls while the tower draws back
+// (TowerScene.tsx). From the moment it is in sight again a floor can be picked on it
+export async function leave(): Promise<boolean> {
+  const queue = later('tower', leave); if (queue) return queue; const s = app(); if (s.scene === 'tower') return true;
+  const v = viewport(), b = towerRest(v), x0 = holdShift();
+  useApp.setState({ moving: 'leave', going: 'tower', next: null, menu: false, dot: null, hover: null });
   const box = planBox(floorById(s.floor), v), end = coverBox(box.turned, v), n = levelOfFloor(s.floor, s.level), a = closeUp(s.floor, n, end, v), start = filmStart(s.floor, n, s.hour, box.turned);
   const [f, from] = await lean(calm ? Promise.resolve(null) : filmElement(`leave-${start.name}`, s.hour, box.turned, 1800), { ...box, x: box.x - x0 }, v);
-  if (f) { aim(a); useApp.setState({ light: filmLight(s.hour) }); }
+  if (f) aim(a);
+  const tower = { scene: 'tower', hour: HOURS.to, shift: 0, back: !calm } as const;
   if (f && await roll(f, from, end, 120 + 140 * unlike(s.hour), () => upright(400))) {
-    show(parts.plan, false); useApp.setState({ scene: to, shift: 0 });
     // the film's last picture is the tower picture: it goes along with it while it fades
-    const go = runOut(pace(start.name, box.turned, a, b, 1150)), i = filmInfo(`enter-${start.name}`, s.hour, box.turned)?.start, band = bandOf(start.level);
+    const go = runOut(pace(start.name, box.turned, a, b, 1150)), i = filmInfo(`leave-${start.name}`, s.hour, box.turned)?.start, band = bandOf(start.level);
     const along = (c: Cam) => { if (!i || !f.isConnected) return; const k = (end.s * c.s) / a.s, y = s.floor === 'villa' ? (band.top + band.bot) / 2 + i.y : i.y; place(f, { ...end, s: k, x: v.w / 2 + (i.x - c.x) * c.s - (end.w * k) / 2, y: v.h / 2 + (y - c.y) * c.s - (end.h * k) / 2 }); };
-    strike(160); useApp.setState({ light: null });
-    await tween(1150, (t) => { const c = towerBetween(a, b, go(t)); aim(c); along(c); });
+    show(parts.plan, false); strike(160); arrived(tower); await glide(a, b, 1150, go, false, along);
   } else {
-    aim(calm ? b : towerBetween(b, a, 0.55)); useApp.setState({ scene: to, shift: 0, light: null });
-    const c = cam; show(parts.plan, false, 420);
-    if (!calm) await tween(1000, (t) => aim(towerBetween(c, b, out(t)))); else await wait(420);
-    upright();
+    aim(calm ? b : towerBetween(b, a, 0.55)); show(parts.plan, false, 420); setTimeout(upright, 440); arrived(tower);
+    if (!calm) await glide(cam, b, 1000, out, false); else await wait(420);
   }
-  useApp.setState({ scene: to, moving: null, going: null, shift: 0 });
+  if (app().scene === 'tower' && !app().moving) { useApp.setState({ back: false }); refit(); }
+  return true;
 }
 
-export async function change(floor: FloorId, level?: number) {
-  const s = app(); if (s.moving || s.scene !== 'plan') return;
-  if (floor === s.floor) { if (level && floor === 'villa') useApp.setState({ level }); return; }
+async function change(floor: FloorId, level?: number): Promise<boolean> {
+  const s = app(); if (floor === s.floor) { if (level && floor === 'villa') useApp.setState({ level }); return true; }
   const x0 = holdShift(), v = viewport();
-  useApp.setState({ moving: 'change', going: floor, menu: false, dot: null });
+  useApp.setState({ moving: 'change', going: floor, next: null, menu: false, dot: null });
   const was = planBox(floorById(s.floor), v), to = planBox(floorById(floor), v);
   const [f, from] = await lean(calm || was.turned !== to.turned ? Promise.resolve(null) : filmElement(`${s.floor}-${floor}` as Move, s.hour, to.turned, 1800), { ...was, x: was.x - x0 }, v);
   if (f && await roll(f, from, to, 90 + 130 * unlike(s.hour), () => upright(400))) {
@@ -250,5 +256,5 @@ export async function change(floor: FloorId, level?: number) {
     await Promise.race([parts.painter?.draw(floor, s.hour, true), wait(6000)]);
     show(parts.plan, true, 320); await wait(320);
   }
-  useApp.setState({ moving: null, going: null });
+  arrived({}); return true;
 }

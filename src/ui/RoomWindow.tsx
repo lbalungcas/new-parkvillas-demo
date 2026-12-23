@@ -1,8 +1,8 @@
-// A room's 360 in a window over the plan: the exact panoramas, looked round by dragging, with a compass. Rooms taken
-// from more than one spot have their views as numbers; the villa's rooms can be seen furnished or bare.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { MEDIA, PANOS } from '../config';
-import { floorById, NORTH, placeOf, type FloorId, type RoomView } from '../data/floors';
+// A room's 360 in a window over the plan: the exact panoramas, looked round by dragging, with the floor's plan in the
+// corner. Rooms taken from more than one spot have their views as numbers; the villa's rooms can be seen furnished or bare.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { media, PANOS } from '../config';
+import { floorById, placeOf, type FloorId, type RoomView } from '../data/floors';
 import { away, FOV, glass, PanoEngine, type Move, type View } from '../pano/pano';
 import { TOUCH } from '../pano/device';
 import { roomy } from '../pano/net';
@@ -12,11 +12,11 @@ import { BEHIND, paintFirst } from '../stage/soft';
 import { app, useApp } from '../store';
 import { useReturnFocus } from './focus';
 import { Icon } from './icons';
+import { beam, isTurned, PlanMap } from './PlanMap';
 
 const wrap = (a: number) => ((a % 360) + 360) % 360;
-const SIDES = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'];
 // the pictures' lenses stand this high (metres), and the plan picture's pixels to a metre at the dots' height
-const CAM_H = 1.42, PPM: Record<FloorId, number> = { ground: 30 * 62 / 61, deck: 1920 / 75.5 * 62 / 61, villa: 35 * 62 / 61 };
+const CAM_H = 1.42, PPM: Record<FloorId, number> = { ground: 30 * 62 / 61, deck: 1920 / 77.5 * 62 / 61, villa: 35 * 62 / 61 };
 
 // a view at rest: as wide as the room was framed, no taller than looks natural on a tall window
 function rest(w: RoomView, el: HTMLElement): View {
@@ -55,8 +55,11 @@ export function RoomWindow({ v }: { v: Viewport }) {
   const floor = floorById(room.floor), place = placeOf(room.floor, room.id)!, view = place.views[Math.min(room.view, place.views.length - 1)], no = floor.places.indexOf(place);
   const canvas = useRef<HTMLDivElement>(null), eng = useRef<PanoEngine | null>(null), last = useRef<{ view: RoomView; id: string; bare: boolean } | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [hint, setHint] = useState(true), [bare, setBare] = useState(false), [wide, setWide] = useState(false), [out, setOut] = useState(false), [life, setLife] = useState(0);
-  const wedge = useRef<SVGGElement>(null), degrees = useRef<HTMLElement>(null), side = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null);
+  const cone = useRef<SVGGElement>(null), box = useRef<HTMLDivElement>(null), [large, setLarge] = useState(false);
   const src = useCallback((w: RoomView, b: boolean) => PANOS + (b && w.bare ? w.bare : w.pano), []);
+  // the way the pictures lie on the plan, by their address: while one walks from one to the next, what counts is the one still seen
+  const north = useMemo(() => new Map(floor.places.flatMap((p) => p.views.flatMap((w) => [[src(w, false), w], [src(w, true), w]] as const))), [floor, src]), turned = useRef({ north, by: 0 });
+  turned.current = { north, by: isTurned(floor, v) ? 90 : 0 };
 
   // the viewer (made again on the same view if the graphics card lets go of it)
   useLayoutEffect(() => {
@@ -65,15 +68,16 @@ export function RoomWindow({ v }: { v: Viewport }) {
     eng.current = e; last.current = null; e.onFail = () => { setReady(true); setFailed(true); }; if (/[?&]debug/.test(location.search)) (window as unknown as { __pano: PanoEngine }).__pano = e;
     const lost = (x: Event) => x.preventDefault(), back = () => setLife((n) => n + 1);
     c.addEventListener('webglcontextlost', lost); c.addEventListener('webglcontextrestored', back);
-    let raf = 0, told = '';
+    let raf = 0, told = '', shown = NaN, swing = 0, before = NaN;
     const tell = () => {
-      raf = requestAnimationFrame(tell); const w = last.current?.view; if (!w) return;
+      raf = requestAnimationFrame(tell); const g = cone.current, t = turned.current, w = (e.cur.tex && t.north.get(e.cur.url)) || last.current?.view; if (!w || !g) return;
       // (until its picture has come, the way it is going to look)
-      const u = e.cur.tex ? e.cur.v : rest(w, canvas.current!), now = `${w.up} ${u.yaw.toFixed(2)} ${u.fov.toFixed(1)}`; if (now === told) return; told = now;
-      const b = wrap(w.up + u.yaw + NORTH), half = Math.min(85, u.fov / 2) * Math.PI / 180, r = 19, x = r * Math.sin(half), y = -r * Math.cos(half), text = `${Math.round(b) % 360}°`, facing = SIDES[Math.round(b / 45) % 8];
-      wedge.current?.setAttribute('transform', `rotate(${b.toFixed(1)})`); wedge.current?.firstElementChild?.setAttribute('d', `M0 0L${(-x).toFixed(2)} ${y.toFixed(2)}A${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`);
-      if (degrees.current && degrees.current.textContent !== text) degrees.current.textContent = text;
-      if (side.current && side.current.textContent !== facing) side.current.textContent = facing;
+      const u = e.cur.tex ? e.cur.v : rest(w, canvas.current!), to = wrap(w.up + u.yaw - t.by), off = (a: number, b: number) => wrap(a - b + 180) - 180;
+      // it turns along with the view; from one place to the next, where the view jumps, it swings round
+      if (Math.abs(off(to, before)) > 14) swing = 1; before = to;
+      if (swing > 0) { swing = Math.max(0, swing - 0.035); shown = wrap(shown + off(to, shown) * (1 - swing) ** 2); } else shown = to;
+      const now = `rotate(${shown.toFixed(1)})`, wide = u.fov.toFixed(1); if (now + wide === told) return; told = now + wide;
+      g.setAttribute('transform', now); g.firstElementChild!.setAttribute('d', beam(u.fov));
     };
     tell();
     return () => {
@@ -102,13 +106,14 @@ export function RoomWindow({ v }: { v: Viewport }) {
     return () => { gone = true; clearTimeout(beside); };
   }, [view, bare, life]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const big = useRef(large); big.current = large;
   const close = useCallback(() => { setOut(true); setTimeout(() => useApp.setState({ room: null }), 240); }, []);
   const step = useCallback((d: number) => { const n = floor.places.length, p = floor.places[(no + d + n) % n]; useApp.setState({ room: { floor: floor.id, id: p.id, view: 0 } }); }, [floor, no]);
   useEffect(() => {
     box.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (app().booking) return; const g = eng.current;
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') { if (big.current) setLarge(false); else close(); }
       else if (e.key === 'ArrowLeft') g?.nudge(-1.6, 0); else if (e.key === 'ArrowRight') g?.nudge(1.6, 0); else if (e.key === 'ArrowUp') g?.nudge(0, 1.2); else if (e.key === 'ArrowDown') g?.nudge(0, -1.2);
       else if (e.key === '+' || e.key === '=') g?.zoom(-260); else if (e.key === '-') g?.zoom(260);
       else return; e.preventDefault(); setHint(false); if (g) g.drift = false;
@@ -126,15 +131,17 @@ export function RoomWindow({ v }: { v: Viewport }) {
 
   // (a tablet held upright has a window as tall as it is wide, and a little more)
   const full = v.phone || wide, W = Math.round(v.upright ? Math.min(v.w * 0.86, (v.h - 240) / 1.15) : Math.min(Math.max(1240, v.h * 1.15), v.w * 0.74, (v.h - 214) * 16 / 9)), H = Math.round(W * (v.upright ? 1.15 : 9 / 16));
+  // (the bar under a 360 that fills the screen: 88 high, on a phone held upright it takes two lines, held sideways it is flatter)
+  const size = useMemo(() => (full ? { w: v.w, h: v.h - (v.phone ? (v.upright ? 170 : 60) : 88) } : { w: W - 18, h: H }), [full, v, W, H]);
   const where = room.floor === 'villa' ? `Sky villa · Floor ${level}` : room.floor === 'deck' ? 'Amenity deck · Level 5' : 'Ground floor';
   return (
     <div className={'room' + (full ? ' full' : '') + (out ? ' out' : '')} inert={covered} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       {!full && <Behind v={v} />}
       <div className="room-box" role="dialog" aria-modal="true" aria-label={`${place.name}, 360 view`} tabIndex={-1} ref={box} style={full ? undefined : { width: W }}>
         <div className="room-view" style={full ? undefined : { height: H }}>
-          <First src={`${MEDIA}thumbs/${place.thumb}`} gone={ready} key={place.id} />
+          <First src={media(`thumbs/${place.thumb}`)} gone={ready} key={place.id} />
           <div ref={canvas} className={ready && !failed ? 'view in' : 'view'} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={() => { const g = eng.current; if (g) g.zoomTo(g.cur.v.fov < 62 ? rest(view, canvas.current!).fov : 50); }} />
-          <div className="compass"><svg viewBox="-24 -24 48 48" width="52" height="52" aria-hidden="true"><circle r="23" /><path className="n" d="M0 -22.500v4" /><g ref={wedge}><path className="w" /></g><circle className="c" r="2.600" /></svg><div><b ref={(e) => { degrees.current = e; }}>0°</b><small>360° <i /><span ref={side} /></small></div></div>
+          <PlanMap floor={floor} place={place} view={view} v={v} room={size} large={large} setLarge={setLarge} cone={cone} />
           <div className="room-tools">
             {!v.phone && <button className="round dark" aria-label={wide ? 'Smaller window' : 'Fill the screen'} onClick={() => setWide(!wide)}><Icon name={wide ? 'shrink' : 'full'} size={16} /></button>}
             <button className="round dark" aria-label="Close" onClick={close}><Icon name="close" size={17} strokeWidth={2} /></button>

@@ -6,7 +6,7 @@ import { app, clock, useApp } from '../store';
 import { Icon } from './icons';
 
 export function DayNight() {
-  const hour = useApp((s) => s.hour), menu = useApp((s) => s.menu), scene = useApp((s) => s.scene), moving = useApp((s) => s.moving);
+  const hour = useApp((s) => s.hour), menu = useApp((s) => s.menu), moving = useApp((s) => s.moving);
   const track = useRef<HTMLDivElement>(null), [held, setHeld] = useState(false), glide = useRef(0);
   const t = (hour - HOURS.from) / (HOURS.to - HOURS.from);
   const to = useCallback((h: number, ms = 260) => {
@@ -15,6 +15,7 @@ export function DayNight() {
     step();
   }, []);
   useEffect(() => () => cancelAnimationFrame(glide.current), []);
+  useEffect(() => { if (moving) { cancelAnimationFrame(glide.current); setHeld(false); } }, [moving]);   // (a film is told for one hour)
   const at = (x: number) => { const r = track.current!.getBoundingClientRect(); return HOURS.from + (HOURS.to - HOURS.from) * Math.max(0, Math.min(1, (x - r.left) / r.width)); };
   const near = (h: number) => hourOf(Math.round(stepOf(h)));
   const down = (e: React.PointerEvent) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); to(at(e.clientX), 180); };
@@ -25,7 +26,7 @@ export function DayNight() {
     if (d) { to(hourOf(Math.max(0, Math.min(HOURS.steps - 1, Math.round(stepOf(app().hour)) + d)))); e.preventDefault(); e.stopPropagation(); }
     if (e.key === 'Home') to(HOURS.from); if (e.key === 'End') to(HOURS.to);
   };
-  const off = menu || moving !== null || scene === 'arrival';
+  const off = menu || moving !== null;
   return (
     <div className={'daynight' + (off ? ' off' : '') + (held ? ' held' : '')} aria-hidden={off}>
       <b className="time" aria-hidden="true">{clock(hour)}</b>

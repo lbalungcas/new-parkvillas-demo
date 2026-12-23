@@ -15,7 +15,7 @@ for (const q of D) {
     if (i) await p.click(`.views button:nth-child(${i + 1})`);
     await p.waitForSelector('.room-view .view.in', { timeout: 15000 }).catch(() => log.push('not shown ' + q.id));
     await wait(i ? 1700 : 1250);
-    const box = await p.$('.room-box'), t = await p.evaluate(() => [document.querySelector('.room footer small').textContent, document.querySelector('.room footer h2').textContent, document.querySelector('.compass b').textContent + ' ' + document.querySelector('.compass span').textContent].join(' | '));
+    const box = await p.$('.room-box'), t = await p.evaluate(() => [document.querySelector('.room footer small').textContent, document.querySelector('.room footer h2').textContent, 'beam ' + document.querySelector('.beam g').getAttribute('transform') + ', marker ' + ['left', 'top'].map((k) => parseFloat(document.querySelector('.here').style[k]).toFixed(1)).join(' ')].join(' | '));
     await box.screenshot({ path: `${out}/${floor}-${q.no}-${i}.jpg`, type: 'jpeg', quality: 80 }); n++;
     console.log(floor, q.no, q.id, 'view', i + 1, t);
   }

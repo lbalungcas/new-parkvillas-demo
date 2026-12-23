@@ -98,9 +98,9 @@ def bands(check=None):
     deck = [D(*CURVE[0])] + rounded([D(*q) for q in CURVE[1:-1]]) + [D(*CURVE[-1])] + list(BACK); under = [flat_(O, DECK)] + quads(o2, DECK, DECK + TERRACE - .3); over = [flat_(O, DECK + TERRACE - .3)] + quads(o2, DECK + TERRACE - .3, DECK + 40)
     grid = rounded(GRID); q = flat_(grid, 3); i = int(q[:, 0].argmin()); grid = grid[:i + 1] if grid[0][1] < grid[-1][1] else grid[i:]          # (the ground floor: its front, down to where the trees begin)
     d, g = area([flat_(deck, DECK)] + under, over), area(quads(grid, 1.3, 5.5))
-    # left, right: where a name beside it points to and where the line to its card begins; dot: the pool, and the drive-in court; low: how far down the pointer still means it
-    def told(n, p, left, right, dot, low): x, y = zip(*p); one = lambda q: r1(seen([q])[0][0]); return dict(n=n, top=min(y), bot=max(y), left=one(left), right=one(right), dot=one(dot), low=one(low)[1], shape=p)
-    F += [told(5, d, (*D(425, 12), DECK), (18, -17.1, DECK), (34, -8, DECK), (-29, -9, 15.9)), told(1, g, (*grid[-1], 3.4), (*grid[0], 3.4), (-23.5, -3.8, 0), (-29, -9, 0))]
+    # left, right: where a name beside it points to and where the line to its card begins; low: how far down the pointer still means it
+    def told(n, p, left, right, low): x, y = zip(*p); one = lambda q: r1(seen([q])[0][0]); return dict(n=n, top=min(y), bot=max(y), left=one(left), right=one(right), low=one(low)[1], shape=p)
+    F += [told(5, d, (*D(425, 12), DECK), (18, -17.1, DECK), (-29, -9, 15.9)), told(1, g, (*grid[-1], 3.4), (*grid[0], 3.4), (-29, -9, 0))]
     o = dict(w=W, h=H, x0=round(float(min(e[0][0] for e in E[:48])), 1), x1=round(float(max(e[0][-1] for e in E[:48])), 1), crown=round(float(min(E[0][1])), 1), foot=round(float(seen([(-29, -9, 1.3)])[0][0][1]), 1), mid=mid, floors=F, edges=[dict(x0=round(float(x[0]), 1), x1=round(float(x[-1]), 1), y=r1(y)) for x, y in E])
     json.dump(o, open(ROOT + 'src/data/tower.json', 'w'), separators=(',', ':')); print('tower.json', round(os.path.getsize(ROOT + 'src/data/tower.json') / 1024, 1), 'KB', {k: v for k, v in o.items() if k not in ('floors', 'edges')}); print([{k: v for k, v in f.items() if k != 'shape'} for f in F if f['n'] in (51, 50, 38, 6, 5, 1)], 'deck', len(d), 'points, ground', len(g))
     if check:

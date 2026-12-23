@@ -11,5 +11,5 @@ await Promise.all([
   go('villa', 1920, 1080, false, '#villa-38'), go('villa-day', 1920, 1080, false, '#villa-38', slide(6)),
 ]);
 await Promise.all([ go('villa-list', 1920, 1080, false, '#villa-38', click('.picker-head')), go('deck-square', 1280, 1024, false, '#deck'), go('ground-wide', 2560, 1080, false, '#ground', slide(6)), go('villa-phone', 390, 844, true, '#villa-38') ]);
-await Promise.all([ go('deck-phone-day', 390, 844, true, '#deck', slide(6)), go('ground-sideways', 844, 390, true, '#ground'), go('arrival', 1920, 1080, false, '#arrival'), go('room', 1920, 1080, false, '#villa-38/living', null, true) ]);
+await Promise.all([ go('deck-phone-day', 390, 844, true, '#deck', slide(6)), go('ground-sideways', 844, 390, true, '#ground'), go('room-plan', 1920, 1080, false, '#deck/cabana', click('.map-plan'), true), go('room', 1920, 1080, false, '#villa-38/living', null, true) ]);
 await go('room-phone', 390, 844, true, '#villa-38/living', null, true); console.log(fs.readdirSync(out).length, 'pictures');
