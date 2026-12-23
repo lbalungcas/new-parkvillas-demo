@@ -18,6 +18,7 @@ for (const group of [
   [['every-move', [url, 'evening']], ['every-move', [url, 'day']], ['every-move', [url, 'evening'], { PHONE: 'yes' }]],
   [['way-back', [url, 'back'], { CALM: 'yes' }], ['way-back', [url, 'clicks'], { CALM: 'yes' }], ['every-move', [url, 'day'], { PHONE: 'yes' }]],
   ...[{}, { SIZE: '1280x580' }, { SIZE: '820x1180' }, { PHONE: 'yes' }, { PHONE: '844x390' }, { PHONE: '667x375' }].map((e) => ['villa,ground', 'deck,rooms', 'lounge,spa'].map((f) => ['plan-map', [url, f], e])),
+  ...['computer', 'phone', 'sideways'].map((k) => [['cut-off', [url, k]]]),
   [['back', [url]], ['back', [url], { PHONE: 'yes' }], ['room-names', [url]]],
   [['any-order', [url, '1']], ['any-order', [url, '2']], ['any-order', [url, '3'], { PHONE: 'yes' }]],
   [['many-rooms', ['computer', url]], ['many-rooms', ['phone', url]], ...(safari ? [['visit-safari', ['phone', url], { SIZE: '844x390' }]] : [])],
