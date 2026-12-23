@@ -1,8 +1,8 @@
 // Park Villas, the interactive 3D floor plans (see README.md).
 // The plans, films and tower pictures are in public/media and go out with the site. PV_MEDIA in the environment says
 // they are served from another address instead (it ends in a slash); they are then left out of dist.
-// The 360s are the showcase's own pictures, served from where they already are (GitHub Pages, repo
-// lbalungcas/parkvillas); PV_PANOS points elsewhere.
+// The 360s of the ground floor, the deck and the villas are the showcase's own pictures, served from where they already are (GitHub
+// Pages, repo lbalungcas/parkvillas); PV_PANOS points elsewhere. Those of the levels 1 to 3 and the juice bar are in public/media/pano.
 import { createHash, type Hash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';

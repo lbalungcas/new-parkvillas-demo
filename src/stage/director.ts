@@ -8,6 +8,7 @@ import { ahead } from './frames';
 import { filmAhead, filmElement, filmFile, filmInfo, filmRate, filmStart, letGo, timeScreen, zoomOf, zoomSpeed, type Move } from './films';
 import { coverBox, floats, planBox, towerBetween, towerCss, towerStart, towerRest, viewport, type Box, type Cam, type Viewport } from './fit';
 import type { PlanPainter } from './frames';
+import { settleHour } from './hour';
 import { paintBehind } from './soft';
 
 // the parts of the stage, put here by the components that hold them
@@ -167,10 +168,13 @@ export function settleIn(floor: FloorId) {
   if (!calm) filmAhead(`leave-${filmStart(floor, s.level, s.hour, t).name}`, s.hour, t);
   ahead(floor, s.hour, true).then(() => further(floor));
 }
-// Over a good line, then also what leads to the other floors from here, one after the other
+// Over a good line, then also what leads to other floors from here, one after the other: from the tower all of them, from an open
+// floor the nearest ones (the others are fetched when the pointer comes to their button). On a phone, whose data may cost, fewer
 export async function further(from: FloorId | 'tower') {
-  for (const f of FLOORS) {
-    const s = app(); if (f.id === from || !roomy() || s.moving || (from === 'tower' ? s.scene !== 'tower' : s.scene !== 'plan' || s.floor !== from)) continue;
+  const i = FLOORS.findIndex((f) => f.id === from), up = [...FLOORS].reverse(), few = viewport().phone;
+  const next = i < 0 ? up.slice(0, few ? 2 : undefined) : up.filter((f) => f.id !== from).sort((a, b) => Math.abs(FLOORS.indexOf(a) - i) - Math.abs(FLOORS.indexOf(b) - i)).slice(0, few ? 1 : 3);
+  for (const f of next) {
+    const s = app(); if (!roomy() || s.moving || (from === 'tower' ? s.scene !== 'tower' : s.scene !== 'plan' || s.floor !== from)) continue;
     const t = planBox(f, viewport()).turned; await ahead(f.id, s.hour, false, true);
     if (!calm) await filmFile(from === 'tower' ? `enter-${filmStart(f.id, s.level, s.hour, t).name}` : (`${from}-${f.id}` as Move), s.hour, t);
   }
@@ -219,7 +223,7 @@ export async function enter(floor: FloorId, level?: number): Promise<boolean> {
 // Back to the tower, where it is evening whatever the slider said: after a film by day dusk falls while the tower draws back
 // (TowerScene.tsx). From the moment it is in sight again a floor can be picked on it
 export async function leave(): Promise<boolean> {
-  const queue = later('tower', leave); if (queue) return queue; const s = app(); if (s.scene === 'tower') return true;
+  const queue = later('tower', leave); if (queue) return queue; settleHour(); const s = app(); if (s.scene === 'tower') return true;
   const v = viewport(), b = towerRest(v), x0 = holdShift();
   useApp.setState({ moving: 'leave', going: 'tower', next: null, menu: false, dot: null, hover: null });
   const box = planBox(floorById(s.floor), v), end = coverBox(box.turned, v), n = levelOfFloor(s.floor, s.level), a = closeUp(s.floor, n, end, v), start = filmStart(s.floor, n, s.hour, box.turned);
@@ -240,7 +244,7 @@ export async function leave(): Promise<boolean> {
 }
 
 async function change(floor: FloorId, level?: number): Promise<boolean> {
-  const s = app(); if (floor === s.floor) { if (level && floor === 'villa') useApp.setState({ level }); return true; }
+  settleHour(); const s = app(); if (floor === s.floor) { if (level && floor === 'villa') useApp.setState({ level }); return true; }
   const x0 = holdShift(), v = viewport();
   useApp.setState({ moving: 'change', going: floor, next: null, menu: false, dot: null });
   const was = planBox(floorById(s.floor), v), to = planBox(floorById(floor), v);

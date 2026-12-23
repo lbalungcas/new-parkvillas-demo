@@ -4,7 +4,7 @@
 .top > * { pointer-events: auto; }
 .brand { justify-self: start; padding: 6px 0; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55); }
 .brand b { display: block; font-size: 15.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
-.brand small { display: block; margin-top: 4px; font-size: 12px; font-weight: 550; color: rgba(244, 239, 231, 0.76); }
+.brand small { display: block; margin-top: 4px; font-size: 12px; font-weight: 550; color: rgba(244, 239, 231, 0.76); white-space: nowrap; }
 .cream { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 99px; background: var(--cream); color: #1b1613; font-size: 13px; font-weight: 700; white-space: nowrap; transition: background 0.2s, transform 0.2s; }
 .cream:hover { background: #fff; }
 .cream:active { transform: scale(0.97); }
@@ -13,6 +13,10 @@
 .ask { padding: 0 34px; font-size: 13px; font-weight: 650; }
 .nav { padding: 4px; gap: 2px; }
 .nav button { height: 34px; padding: 0 17px; border-radius: 99px; font-size: 13px; font-weight: 620; color: rgba(244, 239, 231, 0.82); transition: background 0.25s, color 0.25s; white-space: nowrap; }
+/* (six floors by their whole names: a little closer) */
+.nav.whole button { padding: 0 13px; font-size: 12.5px; }
+@media (max-width: 960px) { .nav button { padding: 0 12px; font-size: 12.5px; } .top { padding: 0 24px; } }
+@media (max-width: 810px) { .nav button { padding: 0 9px; font-size: 12px; } }
 .nav button:hover { color: #fff; background: rgba(255, 246, 232, 0.08); }
 .nav button.on { background: var(--cream); color: #1b1613; }
 
@@ -30,10 +34,14 @@
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 .floor-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; transition: background 0.2s; }
 .floor-row i { min-width: 38px; font-size: 11.5px; font-weight: 700; color: var(--gold); }
-.floor-row b { font-weight: 640; margin-right: auto; }
-.floor-row:hover { background: rgba(217, 180, 131, 0.26); }
+.floor-row b { font-weight: 640; margin-right: auto; white-space: nowrap; }
+.floor-row small { font-size: 11px; font-weight: 560; color: rgba(244, 239, 231, 0.5); white-space: nowrap; }
+.floor-row.quiet { height: 28px; font-size: 12.5px; color: rgba(244, 239, 231, 0.5); }
+.floor-row.quiet b { font-weight: 540; }
+.floor-row:not(.quiet):hover { background: rgba(217, 180, 131, 0.26); }
 .picker section.on .floor-row { background: var(--cream); color: #1b1613; cursor: default; }
 .picker section.on .floor-row i { color: #8a5f2c; }
+.picker section.on .floor-row small { color: rgba(27, 22, 19, 0.62); }
 .rooms { padding: 7px 0 9px; }
 .rooms > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 27px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 520; color: rgba(244, 239, 231, 0.86); }
 .rooms > button i { width: 20px; font-size: 11.5px; font-weight: 650; color: rgba(244, 239, 231, 0.5); font-variant-numeric: tabular-nums; }

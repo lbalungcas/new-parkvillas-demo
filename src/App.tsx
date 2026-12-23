@@ -1,7 +1,7 @@
 // The page: the tower and a floor opened from above, one stage with the bars and panels over it.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { PANOS } from './config';
-import { FIRST_VILLA, floorById, LAST_VILLA, placeOf, type FloorId } from './data/floors';
+import { pano } from './config';
+import { FIRST_VILLA, floorById, FLOORS, LAST_VILLA, placeOf, type FloorId } from './data/floors';
 import { ahead } from './pano/pano';
 import { enter, leave, parts } from './stage/director';
 import { useViewport } from './stage/fit';
@@ -56,15 +56,16 @@ function useEager() {
     const off = useApp.subscribe((s, p) => {
       if (s.dot === p.dot) return; clearTimeout(t); if (!s.dot) return;
       const w = placeOf(s.floor, s.dot)?.views[0];
-      if (w) t = window.setTimeout(() => ahead(PANOS + w.pano), 120);
+      if (w) t = window.setTimeout(() => ahead(pano(w.pano)), 120);
     });
     return () => { off(); clearTimeout(t); };
   }, []);
 }
 
-// The address says what is open (#villa-38, #villa-38/living, #deck, #ground/arrival), so a view can be sent to somebody and
+// The address says what is open (#villa-38, #villa-38/living, #deck, #spa/sauna), so a view can be sent to somebody and
 // the browser's Back closes a room or goes back to the tower.
 const address = (s: App) => { const f = s.room?.floor ?? s.floor; return s.scene === 'plan' ? `#${f}${f === 'villa' ? '-' + s.level : ''}${s.room ? '/' + s.room.id : ''}` : ''; };
+const ADDRESS = new RegExp(`^#(${FLOORS.map((f) => f.id).join('|')})(?:-(\\d+))?(?:/([\\w-]+))?$`);
 const put = (how: 'pushState' | 'replaceState', h: string) => { if (h !== location.hash) history[how](null, '', h || location.pathname + location.search); };
 function useAddress() {
   useEffect(() => {
@@ -73,7 +74,7 @@ function useAddress() {
     const read = async () => {
       const my = ++last, old = () => my !== last; reading = true;
       while (!app().seen) { await new Promise((r) => setTimeout(r, 50)); if (old()) return; }
-      const m = /^#(villa|deck|ground)(?:-(\d+))?(?:\/([\w-]+))?$/.exec(location.hash), f = (m?.[1] ?? null) as FloorId | null, room = f && placeOf(f, m![3] ?? null);
+      const m = ADDRESS.exec(location.hash), f = (m?.[1] ?? null) as FloorId | null, room = f && placeOf(f, m![3] ?? null);
       const n = f === 'villa' && m![2] ? Math.max(FIRST_VILLA, Math.min(LAST_VILLA, +m![2])) : undefined, was = app().room;
       if (was && (was.floor !== f || was.id !== room?.id)) useApp.setState({ room: null });
       await (f ? enter(f, n) : leave()); if (old()) return;

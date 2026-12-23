@@ -1,5 +1,5 @@
 :root {
-  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --ink: #14110f; --panel: rgba(22, 18, 16, 0.86); --line: rgba(255, 246, 232, 0.12); --cream: #f3ecdf; --cream-2: #fffaf0; --text: #f4efe7; --soft: rgba(244, 239, 231, 0.62); --gold: #d9b483;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1); --font: 'Manrope Variable', system-ui, sans-serif;
 }

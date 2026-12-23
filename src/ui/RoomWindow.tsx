@@ -1,8 +1,8 @@
 // A room's 360 in a window over the plan: the exact panoramas, looked round by dragging, with the floor's plan in the
 // corner. Rooms taken from more than one spot have their views as numbers; the villa's rooms can be seen furnished or bare.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { media, PANOS } from '../config';
-import { floorById, placeOf, type FloorId, type RoomView } from '../data/floors';
+import { media, pano } from '../config';
+import { floorById, metre, placeOf, titleOf, type FloorId, type RoomView } from '../data/floors';
 import { away, FOV, glass, PanoEngine, type Move, type View } from '../pano/pano';
 import { TOUCH } from '../pano/device';
 import { roomy } from '../pano/net';
@@ -15,8 +15,8 @@ import { Icon } from './icons';
 import { beam, isTurned, PlanMap } from './PlanMap';
 
 const wrap = (a: number) => ((a % 360) + 360) % 360;
-// the pictures' lenses stand this high (metres), and the plan picture's pixels to a metre at the dots' height
-const CAM_H = 1.42, PPM: Record<FloorId, number> = { ground: 30 * 62 / 61, deck: 1920 / 77.5 * 62 / 61, villa: 35 * 62 / 61 };
+// how high the lens of a picture stood (metres)
+const lens = (w: RoomView) => w.tall ?? 1.42;
 
 // a view at rest: as wide as the room was framed, no taller than looks natural on a tall window
 function rest(w: RoomView, el: HTMLElement): View {
@@ -25,7 +25,7 @@ function rest(w: RoomView, el: HTMLElement): View {
 }
 // the straight way between two views of one room, as the viewer walks it
 function way(a: RoomView, b: RoomView, f: FloorId): Move | undefined {
-  const dx = (b.at[0] - a.at[0]) / PPM[f], dy = -(b.at[1] - a.at[1]) / PPM[f], d = Math.hypot(dx, dy) / CAM_H, ha = 90 - a.up, hb = 90 - b.up;
+  const m = metre(f), dx = (b.at[0] - a.at[0]) / m, dy = -(b.at[1] - a.at[1]) / m, d = (2 * Math.hypot(dx, dy)) / (lens(a) + lens(b)), ha = 90 - a.up, hb = 90 - b.up;
   return d < 0.3 || d > 7 ? undefined : { yaw: wrap(ha - Math.atan2(dy, dx) * 180 / Math.PI), d, turn: hb - ha };
 }
 
@@ -56,7 +56,7 @@ export function RoomWindow({ v }: { v: Viewport }) {
   const canvas = useRef<HTMLDivElement>(null), eng = useRef<PanoEngine | null>(null), last = useRef<{ view: RoomView; id: string; bare: boolean } | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [hint, setHint] = useState(true), [bare, setBare] = useState(false), [wide, setWide] = useState(false), [out, setOut] = useState(false), [life, setLife] = useState(0);
   const cone = useRef<SVGGElement>(null), box = useRef<HTMLDivElement>(null), [large, setLarge] = useState(false);
-  const src = useCallback((w: RoomView, b: boolean) => PANOS + (b && w.bare ? w.bare : w.pano), []);
+  const src = useCallback((w: RoomView, b: boolean) => pano(b && w.bare ? w.bare : w.pano), []);
   // the way the pictures lie on the plan, by their address: while one walks from one to the next, what counts is the one still seen
   const north = useMemo(() => new Map(floor.places.flatMap((p) => p.views.flatMap((w) => [[src(w, false), w], [src(w, true), w]] as const))), [floor, src]), turned = useRef({ north, by: 0 });
   turned.current = { north, by: isTurned(floor, v) ? 90 : 0 };
@@ -133,7 +133,6 @@ export function RoomWindow({ v }: { v: Viewport }) {
   const full = v.phone || wide, W = Math.round(v.upright ? Math.min(v.w * 0.86, (v.h - 240) / 1.15) : Math.min(Math.max(1240, v.h * 1.15), v.w * 0.74, (v.h - 214) * 16 / 9)), H = Math.round(W * (v.upright ? 1.15 : 9 / 16));
   // (the bar under a 360 that fills the screen: 88 high, on a phone held upright it takes two lines, held sideways it is flatter)
   const size = useMemo(() => (full ? { w: v.w, h: v.h - (v.phone ? (v.upright ? 170 : 60) : 88) } : { w: W - 18, h: H }), [full, v, W, H]);
-  const where = room.floor === 'villa' ? `Sky villa · Floor ${level}` : room.floor === 'deck' ? 'Amenity deck · Level 5' : 'Ground floor';
   return (
     <div className={'room' + (full ? ' full' : '') + (out ? ' out' : '')} inert={covered} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       {!full && <Behind v={v} />}
@@ -155,7 +154,7 @@ export function RoomWindow({ v }: { v: Viewport }) {
           {failed && <div className="room-hint">This view could not be loaded. Check the connection and open it again.</div>}
         </div>
         <footer>
-          <div><small>{where} · {place.no}</small><h2>{place.name}<em>{place.sub}</em></h2></div>
+          <div><small>{titleOf(floor, level)} · {place.no}</small><h2>{place.name}<em>{place.sub}</em></h2></div>
           <span className="steps"><button className="round line" aria-label="Previous room" onClick={() => step(-1)}><Icon name="left" size={17} /></button><button className="round line" aria-label="Next room" onClick={() => step(1)}><Icon name="right" size={17} /></button></span>
           <button className="cream" onClick={() => useApp.setState({ booking: true })}>Book a viewing</button>
         </footer>

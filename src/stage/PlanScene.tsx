@@ -2,12 +2,12 @@
 // numbered dot where each 360 was taken.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { media } from '../config';
-import { DECK_ROOMS, floorById, PLAN_H, PLAN_W, type Floor, type Place } from '../data/floors';
+import { floorById, PLAN_H, PLAN_W, type Floor, type Place } from '../data/floors';
 import { TOUCH } from '../pano/device';
 import { app, isDark, useApp, usePick } from '../store';
 import { Icon } from '../ui/icons';
 import { parts, settleIn } from './director';
-import { asideOf, clear, floats, onScreen, planBox, type Box, type Viewport } from './fit';
+import { apart, asideOf, clear, floats, labels, onScreen, planBox, type Box, type Viewport } from './fit';
 import { PlanPainter } from './frames';
 import { AROUND } from './soft';
 
@@ -47,12 +47,13 @@ function Beyond({ width: w, css }: { width: number; css: string }) {
 
 const DOT = 34;
 const Dots = memo(function Dots({ floor, box, v }: { floor: Floor; box: Box; v: Viewport }) {
-  const dot = useApp((s) => s.dot), at = useMemo(() => floor.places.map((p) => clear(onScreen(box, p.at), v)), [floor, box, v]);
+  const dot = useApp((s) => s.dot), at = useMemo(() => apart(floor.places.map((p) => clear(onScreen(box, p.at), v)), v.phone ? 31 : 38), [floor, box, v]);
+  const names = useMemo(() => (v.phone ? [] : labels(floor.named.map((r) => r.name), floor.named.map((r) => onScreen(box, r.at)), at)), [floor, box, v, at]);
   const open = (p: Place) => useApp.setState({ room: { floor: floor.id, id: p.id, view: 0 }, dot: null });
   const over = floor.places.findIndex((p) => p.id === dot);
   return (
     <div className="dots">
-      {floor.id === 'deck' && !v.phone && DECK_ROOMS.map((r) => { const [x, y] = onScreen(box, r.at); return <span key={r.name} className="room-name" style={{ left: x, top: y }}>{r.name}</span>; })}
+      {names.map((r) => <span key={r.name} className="room-name" style={{ left: r.at[0], top: r.at[1] }}>{r.name}</span>)}
       {floor.places.map((p, i) => (
         <button key={p.id} className={'dot' + (dot === p.id ? ' on' : '')} style={{ left: at[i][0], top: at[i][1], animationDelay: `${60 + i * 22}ms` }} aria-label={`${p.no} ${p.name}: open the 360 view`}
           onPointerEnter={(e) => { if (e.pointerType !== 'touch') useApp.setState({ dot: p.id }); }} onPointerLeave={() => { if (app().dot === p.id) useApp.setState({ dot: null }); }}

@@ -6,6 +6,24 @@
    "cx": -6.4,
    "cy": 0.2
   },
+  "lounge": {
+   "height": 62,
+   "ppm": 28,
+   "cx": -15,
+   "cy": 0.3
+  },
+  "rooms": {
+   "height": 62,
+   "ppm": 28,
+   "cx": -15,
+   "cy": 0.3
+  },
+  "spa": {
+   "height": 62,
+   "ppm": 28,
+   "cx": -15,
+   "cy": 0.3
+  },
   "deck": {
    "height": 62,
    "ppm": 24.774193548387096,
@@ -300,6 +318,638 @@
      "look": [
       268,
       -6
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "lounge": [
+  {
+   "no": "01",
+   "id": "arrival",
+   "name": "The arrival",
+   "sub": "Art wall, two armchairs",
+   "at": [
+    984.2,
+    562.5
+   ],
+   "thumb": "l1-arrival.jpg",
+   "views": [
+    {
+     "cam": 1,
+     "pano": "l1-01",
+     "at": [
+      984.2,
+      562.5
+     ],
+     "up": 0,
+     "tall": 1.35,
+     "look": [
+      215,
+      -5
+     ],
+     "fov": 92
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "lounge",
+   "name": "The lounge",
+   "sub": "Curved sofas, lit ceiling",
+   "at": [
+    812.3,
+    561.9
+   ],
+   "thumb": "l1-lounge.jpg",
+   "views": [
+    {
+     "cam": 2,
+     "pano": "l1-02",
+     "at": [
+      812.3,
+      561.9
+     ],
+     "up": 15.3,
+     "tall": 1.35,
+     "look": [
+      185,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 7,
+     "pano": "l1-07",
+     "at": [
+      861,
+      633.3
+     ],
+     "up": 269.6,
+     "tall": 1.35,
+     "look": [
+      318,
+      -7
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 3,
+     "pano": "l1-03",
+     "at": [
+      740.3,
+      576.7
+     ],
+     "up": 352,
+     "tall": 1.12,
+     "look": [
+      165,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "bar",
+   "name": "The bar",
+   "sub": "Stone counter, tub chairs",
+   "at": [
+    746.6,
+    795.3
+   ],
+   "thumb": "l1-bar.jpg",
+   "views": [
+    {
+     "cam": 5,
+     "pano": "l1-05",
+     "at": [
+      746.6,
+      795.3
+     ],
+     "up": 307.3,
+     "tall": 1.35,
+     "look": [
+      215,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 6,
+     "pano": "l1-06",
+     "at": [
+      851.3,
+      797.3
+     ],
+     "up": 180,
+     "tall": 1.35,
+     "look": [
+      118,
+      -7
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "04",
+   "id": "terrace",
+   "name": "The terrace",
+   "sub": "Planters, stone tables",
+   "at": [
+    603.1,
+    674.9
+   ],
+   "thumb": "l1-terrace.jpg",
+   "views": [
+    {
+     "cam": 8,
+     "pano": "l1-08",
+     "at": [
+      603.1,
+      674.9
+     ],
+     "up": 94.3,
+     "tall": 1.35,
+     "look": [
+      106,
+      -8
+     ],
+     "fov": 100
+    },
+    {
+     "cam": 4,
+     "pano": "l1-04",
+     "at": [
+      678.5,
+      693.7
+     ],
+     "up": 103.3,
+     "tall": 1.35,
+     "look": [
+      165,
+      -4
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "05",
+   "id": "dining",
+   "name": "The dining room",
+   "sub": "One large timber table",
+   "at": [
+    811.4,
+    359.9
+   ],
+   "thumb": "l1-dining.jpg",
+   "views": [
+    {
+     "cam": 9,
+     "pano": "l1-09",
+     "at": [
+      811.4,
+      359.9
+     ],
+     "up": 151.5,
+     "tall": 1.35,
+     "look": [
+      75,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "06",
+   "id": "kitchen",
+   "name": "The show kitchen",
+   "sub": "Dark stone island",
+   "at": [
+    664.9,
+    311.8
+   ],
+   "thumb": "l1-kitchen.jpg",
+   "views": [
+    {
+     "cam": 10,
+     "pano": "l1-10",
+     "at": [
+      664.9,
+      311.8
+     ],
+     "up": 89.9,
+     "tall": 1.35,
+     "look": [
+      335,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "no": "01",
+   "id": "lobby-lounge",
+   "name": "The lobby lounge",
+   "sub": "Sofas behind a timber arch",
+   "at": [
+    1034.8,
+    524.6
+   ],
+   "thumb": "l2-lobby-lounge.jpg",
+   "views": [
+    {
+     "cam": 1,
+     "pano": "l2-01",
+     "at": [
+      1034.8,
+      524.6
+     ],
+     "up": 180,
+     "tall": 0.88,
+     "look": [
+      172,
+      -5
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 2,
+     "pano": "l2-02",
+     "at": [
+      1036.6,
+      428.7
+     ],
+     "up": 360,
+     "tall": 1,
+     "look": [
+      165,
+      -8
+     ],
+     "fov": 90
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "meeting",
+   "name": "The meeting room",
+   "sub": "Long table, wide windows",
+   "at": [
+    757.7,
+    566.2
+   ],
+   "thumb": "l2-meeting.jpg",
+   "views": [
+    {
+     "cam": 4,
+     "pano": "l2-04",
+     "at": [
+      757.7,
+      566.2
+     ],
+     "up": 179.7,
+     "tall": 1.35,
+     "look": [
+      178,
+      -8
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 3,
+     "pano": "l2-03",
+     "at": [
+      718.1,
+      427.9
+     ],
+     "up": 321.7,
+     "tall": 1.35,
+     "look": [
+      205,
+      -7
+     ],
+     "fov": 90
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "working",
+   "name": "The working area",
+   "sub": "Six desks, whiteboards",
+   "at": [
+    689.1,
+    808.4
+   ],
+   "thumb": "l2-working.jpg",
+   "views": [
+    {
+     "cam": 7,
+     "pano": "l2-07",
+     "at": [
+      689.1,
+      808.4
+     ],
+     "up": 298.3,
+     "tall": 1.35,
+     "look": [
+      170,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 5,
+     "pano": "l2-05",
+     "at": [
+      792.7,
+      793.6
+     ],
+     "up": 0.1,
+     "tall": 1.35,
+     "look": [
+      160,
+      -9
+     ],
+     "fov": 92
+    },
+    {
+     "cam": 6,
+     "pano": "l2-06",
+     "at": [
+      855,
+      838.8
+     ],
+     "up": 89.9,
+     "tall": 1.35,
+     "look": [
+      176,
+      -8
+     ],
+     "fov": 84
+    }
+   ]
+  }
+ ],
+ "spa": [
+  {
+   "no": "01",
+   "id": "lift-lobby",
+   "name": "The lift lobby",
+   "sub": "Timber walls, slate floor",
+   "at": [
+    1473.4,
+    537.4
+   ],
+   "thumb": "l3-lift-lobby.jpg",
+   "views": [
+    {
+     "cam": 1,
+     "pano": "l3-01",
+     "at": [
+      1473.4,
+      537.4
+     ],
+     "up": 90,
+     "tall": 1.35,
+     "look": [
+      165,
+      -5
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "02",
+   "id": "reception",
+   "name": "The spa reception",
+   "sub": "Beside the curved stair",
+   "at": [
+    956.3,
+    528.3
+   ],
+   "thumb": "l3-reception.jpg",
+   "views": [
+    {
+     "cam": 2,
+     "pano": "l3-02",
+     "at": [
+      956.3,
+      528.3
+     ],
+     "up": 95.5,
+     "tall": 1.24,
+     "look": [
+      325,
+      -4
+     ],
+     "fov": 92
+    }
+   ]
+  },
+  {
+   "no": "03",
+   "id": "hallway",
+   "name": "The wet spa hallway",
+   "sub": "Curved walls, lit from below",
+   "at": [
+    905.6,
+    662.1
+   ],
+   "thumb": "l3-hallway.jpg",
+   "views": [
+    {
+     "cam": 4,
+     "pano": "l3-04",
+     "at": [
+      905.6,
+      662.1
+     ],
+     "up": 54.7,
+     "tall": 1.35,
+     "look": [
+      165,
+      -4
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 5,
+     "pano": "l3-05",
+     "at": [
+      796.4,
+      763.4
+     ],
+     "up": 303.2,
+     "tall": 1.35,
+     "look": [
+      172,
+      -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "04",
+   "id": "pool",
+   "name": "The thermal pool",
+   "sub": "With a cold plunge pool",
+   "at": [
+    827.7,
+    774.8
+   ],
+   "thumb": "l3-pool.jpg",
+   "views": [
+    {
+     "cam": 6,
+     "pano": "l3-06",
+     "at": [
+      827.7,
+      774.8
+     ],
+     "up": 248.8,
+     "tall": 1.35,
+     "look": [
+      235,
+      -10
+     ],
+     "fov": 104
+    }
+   ]
+  },
+  {
+   "no": "05",
+   "id": "steam",
+   "name": "The steam room",
+   "sub": "Dark mosaic benches",
+   "at": [
+    743.1,
+    758
+   ],
+   "thumb": "l3-steam.jpg",
+   "views": [
+    {
+     "cam": 7,
+     "pano": "l3-07",
+     "at": [
+      743.1,
+      758
+     ],
+     "up": 126,
+     "tall": 1.35,
+     "look": [
+      215,
+      -12
+     ],
+     "fov": 90
+    }
+   ]
+  },
+  {
+   "no": "06",
+   "id": "sauna",
+   "name": "The sauna",
+   "sub": "Curved benches, a window",
+   "at": [
+    746.6,
+    810.4
+   ],
+   "thumb": "l3-sauna.jpg",
+   "views": [
+    {
+     "cam": 8,
+     "pano": "l3-08",
+     "at": [
+      746.6,
+      810.4
+     ],
+     "up": 60.9,
+     "tall": 1.35,
+     "look": [
+      140,
+      -12
+     ],
+     "fov": 90
+    }
+   ]
+  },
+  {
+   "no": "07",
+   "id": "lounge",
+   "name": "The spa lounge",
+   "sub": "Daybeds along the window",
+   "at": [
+    812.3,
+    577.3
+   ],
+   "thumb": "l3-lounge.jpg",
+   "views": [
+    {
+     "cam": 3,
+     "pano": "l3-03",
+     "at": [
+      812.3,
+      577.3
+     ],
+     "up": 123.6,
+     "tall": 1.35,
+     "look": [
+      185,
+      -8
+     ],
+     "fov": 92
+    }
+   ]
+  },
+  {
+   "no": "08",
+   "id": "treatment",
+   "name": "The double treatment room",
+   "sub": "Two beds, own bathroom",
+   "at": [
+    961.1,
+    875.5
+   ],
+   "thumb": "l3-treatment.jpg",
+   "views": [
+    {
+     "cam": 9,
+     "pano": "l3-09",
+     "at": [
+      961.1,
+      875.5
+     ],
+     "up": 359.3,
+     "tall": 1.35,
+     "look": [
+      185,
+      -9
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 10,
+     "pano": "l3-10",
+     "at": [
+      1024.9,
+      947.2
+     ],
+     "up": 90.1,
+     "tall": 1.35,
+     "look": [
+      180,
+      -8
      ],
      "fov": 84
     }
@@ -861,6 +1511,64 @@
      "look": [
       100,
       -6
+     ],
+     "fov": 84
+    }
+   ]
+  },
+  {
+   "no": "16",
+   "id": "juice-bar",
+   "name": "The juice bar",
+   "sub": "Marble counter, green sofas",
+   "at": [
+    1170.3,
+    608
+   ],
+   "thumb": "l4-juice-bar.jpg",
+   "views": [
+    {
+     "cam": 27,
+     "pano": "l4-01",
+     "at": [
+      1170.3,
+      608
+     ],
+     "up": 0,
+     "tall": 1.35,
+     "look": [
+      192,
+      -6
+     ],
+     "fov": 84
+    },
+    {
+     "cam": 29,
+     "pano": "l4-03",
+     "at": [
+      1119.4,
+      783.2
+     ],
+     "up": 0,
+     "tall": 1.35,
+     "look": [
+      165,
+      -12
+     ],
+     "fov": 96
+    },
+    {
+     "cam": 28,
+     "pano": "l4-02",
+     "at": [
+      1078.3,
+      722.8
+     ],
+     "up": 270,
+     "tall": 1.35,
+     "look": [
+      120,
+      -7
      ],
      "fov": 84
     }
@@ -1771,62 +2479,126 @@
    ]
   }
  ],
- "deckRooms": [
-  {
-   "name": "Yoga",
-   "at": [
-    499.3,
-    313.4
-   ]
-  },
-  {
-   "name": "Pilates",
-   "at": [
-    682,
-    345.5
-   ]
-  },
-  {
-   "name": "Changing rooms",
-   "at": [
-    929,
-    333.1
-   ]
-  },
-  {
-   "name": "Fitness gym",
-   "at": [
-    479.5,
-    713.4
-   ]
-  },
-  {
-   "name": "Lifts",
-   "at": [
-    921.6,
-    544.5
-   ]
-  },
-  {
-   "name": "Administration",
-   "at": [
-    929,
-    728.2
-   ]
-  },
-  {
-   "name": "Juice bar",
-   "at": [
-    1126.5,
-    733.2
-   ]
-  },
-  {
-   "name": "Feature stair",
-   "at": [
-    485.5,
-    449.2
-   ]
-  }
- ]
+ "named": {
+  "deck": [
+   {
+    "name": "Yoga",
+    "at": [
+     499.3,
+     313.4
+    ]
+   },
+   {
+    "name": "Pilates",
+    "at": [
+     682,
+     345.5
+    ]
+   },
+   {
+    "name": "Changing rooms",
+    "at": [
+     929,
+     333.1
+    ]
+   },
+   {
+    "name": "Fitness gym",
+    "at": [
+     479.5,
+     713.4
+    ]
+   },
+   {
+    "name": "Lifts",
+    "at": [
+     921.6,
+     544.5
+    ]
+   },
+   {
+    "name": "Administration",
+    "at": [
+     929,
+     728.2
+    ]
+   },
+   {
+    "name": "Feature stair",
+    "at": [
+     485.5,
+     449.2
+    ]
+   }
+  ],
+  "lounge": [
+   {
+    "name": "Service kitchen",
+    "at": [
+     752,
+     218
+    ]
+   },
+   {
+    "name": "Lifts",
+    "at": [
+     1470,
+     537
+    ]
+   }
+  ],
+  "rooms": [
+   {
+    "name": "GM’s office",
+    "at": [
+     752,
+     640
+    ]
+   },
+   {
+    "name": "Pantry",
+    "at": [
+     712,
+     736
+    ]
+   },
+   {
+    "name": "Lifts",
+    "at": [
+     1470,
+     537
+    ]
+   }
+  ],
+  "spa": [
+   {
+    "name": "Sauna",
+    "at": [
+     722,
+     246
+    ]
+   },
+   {
+    "name": "Steam",
+    "at": [
+     722,
+     330
+    ]
+   },
+   {
+    "name": "Thermal pool",
+    "at": [
+     908,
+     322
+    ]
+   },
+   {
+    "name": "Single treatment",
+    "at": [
+     1125,
+     975
+    ]
+   }
+  ]
+ }
 }

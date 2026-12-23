@@ -24,7 +24,7 @@ const SIDE = 250;
 export interface Box { s: number; x: number; y: number; w: number; h: number; turned: boolean }
 
 // what a notch or a rounded corner takes away at the sides (see base.css)
-const safe = (side: 'l' | 'r') => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-' + side)) || 0;
+const safe = (side: 'l' | 'r' | 'b') => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-' + side)) || 0;
 function insets(v: Viewport) {
   if (v.phone && v.upright) return { t: 108, b: 142, l: 10, r: 10 };
   // held sideways: the floor on the left, what belongs to it in a column on the right
@@ -58,6 +58,29 @@ export function clear(p: [number, number], v: Viewport): [number, number] {
   if (v.phone || p[0] < x0 || p[0] > v.w - 8 || p[1] < 70 || p[1] > y1) return p;
   return y1 - p[1] <= p[0] - x0 + 14 ? [p[0], y1] : [x0, p[1]];
 }
+// Points closer together than `least` pixels step apart, each pair by the same bit, so that none lies on another
+export function apart(p: [number, number][], least: number): [number, number][] {
+  const q = p.map((a) => [...a] as [number, number]);
+  for (let n = 0; n < 24; n++) {
+    let free = true;
+    for (let i = 0; i < q.length; i++) for (let k = i + 1; k < q.length; k++) {
+      const dx = q[k][0] - q[i][0], dy = q[k][1] - q[i][1], d = Math.hypot(dx, dy); if (d >= least - 0.5) continue;
+      const u = (least - d) / 2, x = d ? (dx / d) * u : u, y = d ? (dy / d) * u : 0; q[i][0] -= x; q[i][1] -= y; q[k][0] += x; q[k][1] += y; free = false;
+    }
+    if (free) break;
+  }
+  return q;
+}
+// Names on the plan (.room-name), each where its room is: a little above or below it where it would lie on a dot or on another name,
+// and left out where there is no place for it at all
+export function labels(names: string[], at: [number, number][], dots: [number, number][]): { name: string; at: [number, number] }[] {
+  const put: { name: string; at: [number, number]; w: number }[] = [];
+  names.forEach((name, i) => {
+    const w = name.length * 6.3 + 18, [x, y0] = at[i], free = (y: number) => dots.every(([a, b]) => Math.abs(a - x) > w / 2 + 17 || Math.abs(b - y) > 29) && put.every((o) => Math.abs(o.at[0] - x) > (o.w + w) / 2 || Math.abs(o.at[1] - y) > 24);
+    const by = [0, -12, 12, -24, 24].find((d) => free(y0 + d)); if (by !== undefined) put.push({ name, w, at: [x, y0 + by] });
+  });
+  return put;
+}
 // a point of the plan picture on the screen
 export function onScreen(b: Box, p: [number, number]): [number, number] {
   const [u, w] = b.turned ? [p[1], PLAN_W - p[0]] : p;
@@ -75,23 +98,40 @@ export const floats = (b: Box, v: Viewport) => b.x > 0.5 || b.y > 0.5 || b.x + b
 // pixels one of the picture's takes
 export interface Cam { x: number; y: number; s: number }
 const TX = (TOWER.x0 + TOWER.x1) / 2;
+// (where the picture is smaller than the screen it stands in its middle, on a phone in its upper left corner)
 function inside(c: Cam, v: Viewport): Cam {
   const hw = v.w / 2 / c.s, hh = v.h / 2 / c.s;
-  return { s: c.s, x: hw * 2 >= TOWER.w ? TOWER.w / 2 : Math.min(TOWER.w - hw, Math.max(hw, c.x)), y: hh * 2 >= TOWER.h ? TOWER.h / 2 : Math.min(TOWER.h - hh, Math.max(hh, c.y)) };
+  return { s: c.s, x: hw * 2 >= TOWER.w ? (v.phone ? hw : TOWER.w / 2) : Math.min(TOWER.w - hw, Math.max(hw, c.x)), y: hh * 2 >= TOWER.h ? (v.phone ? hh : TOWER.h / 2) : Math.min(TOWER.h - hh, Math.max(hh, c.y)) };
 }
 const TALL = TOWER.foot - TOWER.crown, cover = (v: Viewport) => Math.max(v.w / TOWER.w, v.h / TOWER.h);
 // choosing a floor: the tower as tall as the screen allows, its crown just under the bar at the top. A flat window has
 // no room for that: there the crown goes up beside the words in the bar, so that the tower's foot stays in sight
-const restScale = (v: Viewport) => Math.max(cover(v), (v.h - (v.phone ? 60 : 84) - 46) / (TALL * 1.056));
-const crown = (v: Viewport) => (v.phone ? 60 : Math.max(18, Math.min(84, v.h - 14 - TALL * restScale(v))));
+const restScale = (v: Viewport) => Math.max(cover(v), (v.h - 84 - 46) / (TALL * 1.056));
+const crown = (v: Viewport) => Math.max(18, Math.min(84, v.h - 14 - TALL * restScale(v)));
+// On a phone all of the tower stays in sight, down to the lowest storeys: upright it stands over the card at the foot of the screen, the
+// floors in a column at its right; sideways beside both. (The sizes are those in phone.css. The picture may then end short of the
+// screen's lower or right edge: it runs out into the dark there, see towerEnd)
+const PHONE = { foot: 216, side: 366, right: 1533 };        // right: how far the pool deck reaches on the picture
 export function towerRest(v: Viewport): Cam {
-  if (v.phone && v.upright) { const s = Math.max(cover(v), (v.h - 250) / (TALL * 1.038)); return inside({ x: TX, y: TOWER.crown + TALL / 2 + 88 / s, s }, v); }
+  if (v.phone && v.upright) {
+    const s = Math.max(v.w / TOWER.w, Math.min(cover(v), (v.h - PHONE.foot - Math.max(10, safe('b'))) / (TOWER.foot + 14)));
+    return inside({ x: TX + v.w * 0.17 / s, y: 0, s }, v);
+  }
+  if (v.phone) {
+    const s = Math.max(v.h / TOWER.h, (v.h - 64) / TALL), at = Math.min(TX * s, v.w - Math.max(14, safe('r')) - PHONE.side - (PHONE.right - TX) * s);
+    return { s, x: TX + (v.w / 2 - at) / s, y: Math.min(TOWER.h, TOWER.foot + 14 / s) - v.h / 2 / s };
+  }
   const s = restScale(v);
-  return inside({ x: TX + (v.phone ? v.w * 0.16 / s : v.w * 0.03 / s), y: TOWER.crown + (v.h / 2 - crown(v)) / s, s }, v);
+  return inside({ x: TX + v.w * 0.03 / s, y: TOWER.crown + (v.h / 2 - crown(v)) / s, s }, v);
+}
+// where on a phone's screen the tower picture ends (its lower edge upright, its right edge sideways), or null where it does not
+export function towerEnd(v: Viewport): number | null {
+  if (!v.phone) return null; const [x, y] = towerPoint(towerRest(v), v, [TOWER.w, TOWER.h]), e = v.upright ? y : x;
+  return e < (v.upright ? v.h : v.w) - 1 ? Math.round(e) : null;
 }
 // where the opening starts from: nearer, at the lit storeys under the crown, the glow of the sunset beside them. It ends with
 // all of the picture that the screen can hold, so there is no way to come from farther off
-export function towerStart(v: Viewport): Cam { const b = towerRest(v), s = b.s * 1.34; return inside({ x: TX + v.w * 0.09 / s, y: 0, s }, v); }
+export function towerStart(v: Viewport): Cam { const b = towerRest(v), s = b.s * 1.34; return inside({ x: v.phone ? TX + ((b.x - TX) * b.s) / s : TX + v.w * 0.09 / s, y: 0, s }, v); }
 // how far to the right of the middle those words start then (0: they stay in the middle)
 export const besideCrown = (v: Viewport) => (v.phone || crown(v) > 76 ? 0 : Math.round(towerPoint(towerRest(v), v, [TOWER.x1, TOWER.crown])[0] - v.w / 2) + 28);
 export function towerPoint(c: Cam, v: Viewport, p: [number, number]): [number, number] { return [v.w / 2 + (p[0] - c.x) * c.s, v.h / 2 + (p[1] - c.y) * c.s]; }

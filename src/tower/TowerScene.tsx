@@ -1,10 +1,10 @@
 // The tower, always in the evening, and the storeys that light up under the pointer.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { media } from '../config';
-import { bandOf, FIRST_VILLA, floorById, floorOfLevel, LAST_VILLA, levelAt, outlineOf, sideOf, TOWER, type Band, type FloorId } from '../data/floors';
+import { bandOf, FIRST_VILLA, floorById, floorOfLevel, LAST_VILLA, levelAt, MEZZANINE, outlineOf, sideOf, tagOf, TOWER, type Band, type FloorId } from '../data/floors';
 import { app, isDark, useApp, usePick } from '../store';
 import { calm, enter, fetchFirst, further, hurry, intro, parts, prepare, raise, refit, towerCam } from '../stage/director';
-import { EVENING, LAYER, towerPoint, towerRest, type Viewport } from '../stage/fit';
+import { EVENING, LAYER, towerEnd, towerPoint, towerRest, type Viewport } from '../stage/fit';
 import { rehearsed } from '../stage/Rehearsal';
 import { Icon } from '../ui/icons';
 import type { Living } from './living';
@@ -60,7 +60,7 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
   const clear = useRef(0), stays = useRef(0), point = useRef<{ clientX: number; clientY: number } | null>(null);
   const pick = useCallback((e: { clientX: number; clientY: number }) => {
     const s = app(); if (s.scene !== 'tower' || s.moving || v.phone) return null;
-    const c = towerCam(); return levelAt(c.x + (e.clientX - v.w / 2) / c.s, c.y + (e.clientY - v.h / 2) / c.s);
+    const c = towerCam(); return levelAt(c.x + (e.clientX - v.w / 2) / c.s, c.y + (e.clientY - v.h / 2) / c.s, Math.min(130, 90 / c.s));
   }, [v]);
   const over = (e: React.PointerEvent) => {
     if (e.pointerType === 'touch') return;
@@ -86,7 +86,7 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
 
-  const lit = scene === 'tower' ? hover : null, band = lit !== null ? bandOf(lit) : null;
+  const lit = scene === 'tower' ? hover : null, band = lit !== null ? bandOf(lit) : null, end = towerEnd(v);
   return (
     <div className={'tower-scene' + (open ? ' live' : '') + (lit !== null ? ' choosing' : '')} onPointerMove={over} onPointerDown={() => hurry()} onPointerLeave={away} onClick={click}>
       <div className="tower-layer" ref={layer} style={{ width: TOWER.w * LAYER, height: TOWER.h * LAYER, '--layer': LAYER } as CSSProperties}>
@@ -104,6 +104,7 @@ export const TowerScene = memo(function TowerScene({ v }: { v: Viewport }) {
           {band && <Lit key={band.n >= FIRST_VILLA ? 'v' : band.n} band={band} />}
         </svg>
       </div>
+      {end !== null && <i className="tower-end" style={v.upright ? { left: 0, right: 0, top: end - 130, bottom: 0 } : { top: 0, bottom: 0, left: end - 150, right: 0 }} />}
       {open && !v.phone && <Zones v={v} dim={lit !== null} wait={gliding} keep={() => clearTimeout(clear.current)} />}
       {lit !== null && !moving && !gliding && !v.phone && <FloorCard v={v} n={lit} keep={() => clearTimeout(clear.current)} />}
     </div>
@@ -134,21 +135,26 @@ function Lit({ band: b }: { band: Band }) {
   return <g className="lit"><path className="spill" d={d} filter="url(#glow)" /><path className="fill" d={d} /><path className="corners" d={ends} /></g>;
 }
 
-// quiet names beside the tower for what can be opened
+// Quiet names beside the tower for what can be opened. The storeys below the villas lie closer to one another than names can: those
+// stand in a column of their own, each joined to its storey by a fine line
+const BELOW = [5, 4, 3, 2, MEZZANINE.n, 1], APART = 33;
 function Zones({ v, dim, wait, keep }: { v: Viewport; dim: boolean; wait: boolean; keep: () => void }) {
   const c = towerRest(v), top = outlineOf(bandOf(LAST_VILLA))[0][1], bot = outlineOf(bandOf(FIRST_VILLA)).at(-1)![1], x = TOWER.x0 - 26;
   const [bx, y0] = towerPoint(c, v, [x, top]), [, y1] = towerPoint(c, v, [x, bot]);
-  // (on a very wide screen the tower's foot is below the edge: the two names wait there)
-  const at = (n: number, low: number) => { const [x, y] = sideOf(bandOf(n), 'left'), [px, py] = towerPoint(c, v, [x - 10, y]); return [px, Math.min(py, v.h - low)]; };
+  const ends = BELOW.map((n) => { const [x, y] = sideOf(bandOf(n), 'left'); return towerPoint(c, v, [x - 9, y]); });
+  // (as high up as their storeys; on a very wide screen the tower's foot is below the edge: there they wait above it)
+  const last = Math.min(v.h - 27, (ends[0][1] + ends[5][1] + APART * 5) / 2), at = (i: number) => last - APART * (5 - i), edge = Math.min(...ends.map((e) => e[0])) - 46;
   // (the pointer on a name is not on the tower: its storey is lit from here, and stays so while it is there)
-  const go = (n: number, f: FloorId) => ({ onPointerMove: (e: React.PointerEvent) => { e.stopPropagation(); if (e.pointerType === 'touch') return; keep(); if (app().hover !== n) { useApp.setState({ hover: n }); prepare(f, n); } }, onClick: (e: React.MouseEvent) => { e.stopPropagation(); enter(f, n); } });
-  const [dx, dy] = at(5, 66), [gx, gy] = at(1, 26);
+  const go = (n: number, f: FloorId) => ({ 'data-to': f, onPointerMove: (e: React.PointerEvent) => { e.stopPropagation(); if (e.pointerType === 'touch') return; keep(); if (app().hover !== n) { useApp.setState({ hover: n }); prepare(f, n); } }, onClick: (e: React.MouseEvent) => { e.stopPropagation(); enter(f, n); } });
   return (
     <div className={'zones' + (dim ? ' dim' : '') + (wait ? ' wait' : '')}>
       <i className="reach" style={{ left: bx, top: y0, height: y1 - y0 }} />
-      <button style={{ left: bx, top: (y0 + y1) / 2 }} {...go(app().level, 'villa')}><b>Sky villas</b><small>{FIRST_VILLA}–{LAST_VILLA}</small></button>
-      <button className="tick" style={{ left: dx, top: dy }} {...go(5, 'deck')}><b>Amenity deck</b><small>5</small></button>
-      <button className="tick" style={{ left: gx, top: gy }} {...go(1, 'ground')}><b>Ground floor</b><small>G</small></button>
+      <button style={{ left: bx, top: (y0 + y1) / 2 }} {...go(app().level, 'villa')}><b>Sky villas</b><small>Levels {FIRST_VILLA}–{LAST_VILLA}</small></button>
+      <svg className="ways" width={v.w} height={v.h} aria-hidden="true"><path d={ends.map(([x, y], i) => `M${edge} ${at(i)}h9L${x - 7} ${y}H${x}`).join('')} /></svg>
+      {BELOW.map((n, i) => {
+        const id = floorOfLevel(n), f = id && floorById(id), style = { left: edge, top: at(i) };
+        return f ? <button key={n} className="low" style={style} {...go(n, f.id)}><b>{f.name}</b>{f.level && <small>{f.level}</small>}</button> : <span key={n} className="low" style={style}>{MEZZANINE.name}</span>;
+      })}
     </div>
   );
 }
@@ -164,7 +170,7 @@ function FloorCard({ v, n, keep }: { v: Viewport; n: number; keep: () => void })
       <svg className="leader" width={v.w} height={v.h} aria-hidden="true"><path d={line} /><circle cx={p[0]} cy={p[1]} r={4} /></svg>
       <button className="floor-card" key={f.id} style={{ left, top, width: W, height: H }} onPointerMove={(e) => { e.stopPropagation(); keep(); }} onClick={(e) => { e.stopPropagation(); enter(f.id, n); }}>
         <img src={media(`plan/${f.id}/mini.webp`)} alt="" draggable={false} />
-        <span className="floor-card-text"><small>{f.id === 'villa' ? `Floor ${n}` : f.id === 'deck' ? 'Level 5' : 'Ground floor'}</small><b>{f.card}</b><em>{f.line}</em></span>
+        <span className="floor-card-text"><small>{tagOf(f, n)}</small><b>{f.card}</b><em>{f.line}</em></span>
         <span className="round"><Icon name="arrow" size={16} /></span>
       </button>
     </>

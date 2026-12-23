@@ -17,7 +17,7 @@ async function copy(text: string, near: HTMLElement) {
 export function Booking() {
   const s = usePick('room', 'floor', 'scene', 'level'), first = useRef<HTMLButtonElement>(null), [copied, setCopied] = useState(false);
   const f = floorById(s.room?.floor ?? s.floor), place = s.room && placeOf(s.room.floor, s.room.id), inside = s.scene === 'plan' || s.room;
-  const what = [inside ? (f.id === 'villa' ? `Sky villa, floor ${s.level}` : f.name) : 'Park Villas, Makati', place?.name].filter(Boolean).join(' · ');
+  const what = [inside ? (f.id === 'villa' ? `Sky villa, level ${s.level}` : f.name) : 'Park Villas, Makati', place?.name].filter(Boolean).join(' · ');
   const text = `Viewing request: Park Villas, Makati${inside ? ` (${what})` : ''}`, set = BOOKING.url || BOOKING.email || BOOKING.phone;
   const close = () => useApp.setState({ booking: false });
   useReturnFocus();

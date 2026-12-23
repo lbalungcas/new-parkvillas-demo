@@ -52,7 +52,7 @@ function file(k: string, low = false) {
   else {
     p = grab(address(k), 'video', low).then((b) => URL.createObjectURL(b));
     files.set(k, p); p.catch(() => files.delete(k));
-    while (files.size > 12) { const [o, q] = files.entries().next().value!; files.delete(o); q.then((u) => URL.revokeObjectURL(u), () => {}); }
+    while (files.size > (SMALL_DEVICE ? 12 : 20)) { const [o, q] = files.entries().next().value!; files.delete(o); q.then((u) => URL.revokeObjectURL(u), () => {}); }
   }
   return p;
 }
