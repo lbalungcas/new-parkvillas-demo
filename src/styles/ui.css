@@ -30,14 +30,17 @@
 .picker-head span { color: rgba(244, 239, 231, 0.84); font-weight: 560; }
 .picker-head svg { flex: none; transition: transform 0.3s var(--ease); }
 .picker.open .picker-head svg { transform: rotate(180deg); }
-.picker-body { padding: 0 7px 7px; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 246, 232, 0.24) transparent; animation: drop 0.36s var(--ease); }
+.picker-body { min-width: 298px; padding: 0 7px 7px; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 246, 232, 0.24) transparent; animation: drop 0.36s var(--ease); }
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
-.floor-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; transition: background 0.2s; }
-.floor-row i { min-width: 38px; font-size: 11.5px; font-weight: 700; color: var(--gold); }
-.floor-row b { font-weight: 640; margin-right: auto; white-space: nowrap; }
-.floor-row small { font-size: 11px; font-weight: 560; color: rgba(244, 239, 231, 0.5); white-space: nowrap; }
+/* (its longest name and its storey fit beside a scrollbar; should they not, it is the storey that gives way, never the sign) */
+.floor-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; transition: background 0.2s; }
+.floor-row i { flex: none; min-width: 32px; font-size: 11.5px; font-weight: 700; color: var(--gold); }
+.floor-row b { flex: none; font-weight: 640; margin-right: auto; white-space: nowrap; }
+.floor-row small { font-size: 11px; font-weight: 560; color: rgba(244, 239, 231, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.floor-row svg { flex: none; }
 .floor-row.quiet { height: 28px; font-size: 12.5px; color: rgba(244, 239, 231, 0.5); }
 .floor-row.quiet b { font-weight: 540; }
+.floor-row.quiet small { margin-right: 24px; }
 .floor-row:not(.quiet):hover { background: rgba(217, 180, 131, 0.26); }
 .picker section.on .floor-row { background: var(--cream); color: #1b1613; cursor: default; }
 .picker section.on .floor-row i { color: #8a5f2c; }

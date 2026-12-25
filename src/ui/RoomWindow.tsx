@@ -131,8 +131,12 @@ export function RoomWindow({ v }: { v: Viewport }) {
 
   // (a tablet held upright has a window as tall as it is wide, and a little more)
   const full = v.phone || wide, W = Math.round(v.upright ? Math.min(v.w * 0.86, (v.h - 240) / 1.15) : Math.min(Math.max(1240, v.h * 1.15), v.w * 0.74, (v.h - 214) * 16 / 9)), H = Math.round(W * (v.upright ? 1.15 : 9 / 16));
-  // (the bar under a 360 that fills the screen: 88 high, on a phone held upright it takes two lines, held sideways it is flatter)
-  const size = useMemo(() => (full ? { w: v.w, h: v.h - (v.phone ? (v.upright ? 170 : 60) : 88) } : { w: W - 18, h: H }), [full, v, W, H]);
+  // (where it fills the screen, the bar under it takes what the name needs: so the view is measured)
+  const [seen, setSeen] = useState<{ w: number; h: number } | null>(null), size = useMemo(() => (full ? seen ?? { w: v.w, h: v.h - 170 } : { w: W - 18, h: H }), [full, seen, v, W, H]);
+  useLayoutEffect(() => {
+    if (!full) return; const c = canvas.current!, o = new ResizeObserver(() => setSeen((s) => (s && s.w === c.clientWidth && s.h === c.clientHeight ? s : { w: c.clientWidth, h: c.clientHeight })));
+    o.observe(c); return () => { o.disconnect(); setSeen(null); };
+  }, [full]);
   return (
     <div className={'room' + (full ? ' full' : '') + (out ? ' out' : '')} inert={covered} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       {!full && <Behind v={v} />}

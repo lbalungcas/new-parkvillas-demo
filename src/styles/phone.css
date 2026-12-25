@@ -4,6 +4,8 @@
 .phone.moving .tower-bands .shade { opacity: 0; }
 /* the large plan in a 360 covers nearly all of it: what would peep out from behind it goes */
 .phone .map.large ~ .room-foot, .phone .map.large ~ .room-hint { visibility: hidden; }
+/* and its sign keeps to the corner, off the numbers (a tap anywhere on the plan makes it small again) */
+.phone .map.large .map-size { right: 4px; bottom: 4px; width: 28px; height: 28px; }
 .phone .top { height: 62px; padding: max(10px, env(safe-area-inset-top)) 16px 0; grid-template-columns: 1fr auto; }
 .phone .brand b { font-size: 14px; }
 .phone .top .cream { height: 36px; padding: 0 17px; }
@@ -19,7 +21,7 @@
 .phone .picker { left: 10px; right: 10px; top: 60px; width: auto; border-radius: 15px; }
 .phone .picker.open { background: rgba(22, 18, 16, 0.985); }
 .phone .picker-head { height: 40px; }
-.phone .picker-body { max-height: calc(100dvh - 200px); }
+.phone .picker-body { min-width: 0; max-height: calc(100dvh - 200px); }
 .phone .rooms > button { min-height: 38px; font-size: 14.5px; }
 .phone .floor-row { height: 46px; font-size: 14.5px; }
 .phone .storey { font-size: 13px; }
@@ -49,6 +51,8 @@
   .stepper button { width: 40px; height: 40px; }
   .stepper b { width: 36px; font-size: 17px; }
   .phone-open .cream { padding: 0 15px; }
+  .phone .floor-row { font-size: 13.5px; }
+  .phone .map.large .map-size { right: -8px; bottom: -8px; }
 }
 /* (a low one: the tower's crown is where that line would be) */
 @media (max-width: 500px) and (max-height: 620px) { .phone.at-tower .brand small { display: none; } }
@@ -57,6 +61,8 @@
 @media (max-width: 500px), (max-width: 760px) and (min-height: 501px) {
   .room footer { min-height: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
   .room.full footer { row-gap: 14px; }
+  /* (a long name takes two lines, and the arrows stay where they are) */
+  .room footer > div { flex: 1 1 0; }
   .room footer h2 { display: block; height: auto; overflow: visible; margin-top: 4px; line-height: inherit; font-size: 20px; white-space: normal; }
   .room footer h2 em { display: block; margin: 5px 0 0; }
   .room footer > .cream { flex: 1 0 100%; height: 48px; font-size: 14.5px; }
@@ -80,9 +86,10 @@
   .phone .daynight.off { transform: translateY(10px); }
   .phone .thumb span { bottom: 32px; height: 26px; }
   .phone .picker { left: auto; right: max(14px, env(safe-area-inset-right)); top: 54px; width: 250px; }
+  .phone .picker.open { width: 308px; }
   .phone .picker-head { font-size: 12.5px; padding: 0 14px; }
   .phone .picker-head i { display: none; }
-  .phone .picker-body { max-height: calc(100dvh - 108px); }
+  .phone .picker-body { min-width: 306px; max-height: calc(100dvh - 108px); }
   .phone .dot { width: 25px; height: 25px; margin: -12.5px 0 0 -12.5px; }
   /* the column of floors, and beside it the card, as high */
   .phone-tower { left: auto; right: max(14px, env(safe-area-inset-right)); bottom: 12px; width: 190px; height: 232px; }
